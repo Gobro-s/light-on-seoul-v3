@@ -62,7 +62,7 @@ function HomeBody({ shop, alley, threshold, given, stock }: ShopCtx) {
           </ol>
         </div>
         <p className={s.muted}>
-          가게 앞 {device.no}번 장비가 작품 {slides.length}점을 {ROTATE_MIN}분마다 바꿔 비춥니다. 골목 테마는 「{alley.theme}」입니다.
+          가게 앞 {device.no}번 장비가 {artist.name} 작가의 작품 {slides.length}점을 {ROTATE_MIN}분마다 바꿔 비춥니다. 골목 테마는 「{alley.theme}」입니다.
         </p>
         <Link href="/shop/exhibit" className={s.more}>
           우리 골목 전시 보기

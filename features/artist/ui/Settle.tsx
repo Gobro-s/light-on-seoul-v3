@@ -1,6 +1,6 @@
 "use client";
 
-import { catalogItem, feeDue, quarter, split, won } from "@/entities/bonseon/data";
+import { catalogItem, feeDue, feeUnit, quarter, split, won } from "@/entities/bonseon/data";
 import { myItemIds, salesOf } from "../model";
 import { ArtistShell } from "./Shell";
 import { Row } from "./parts";
@@ -51,12 +51,12 @@ export function Settle() {
                 <section className={s.card} aria-label="참가비">
                   <h3>이번 분기 참가비</h3>
                   <dl className={s.rows}>
-                    <Row k={`${quarter.label} · 1점`} v={won(fee)} />
+                    <Row k={`${quarter.label} · ${feeUnit[artist.kind]}`} v={won(fee)} />
                   </dl>
                   <p className={s.body}>
                     {fee === 0
-                      ? "예비작가는 첫 참여 분기 참가비가 면제입니다. 다음 분기부터 1점에 5만 원을 냅니다."
-                      : "작품·상품 1점에 분기마다 5만 원입니다. 신청할 때 운영사에 냅니다."}
+                      ? `예비작가는 첫 참여 분기 참가비가 면제입니다. 다음 분기부터 ${feeUnit.exhibit}에 5만 원을 냅니다.`
+                      : `${feeUnit[artist.kind]}에 분기마다 5만 원입니다. 신청할 때 운영사에 냅니다.`}
                   </p>
                   <p className={s.muted}>참가비는 판매 정산과 따로 냅니다. 받을 금액에서 빼지 않습니다.</p>
                 </section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { alleyById, alleys, artists, FEE, feeDue, quarter, trackLabel, won, type Artist } from "@/entities/bonseon/data";
+import { alleyById, alleys, artistDevice, artists, FEE, feeDue, quarter, trackLabel, won, type Artist } from "@/entities/bonseon/data";
 import { Button, Chip, Dropdown, TextField } from "@/shared/ui";
 import { feePayers, feeTotal } from "./model";
 import s from "./ops.module.css";
@@ -77,7 +77,7 @@ export function Artists() {
           <div className={s.tableWrap}>
             <table className={s.table}>
               <thead>
-                <tr><th>이름</th><th>갈래</th><th>골목</th><th>분야</th><th className={s.num}>나이</th><th className={s.num}>참여 분기</th><th className={s.num}>참가비</th></tr>
+                <tr><th>이름</th><th>갈래</th><th>골목·장비</th><th>분야</th><th className={s.num}>나이</th><th className={s.num}>참여 분기</th><th className={s.num}>참가비</th></tr>
               </thead>
               <tbody>
                 {shown.slice(0, limit).map((a) => {
@@ -86,7 +86,7 @@ export function Artists() {
                     <tr key={a.id}>
                       <td className={`${s.nowrap} ${s.strong}`}>{a.name}</td>
                       <td className={s.nowrap}>{kindOf(a)}</td>
-                      <td className={s.nowrap}>{a.alleyId ? alleyById(a.alleyId)?.name : "모든 골목"}</td>
+                      <td className={s.nowrap}>{a.alleyId ? `${alleyById(a.alleyId)?.name} · 장비 ${artistDevice(a.id)?.no}번` : "모든 골목"}</td>
                       <td>{a.field}{a.school ? ` · ${a.school}` : ""}</td>
                       <td className={s.num}>{a.age}세</td>
                       <td className={s.num}>{a.quarters}분기</td>

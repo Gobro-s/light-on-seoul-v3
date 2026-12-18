@@ -2,8 +2,7 @@
 
 import { useState } from "react";
 import {
-  alleys, artistById, catalogItem, devices, devicesOf, quarter, scanHours, shareIndex, shopById, shops, split, trackLabel,
-  won, workById, works,
+  alleys, artistById, catalogItem, devicesOf, quarter, rankArtists, scanHours, shopById, shops, split, trackLabel, won, workById, works,
 } from "@/entities/bonseon/data";
 import { useLive } from "@/shared/demo/live";
 import { Chip, Tag } from "@/shared/ui";
@@ -25,8 +24,7 @@ export function Report() {
   const scans = live.scans;
   const scanOf = (ids: string[]) => sum(ids.map((id) => scans[id] ?? 0));
   const pickedWorks = works.filter((w) => inPick(w.alleyId));
-  const index = shareIndex(scans);
-  const ranking = [...pickedWorks].sort((a, b) => index[b.id] - index[a.id]).slice(0, 10);
+  const ranking = rankArtists(scans).filter((r) => inPick(r.artist.alleyId!)).slice(0, 10);
 
   const lines = live.orders.flatMap((o) => o.items.map((i) => ({ ...i, item: catalogItem(i.id) })));
   const lineTotal = (l: (typeof lines)[number]) => l.price * l.qty;
@@ -40,7 +38,7 @@ export function Report() {
   // 상인 화면 지급 기록(가게·결제 금액·시각), 시연 중 들어온 것만
   const draws = live.gachaLog.filter((l) => inPick(shopById(l.shopId)?.alleyId ?? ""));
   const lastDraw = draws.at(-1);
-  const solo = live.soloPicks.filter((id) => pickedWorks.some((w) => w.id === id));
+  const solo = live.soloPicks.filter((id) => inPick(artistById(id)?.alleyId ?? ""));
   const where = pick === "all" ? "골목 5곳" : alleyName(pick);
 
   return (
@@ -126,46 +124,35 @@ export function Report() {
 
       <section className={s.section} aria-labelledby="rank-head">
         <div className={s.sectionHead}>
-          <h2 id="rank-head">작품 순위 상위 10</h2>
-          <p>장비마다 지나는 사람이 달라 장비 안 비율로 비교합니다. 1.00 = 그 장비 평균</p>
+          <h2 id="rank-head">작가 순위 상위 10</h2>
+          <p>스캔 많은 순</p>
         </div>
         <div className={`${s.card} ${s.tableWrap}`}>
           <table className={s.table}>
             <thead>
               <tr>
                 <th scope="col" className={s.right}>순위</th>
-                <th scope="col">작품</th>
                 <th scope="col">작가</th>
+                <th scope="col">갈래</th>
                 <th scope="col">골목·장비</th>
                 <th scope="col" className={s.right}>스캔</th>
-                <th scope="col" className={s.right}>장비 안 비율</th>
               </tr>
             </thead>
             <tbody>
-              {ranking.map((w, i) => {
-                const artist = artistById(w.artistId)!;
-                const device = devices.find((d) => d.id === w.deviceId)!;
-                return (
-                  <tr key={w.id}>
-                    <td className={s.right}>{i + 1}</td>
-                    <th scope="row">
-                      {w.title} {live.soloPicks.includes(w.id) && <Tag tone="inverse">골목 개인전</Tag>}
-                    </th>
-                    <td>
-                      {artist.name}
-                      <small>{trackLabel[artist.track!]}</small>
-                    </td>
-                    <td>
-                      {alleyName(w.alleyId)}
-                      <small>장비 {device.no}번</small>
-                    </td>
-                    <td className={s.right}>{(scans[w.id] ?? 0).toLocaleString("ko-KR")}회</td>
-                    <td className={s.right}>
-                      <b>{index[w.id].toFixed(2)}</b>
-                    </td>
-                  </tr>
-                );
-              })}
+              {ranking.map(({ artist, device, scans: n }, i) => (
+                <tr key={artist.id}>
+                  <td className={s.right}>{i + 1}</td>
+                  <th scope="row">
+                    {artist.name} {live.soloPicks.includes(artist.id) && <Tag tone="inverse">골목 개인전</Tag>}
+                  </th>
+                  <td>{trackLabel[artist.track!]}</td>
+                  <td>
+                    {alleyName(artist.alleyId!)}
+                    <small>장비 {device.no}번</small>
+                  </td>
+                  <td className={s.right}>{n.toLocaleString("ko-KR")}회</td>
+                </tr>
+              ))}
             </tbody>
           </table>
           <p className={s.source}>출처: {QR_SOURCE}</p>

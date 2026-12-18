@@ -4,18 +4,7 @@ import type { NavTab } from "@/shared/ui";
 import { deviceKey, type LiveState } from "@/shared/demo/live";
 import type { Login } from "@/shared/demo/login";
 import {
-  applications,
-  artists,
-  artistById,
-  goods,
-  goodsById,
-  nextQuarter,
-  seedOrders,
-  shareIndex,
-  works,
-  worksOf,
-  type Artist,
-  type Work,
+  applications, artistById, artists, goods, goodsById, nextQuarter, rankArtists, seedOrders, works, type Artist,
 } from "@/entities/bonseon/data";
 
 // ───────── 시연 계정: 예비작가 a001, 도봉로150다길(r1) 첫 청년작가, 굿즈 작가 b01
@@ -80,19 +69,10 @@ export function salesOf(itemId: string, live: LiveState | null) {
   return { qty, amount, lines };
 }
 
-/** 장비 안·골목 안 순위. 순위는 장비 안 비율(shareIndex)로 매긴다 */
-export function rankOf(work: Work, scans: Record<string, number>) {
-  const idx = shareIndex(scans);
-  const byIdx = (a: Work, b: Work) => idx[b.id] - idx[a.id];
-  const onDevice = works.filter((w) => w.deviceId === work.deviceId).sort(byIdx);
-  const inAlley = worksOf(work.alleyId).sort(byIdx);
-  return {
-    index: idx[work.id] ?? 0,
-    deviceRank: onDevice.findIndex((w) => w.id === work.id) + 1,
-    deviceSize: onDevice.length,
-    alleyRank: inAlley.findIndex((w) => w.id === work.id) + 1,
-    alleySize: inAlley.length,
-  };
+/** 골목 안 순위: 작가(= 조명 1대)마다 작품 스캔을 더해 많은 순 */
+export function rankOf(a: Artist, scans: Record<string, number>) {
+  const inAlley = rankArtists(scans).filter((r) => r.artist.alleyId === a.alleyId);
+  return { alleyRank: inAlley.findIndex((r) => r.artist.id === a.id) + 1, alleySize: inAlley.length };
 }
 
 // ───────── 공모 신청

@@ -1,9 +1,6 @@
 import { useState } from "react";
 import { sendLive, useLive, type LiveEvent, type LiveState } from "@/shared/demo/live";
-import {
-  alleys, artists, catalogItem, feeDue, seedOrders, shareIndex, shops, split, works,
-  type Application, type Order,
-} from "@/entities/bonseon/data";
+import { alleys, artists, catalogItem, feeDue, seedOrders, shops, split, works, type Application, type Order } from "@/entities/bonseon/data";
 
 /** 첫 응답 전 화면에 둘 값(서버 시연 상태의 처음과 같음) */
 const seed: LiveState = {
@@ -72,14 +69,6 @@ export function itemsText(o: Order) {
 }
 
 export const newestFirst = (orders: Order[]) => [...orders].sort((a, b) => b.at.localeCompare(a.at));
-
-/** 장비 안 비율 순위(높은 순). shareIndex 1.0 = 그 장비 평균 */
-export function ranked(scans: Record<string, number>) {
-  const idx = shareIndex(scans);
-  return works
-    .map((w) => ({ work: w, scans: scans[w.id] ?? 0, index: idx[w.id] ?? 0 }))
-    .sort((a, b) => b.index - a.index || b.scans - a.scans);
-}
 
 /** 공모 갈래 판정 제안. 예비 = 발표 이력 없음, 청년 = 만 39세 이하 · 첫 발표 있음 · 개인전 2회 미만 */
 export function suggestTrack(a: Application) {

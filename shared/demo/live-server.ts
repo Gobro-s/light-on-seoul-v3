@@ -1,5 +1,5 @@
 import {
-  alleys, alleyById, applications, FEE, seedOrders, works, workById, shops, shopById,
+  alleys, alleyById, applications, artistById, FEE, seedOrders, SLOTS_PER_DEVICE, works, workById, shops, shopById,
   type Application, type Order, type OrderItem,
 } from "@/entities/bonseon/data";
 import { createAdminClient } from "@/shared/supabase/admin";
@@ -22,7 +22,7 @@ export type LiveState = {
   gachaGiven: Record<string, number>;
   /** 공모 심사 판정: 접수 ID → 통과·보완·탈락 */
   decisions: Record<string, "pass" | "fix" | "reject">;
-  /** 운영사가 확정한 이번 분기 우수작가(작품 ID) */
+  /** 운영사가 확정한 이번 분기 우수작가(작가 ID) */
   soloPicks: string[];
   /** 작가 화면에서 새로 낸 다음 분기 공모 접수(최근 100건). 이름·연락처는 가린 값 */
   applications: LiveApplication[];
@@ -47,6 +47,8 @@ export type LiveApplication = Application & {
   owner: string;
   phone?: string;
   title: string;
+  /** 전시 작가만: 조명 1대에 올릴 작품(최대 4점). 예전 접수는 title 하나만 */
+  works?: { title: string }[];
   description: string;
   price: number;
   fee: number;
@@ -61,7 +63,7 @@ export type LiveEvent = Stamp &
     | { type: "scan"; workId: string; deviceKey: string }
     | { type: "gacha"; shopId: string; amount: number }
     | { type: "decide"; applicationId: string; result: "pass" | "fix" | "reject" }
-    | { type: "solo"; workIds: string[] }
+    | { type: "solo"; artistIds: string[] }
     | { type: "apply"; application: Omit<LiveApplication, "id" | "at"> }
     | { type: "editWork"; workId: string; description: string }
     | { type: "threshold"; shopId: string; amount: number }
@@ -157,7 +159,10 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
       const exhibit = a.kind === "exhibit";
       if (exhibit && !alleyById(a.alleyId)) throw new Error("전시할 골목을 골라 주세요.");
       if (exhibit && a.claimedTrack !== "prep" && a.claimedTrack !== "youth") throw new Error("갈래를 골라 주세요.");
-      if (!text(a.name, 20) || !text(a.title, 40)) throw new Error("이름과 제목을 적어 주세요.");
+      // 전시 작가는 작품 목록(최대 4점)으로 낸다. 예전 접수(title 하나)도 그대로 받는다
+      const titles = exhibit && Array.isArray(a.works) ? a.works.map((w) => text(w?.title, 40)).filter(Boolean).slice(0, SLOTS_PER_DEVICE) : [];
+      const title = text(a.title, 40) || titles[0] || "";
+      if (!text(a.name, 20) || !title) throw new Error("이름과 제목을 적어 주세요.");
       const last = Number(s.applications.at(-1)?.id.slice(1) ?? applications.length);
       s.applications = [
         ...s.applications,
@@ -174,7 +179,8 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
           firstShow: text(a.firstShow, 60) || undefined,
           soloShows: int(a.soloShows, 9),
           proof: text(a.proof, 200) || "제출한 파일 없음",
-          title: text(a.title, 40),
+          title,
+          works: titles.length ? titles.map((t) => ({ title: t })) : undefined,
           description: text(a.description, 500),
           price: int(a.price, 100_000_000),
           fee: int(a.fee, FEE),
@@ -205,7 +211,7 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
       s.decisions = { ...s.decisions, [event.applicationId]: event.result };
       return s;
     case "solo":
-      s.soloPicks = event.workIds.slice(0, 10);
+      s.soloPicks = event.artistIds.filter((id) => artistById(id)?.kind === "exhibit").slice(0, 10);
       return s;
   }
 }

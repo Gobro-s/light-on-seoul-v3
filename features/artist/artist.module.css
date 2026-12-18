@@ -95,6 +95,10 @@
 .floor img { width: min(70%, 240px); height: auto; aspect-ratio: 1; border-radius: var(--pill); object-fit: cover; }
 .floor figcaption { margin-top: 10px; font: var(--text-small); color: var(--font-inverse); }
 .media { display: grid; gap: 16px; }
+/* 작품 4점 올리기: 칸마다 바닥 미리보기, 파일, 제목 */
+.pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--card-gap); margin: 0; padding: 0; list-style: none; }
+.piece { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.pieceView { aspect-ratio: 1; font: var(--text-small); color: var(--font-inverse); }
 @media (min-width: 600px) { .media { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); align-items: start; } }
 
 /* 골목 장비 줄: 내 장비만 진하게 */
