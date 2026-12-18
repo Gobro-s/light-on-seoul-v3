@@ -29,7 +29,7 @@
 
 /* 지도 */
 .mapCard { position: relative; min-height: 420px; overflow: hidden; border-radius: var(--radius); background: var(--bg-2); }
-.map { position: absolute; inset: 0; }
+.mapCard .map { position: absolute; inset: 0; } /* maplibre-gl.css의 .maplibregl-map { position: relative }보다 앞서야 한다(배포 빌드는 CSS 순서가 바뀜) */
 /* 골목 이름: 기본은 선 옆 글자(흰 테두리), 마우스를 올린 골목만 진한 알약, 나머지는 흐리게 */
 .lineLabel {
   padding: 3px 8px; border: 0; border-radius: var(--radius); background: transparent; color: var(--primary-5);
