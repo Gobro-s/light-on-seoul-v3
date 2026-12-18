@@ -7,7 +7,7 @@ import s from "./shop.module.css";
 
 export function Report() {
   return (
-    <ShopPage title="운영 리포트" tab="운영 리포트">
+    <ShopPage title="운영 리포트" tab="리포트">
       {(ctx) => <ReportBody {...ctx} />}
     </ShopPage>
   );

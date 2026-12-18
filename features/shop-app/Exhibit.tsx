@@ -10,7 +10,7 @@ import s from "./shop.module.css";
 
 export function Exhibit() {
   return (
-    <ShopPage title="우리 골목 전시" tab="작품">
+    <ShopPage title="우리 골목 전시" tab="전시">
       {(ctx) => <ExhibitBody {...ctx} />}
     </ShopPage>
   );

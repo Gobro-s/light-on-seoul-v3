@@ -8,12 +8,11 @@ import { BottomNav, Header, Page, type NavTab } from "@/shared/ui";
 import { keys, useHydrated, useStored } from "./store";
 import s from "./shop.module.css";
 
-// ponytail: 설계서 탭은 「전시」「리포트」인데 shared/ui 아이콘에 그 이름이 없어 「작품」「운영 리포트」로 둠(공용 요청). 아이콘이 생기면 두 이름만 바꾼다.
 export const shopTabs = [
   ["홈", "/shop"],
   ["뽑기", "/shop/gacha"],
-  ["작품", "/shop/exhibit"],
-  ["운영 리포트", "/shop/report"],
+  ["전시", "/shop/exhibit"],
+  ["리포트", "/shop/report"],
   ["마이", "/shop/my"],
 ] as const satisfies readonly NavTab[];
 type Tab = (typeof shopTabs)[number][0];
