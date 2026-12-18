@@ -31,6 +31,15 @@
   --line-1: rgb(112 115 124 / .12);
   --line-2: #c2c4c8;
   --line-3: #70737c;
+  --divider: #e6e6ea;
+  /* 우수작가 1~3등 메달: 동그라미, 안쪽 고리, 리본 */
+  --medal-1: #edb55e;
+  --medal-1-ring: #d69b45;
+  --medal-2: #d4d4d6;
+  --medal-2-ring: #bcbcbf;
+  --medal-3: #e8955a;
+  --medal-3-ring: #cf7a43;
+  --medal-ribbon: #c8423b;
   --map-shop: #252239;
   --map-base: #f5f4f7;
 

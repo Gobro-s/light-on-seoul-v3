@@ -79,7 +79,7 @@ export function Applications() {
           {shown.length === 0 ? (
             <p className={s.note}>{filter} 건이 없습니다.</p>
           ) : (
-            <ul className={s.rows}>
+            <ul className={`${s.rows} ${s.lined}`}>
               {shown.map((a) => {
                 const v = suggestTrack(a);
                 return (

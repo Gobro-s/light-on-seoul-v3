@@ -21,11 +21,9 @@ a.kpi:hover { background: var(--primary-1); }
 /* 표: 숫자 비교에만 */
 .tableWrap { container-type: inline-size; }
 .table { width: 100%; border-collapse: collapse; font: var(--text-body); }
-.table th { padding: 10px 8px; background: var(--bg-2); color: var(--font-3); font: var(--text-caption-bold); text-align: left; white-space: nowrap; }
-.table th:first-child { border-radius: 8px 0 0 8px; }
-.table th:last-child { border-radius: 0 8px 8px 0; }
+.table th { padding: 10px 8px; color: var(--font-3); font: var(--text-caption-bold); text-align: left; white-space: nowrap; }
 .table td { padding: 14px 8px; vertical-align: middle; text-wrap: balance; }
-.table tbody tr:nth-child(even) { background: var(--fill); }
+.table thead tr, .table tbody tr { border-bottom: 1px solid var(--divider); }
 .table tfoot td { background: var(--sub-normal); font: var(--text-body-bold); }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table .nowrap { white-space: nowrap; }
@@ -38,9 +36,10 @@ a.kpi:hover { background: var(--primary-1); }
   .table, .table thead, .table tbody, .table tfoot { display: block; }
   .table tr {
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center; gap: 8px 12px; padding: 12px; border-radius: var(--radius);
+    align-items: center; gap: 8px 12px; padding: 12px;
   }
   .table thead { background: var(--sub-normal); border-radius: var(--radius); }
+  .table thead tr { border-bottom: 0; }
   .table tr > :is(th, td) { padding: 0; min-width: 0; background: none; white-space: normal; text-align: left; text-wrap: balance; }
   .table tr > :nth-child(even) { text-align: right; }
   .table tr > :nth-child(odd):last-child { grid-column: 1 / -1; }
@@ -74,6 +73,21 @@ a.kpi:hover { background: var(--primary-1); }
 .row { display: flex; align-items: center; gap: 12px 16px; min-height: 56px; padding: 12px 16px; border-radius: var(--radius); background: var(--bg-2); }
 .row > .grow { flex: 1 1 160px; min-width: 0; }
 .rank { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: var(--pill); background: var(--primary-1); color: var(--primary-3); font: var(--text-caption-bold); }
+
+/* 선으로 나누는 목록: 회색 상자 대신 8px 틈 가운데 1px 선. 줄 자체가 li인 목록(우수작가)은 카드 제목과 왼쪽을 맞춘다 */
+.lined .row { background: none; }
+.lined > li { position: relative; }
+.lined > li + li::before { content: ""; position: absolute; top: -5px; right: 0; left: 0; height: 1px; background: var(--divider); }
+.lined > .row { padding-inline: 0; }
+.medal { flex: 0 0 32px; }
+.medal .ribbon { fill: var(--medal-ribbon); }
+.medal .disc { fill: var(--medal-1); }
+.medal .ring { fill: none; stroke: var(--medal-1-ring); }
+.medal text { fill: var(--font-inverse); }
+.medal[data-rank="2"] .disc { fill: var(--medal-2); }
+.medal[data-rank="2"] .ring { stroke: var(--medal-2-ring); }
+.medal[data-rank="3"] .disc { fill: var(--medal-3); }
+.medal[data-rank="3"] .ring { stroke: var(--medal-3-ring); }
 .tags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .more { display: flex; justify-content: center; margin-top: 16px; }
 
