@@ -169,8 +169,15 @@ export function NaverMap({ lines, points, active, onPick, names, focusSelection,
       disposed = true;
       window.removeEventListener(authError, fail);
       update.current = null;
-      cleanup.reverse().forEach((fn) => fn());
-      map?.destroy();
+      // 네이버 지도 스크립트가 정리 중에 자체 오류를 던질 때가 있다(removeListener에서 null.isArray).
+      // 정리 오류가 화면 전체를 멈추지 않게 하나씩 감싼다.
+      for (const fn of [...cleanup.reverse(), () => map?.destroy()]) {
+        try {
+          fn();
+        } catch {
+          // 이미 지워진 지도 객체: 무시해도 남는 것이 없다
+        }
+      }
     };
   }, [lines, points, names, focusSelection, failed]);
 
