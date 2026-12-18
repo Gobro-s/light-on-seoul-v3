@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { won } from "@/entities/bonseon/data";
 import { sendLive } from "@/shared/demo/live";
-import { Button, TextField } from "@/shared/ui";
+import { Button, ListRow, TextField, look } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import s from "./shop.module.css";
 
@@ -52,31 +52,31 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
   if (raw && enough) status = "뽑기 1회를 드릴 수 있습니다.";
 
   return (
-    <div className={s.cols}>
-      <div className={s.stack}>
-        <section className={s.hero}>
-          <div className={s.heroMain}>
-            <span className={s.label}>{shop.name} 남은 재고</span>
-            <strong className={s.big}>{stock === null ? "…" : `${stock}개`}</strong>
-            <span className={s.muted}>
-              처음 재고 {shop.gachaStock}개 · 이번 분기 지급 {given ?? "…"}회
-            </span>
+    <div className={`${look.stack} ${s.cols}`}>
+      <div className={look.stack}>
+        <section className={look.card}>
+          <div className={look.cardHead}>
+            <h3 className={look.h3}>{shop.name} 남은 재고</h3>
+            <Link href="/shop/stock" className={look.more}>재고 보기</Link>
           </div>
-          <Link href="/shop/stock" className={s.more}>
-            재고 보기
-          </Link>
+          <dl className={look.facts}>
+            <div><dt>남은 재고</dt><dd>{stock === null ? "…" : `${stock}개`}</dd></div>
+            <div><dt>이번 분기 지급</dt><dd>{given ?? "…"}회</dd></div>
+            <div><dt>기준 금액</dt><dd>{won(threshold)}</dd></div>
+          </dl>
+          <p className={look.caption}>처음 재고 {shop.gachaStock}개</p>
         </section>
 
         {empty ? (
-          <section className={s.notice} role="status">
-            <strong>재고가 없어 지급할 수 없습니다.</strong>
-            <span>재고 화면에서 서울시에 재고를 요청할 수 있습니다.</span>
+          <section className={look.card} role="status">
+            <p className={look.notice}>재고가 없어 지급할 수 없습니다.</p>
+            <p className={look.caption}>재고 화면에서 서울시에 재고를 요청할 수 있습니다.</p>
             <Button href="/shop/stock" mode="outlined" size="medium">
               재고 요청하러 가기
             </Button>
           </section>
         ) : (
-          <form className={s.form} onSubmit={give}>
+          <form className={look.card} onSubmit={give}>
             <TextField
               label="손님 결제 금액"
               hint="예: 15,000"
@@ -88,7 +88,7 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
                 setMessage(null);
               }}
             />
-            <p className={raw && enough ? s.ok : s.muted}>{status}</p>
+            <p className={look.notice}>{status}</p>
             <Button type="submit" size="large" full disabled={!canGive}>
               {busy ? "지급하는 중" : "뽑기 1회 지급"}
             </Button>
@@ -96,31 +96,27 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
         )}
 
         {message && (
-          <p className={message.ok ? s.done : s.error} role="status">
+          <p className={message.ok ? look.notice : `${look.notice} ${s.error}`} role="status">
             {message.text}
           </p>
         )}
       </div>
 
-      <section className={s.section}>
-        <div className={s.sectionHead}>
-          <h2>오늘 지급 기록</h2>
-          {todayLog.length > 0 && <span className={s.muted}>{todayLog.length}회</span>}
+      <section className={look.card}>
+        <div className={look.cardHead}>
+          <h3 className={look.h3}>오늘 지급 기록</h3>
+          {todayLog.length > 0 && <span className={look.caption}>{todayLog.length}회</span>}
         </div>
         {todayLog.length ? (
-          <ul className={s.rows}>
+          <ul className={look.rows}>
             {todayLog.map((l, i) => (
-              <li key={`${l.at}-${i}`}>
-                <span>{l.at.slice(11)}</span>
-                <span>결제 {won(l.amount)}</span>
-                <b>뽑기 1회</b>
-              </li>
+              <ListRow key={`${l.at}-${i}`} title={`결제 ${won(l.amount)}`} sub={l.at.slice(11)} end="뽑기 1회" />
             ))}
           </ul>
         ) : (
-          <p className={s.empty}>오늘 지급한 뽑기가 아직 없습니다.</p>
+          <p className={look.notice}>오늘 지급한 뽑기가 아직 없습니다.</p>
         )}
-        <p className={s.source}>지급 기록은 운영사·서울시 화면에도 바로 보입니다.</p>
+        <p className={look.caption}>지급 기록은 운영사·서울시 화면에도 바로 보입니다.</p>
       </section>
     </div>
   );
