@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { alleyById, ROTATE_MIN, shops, SLOTS_PER_DEVICE, won, works } from "@/entities/bonseon/data";
 import { thresholdOf, useLive } from "@/shared/demo/live";
-import { Tag } from "@/shared/ui";
+import { Tag, useInfinite } from "@/shared/ui";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
 import s from "./s.module.css";
 
@@ -13,13 +13,14 @@ export function ShopsScreen() {
   const live = useLive();
   const [alley, setAlley] = useState("all");
   const list = shops.filter((sh) => alley === "all" || sh.alleyId === alley);
+  const [shown, more] = useInfinite(list.length, 4, alley, "card");
 
   return (
     <CitizenPage title="참여 가게" tab="가게">
       <AlleyChips value={alley} onChange={setAlley} />
       <p className={`${s.notice} ${s.lines}`}>{`가게가 정한 금액을 채우면 뽑기 1회로 굿즈를 받습니다.\n가게 앞 바닥에는 장비 1대가 작품 ${SLOTS_PER_DEVICE}점을 ${ROTATE_MIN}분씩 비춥니다.`}</p>
       <ul className={s.shopGrid}>
-        {list.map((sh) => {
+        {list.slice(0, shown).map((sh) => {
           const front = works.filter((w) => w.deviceId === sh.nearDeviceId);
           return (
             <li key={sh.id} id={sh.id} className={s.card}>
@@ -52,6 +53,7 @@ export function ShopsScreen() {
           );
         })}
       </ul>
+      {more}
     </CitizenPage>
   );
 }

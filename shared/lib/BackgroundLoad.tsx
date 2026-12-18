@@ -7,9 +7,9 @@ const MAX_PREFETCH = 40; // shortcut: 한 화면에서 미리 받는 다른 화�
 
 /**
  * 보이는 화면을 먼저 그린 뒤, 브라우저가 쉴 때 나머지를 백그라운드에서 병렬로 받아 둔다.
- * - 아직 안 받은 그림(next/image의 lazy): 낮은 우선순위로 지금 받기 시작한다. 스크롤하면 이미 와 있다.
+ * 그림은 여기서 받지 않는다: 목록은 무한 스크롤(useInfinite)로 끝에 다가간 만큼만 그리고 받는다(한 번에 다 받으면 메모리가 터진다).
  * - 화면 안 링크가 가리키는 다른 화면: 미리 받아 둔다. 누르면 바로 열린다.
- * 탭·목록이 바뀌어 새로 생긴 그림과 링크도 따라 받는다. 데이터 절약 모드면 하지 않는다.
+ * 탭·목록이 바뀌어 새로 생긴 링크도 따라 받는다. 데이터 절약 모드면 하지 않는다.
  */
 export function BackgroundLoad() {
   const router = useRouter();
@@ -20,11 +20,6 @@ export function BackgroundLoad() {
       "requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 300);
 
     const run = () => {
-      document.querySelectorAll<HTMLImageElement>('img[loading="lazy"]').forEach((img) => {
-        if (img.complete) return;
-        img.fetchPriority = "low";
-        img.loading = "eager";
-      });
       for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href^="/"]')) {
         if (done.size >= MAX_PREFETCH) break;
         const href = a.getAttribute("href")!;
