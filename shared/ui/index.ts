@@ -5,7 +5,7 @@ export { Header } from "./Header";
 export { BottomNav, type NavRole, type NavTab } from "./BottomNav";
 export { Tabs } from "./Tabs";
 export { TextField } from "./TextField";
-export { Dropdown } from "./Dropdown";
+export { Dropdown, OptionList } from "./Dropdown";
 export { Dialog } from "./Dialog";
 export { Stepper } from "./Stepper";
 export { Page } from "./Page";

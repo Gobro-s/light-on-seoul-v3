@@ -167,11 +167,6 @@
 .marketTools { display: flex; justify-content: flex-end; }
 .sortButton { display: inline-flex; align-items: center; gap: 4px; min-height: var(--control-small); padding: 0 0 0 8px; border: 0; background: none; font: var(--text-body-bold); color: var(--font-1); cursor: pointer; }
 .sortButton:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius-m); }
-.sortList { margin: 0; padding: 0; list-style: none; }
-.sortList li + li { border-top: 1px solid var(--line-1); }
-.sortList button { width: 100%; min-height: var(--control-large); padding: 0; border: 0; background: none; text-align: left; font: var(--text-body); color: var(--font-3); cursor: pointer; }
-.sortList button[aria-pressed="true"] { font: var(--text-body-bold); color: var(--font-1); }
-.sortList button:focus-visible { outline: 2px solid var(--primary-3); outline-offset: -2px; border-radius: var(--radius-m); }
 .goodsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
 .goodsCard { display: flex; flex-direction: column; height: 100%; gap: 4px; padding-bottom: var(--card-padding); background: var(--bg-1); color: var(--font-1); text-decoration: none; border-radius: var(--radius); }
 .goodsCard:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 4px; }

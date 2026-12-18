@@ -79,6 +79,10 @@
 .input[aria-invalid="true"] { border-color: var(--error); }
 .input:disabled, .select:disabled { color: var(--font-disabled); }
 .select { cursor: pointer; }
+/* 고르기 칸: 지금 값 + 오른쪽 화살표. 누르면 바텀시트 */
+.selectButton { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+.selectButton > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.selectButton > svg { flex: none; color: var(--font-3); }
 
 /* 대화 상자 */
 .dialog { width: min(100% - 32px, 400px); padding: var(--card-padding); border: 0; border-radius: var(--radius); background: var(--bg-1); color: var(--font-2); }
@@ -90,6 +94,12 @@
 .dialogClose { display: grid; place-items: center; width: var(--control-small); height: var(--control-small); border: 0; border-radius: var(--radius-m); background: var(--fill); color: var(--font-1); cursor: pointer; }
 .dialogBody { display: flex; flex-direction: column; gap: 12px; }
 .dialogBody p { margin: 0; }
+/* 바텀시트 고르기 목록(구매 정렬·Dropdown). 길면 시트 안에서만 스크롤 */
+.optionList { max-height: 60dvh; margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.optionList li + li { border-top: 1px solid var(--line-1); }
+.optionList button { width: 100%; min-height: var(--control-large); padding: 0; border: 0; background: none; text-align: left; font: var(--text-body); color: var(--font-3); cursor: pointer; }
+.optionList button[aria-pressed="true"] { font: var(--text-body-bold); color: var(--font-1); }
+.optionList button:focus-visible { outline: 2px solid var(--primary-3); outline-offset: -2px; border-radius: var(--radius-m); }
 
 /* 단계 */
 .steps { display: flex; margin: 0; padding: 16px 0; list-style: none; border-radius: var(--radius); background: var(--bg-1); }
