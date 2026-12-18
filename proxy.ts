@@ -4,8 +4,10 @@ import { asRole, HOME, requiredRole } from "@/features/auth/model/roles";
 import { updateSession } from "@/shared/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
-  const { response, user } = await updateSession(request);
   const need = requiredRole(request.nextUrl.pathname);
+  // 로그인 없이 보는 화면(방문객 등)에 로그인 흔적(sb- 쿠키)도 없으면 Supabase에 확인하러 가지 않는다
+  if (!need && !request.cookies.getAll().some(c => c.name.startsWith("sb-"))) return NextResponse.next();
+  const { response, user } = await updateSession(request);
   if (!need) return response();
 
   const role = asRole(user?.app_metadata?.role);

@@ -36,10 +36,11 @@ function CartLink() {
 }
 
 /** 정사각 그림. 시연 그림이 작아 화면에서 늘려 보인다 */
-export function Thumb({ src, alt = "", size, round = false }: { src: string; alt?: string; size?: number; round?: boolean }) {
+/** priority: 첫 화면에 바로 보이는 큰 그림. 다른 그림보다 먼저 받는다(나머지는 스크롤해 보일 때 받는다) */
+export function Thumb({ src, alt = "", size, round = false, priority = false }: { src: string; alt?: string; size?: number; round?: boolean; priority?: boolean }) {
   return (
     <span className={`${s.thumb} ${round ? s.thumbRound : ""}`} style={size ? { width: size, height: size } : undefined}>
-      <Image src={src} alt={alt} fill sizes={size ? `${size}px` : "(min-width: 900px) 25vw, 50vw"} />
+      <Image src={src} alt={alt} fill priority={priority} sizes={size ? `${size}px` : "(min-width: 900px) 25vw, 50vw"} />
     </span>
   );
 }
