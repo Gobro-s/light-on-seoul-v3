@@ -80,7 +80,7 @@ function WorkItem({ work, live }: { work: Work; live: LiveState | null }) {
         <section className={s.card} aria-label="작품 설명">
           <div className={s.cardHead}>
             <h3>작품 설명</h3>
-            {draft === null && <Button mode="outlined" size="small" border="round" onClick={() => setDraft(saved)}>설명 고치기</Button>}
+            {draft === null && <Button mode="outlined" size="small" onClick={() => setDraft(saved)}>설명 고치기</Button>}
           </div>
           {draft === null ? (
             <p className={s.body}>{saved}</p>

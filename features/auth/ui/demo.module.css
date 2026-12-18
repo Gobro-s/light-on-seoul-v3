@@ -3,12 +3,13 @@
 .inner h1 { margin: 0; font: var(--text-display); color: var(--primary-deep); }
 .inner p { margin: 6px 0 var(--section-gap); color: var(--font-3); }
 .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--card-gap); }
+.cell { grid-column: span 2; display: grid; }
+.cell:nth-child(-n+2) { grid-column: span 3; }
 .card {
-  display: grid; grid-column: span 2; align-content: start; gap: 12px;
+  display: grid; width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; align-content: start; gap: 12px;
   padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1);
   color: var(--font-1); text-decoration: none; transition: background-color .15s;
 }
-.card:nth-child(-n+2) { grid-column: span 3; }
 .card:is(:hover, :focus-visible) { background: var(--sub-normal); }
 .card b { display: flex; align-items: center; gap: 8px; font: var(--text-title); }
 .card b::after {
@@ -18,11 +19,16 @@
 .card small { font: var(--text-caption); color: var(--font-4); }
 .card span { color: var(--font-3); text-wrap: balance; }
 @media (max-width: 899px) {
-  .card { grid-column: span 3; }
-  .card:last-child { grid-column: 1 / -1; }
+  .cell, .cell:nth-child(-n+2) { grid-column: span 3; }
+  .cell:last-child { grid-column: 1 / -1; }
 }
 @media (max-width: 599px) {
   .wrap { padding-top: 32px; }
   .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .grid .card { grid-column: auto; gap: 8px; }
+  .grid .cell { grid-column: auto; }
+  .grid .card { gap: 8px; }
+}
+.demoButton {
+  width: 100%; min-height: 48px; border: 0; border-radius: var(--radius); cursor: pointer;
+  background: var(--sub-normal); color: var(--primary-deep); font: var(--text-title);
 }

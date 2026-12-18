@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Header, Page } from "@/shared/ui";
 import { getMe } from "../api/me";
-import { ROLE_NAME } from "../model/roles";
+import { requiredRole, ROLE_NAME } from "../model/roles";
+import { DemoLoginButton } from "./DemoEntry";
 import { LoginForm } from "./LoginForm";
 import { LogoutButton } from "./LogoutButton";
 import { SignupForm } from "./SignupForm";
@@ -10,9 +11,12 @@ import s from "./auth.module.css";
 /** 로그인 화면. 주소의 ?next=를 읽으므로 페이지에서 Suspense로 감싼다. */
 export async function LoginScreen({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
   const { next } = await searchParams;
+  const to = typeof next === "string" ? next : null;
+  const demoRole = to ? requiredRole(to) : null;
   return (
     <Page header={<Header title="로그인" />}>
-      <LoginForm next={typeof next === "string" ? next : null} />
+      {demoRole ? <DemoLoginButton role={demoRole} next={to} /> : <p className={s.muted}><Link href="/">시연 화면 고르기</Link></p>}
+      <LoginForm next={to} />
       <p className={s.muted}>작가이신가요? <Link href="/signup">작가 회원가입</Link></p>
     </Page>
   );

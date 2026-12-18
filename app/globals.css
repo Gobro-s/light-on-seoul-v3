@@ -15,7 +15,7 @@ body {
 :where(h1, h2, h3, h4, h5, h6) { color: var(--font-1); line-height: 1.4; }
 button, input, select, optgroup, textarea, ::file-selector-button { font: inherit; }
 :where(body, body *), ::before, ::after, ::file-selector-button { letter-spacing: var(--tracking); }
-:where(code, pre, kbd, samp, .font-mono), :where(code, pre, kbd, samp, .font-mono) * { letter-spacing: normal; }
+:where(input, textarea, select, option, output, code, pre, kbd, samp, .font-mono) { --tracking: var(--tracking-zero); }
 :where(a, button, input, select, textarea):focus-visible { outline: 2px solid var(--primary-normal); outline-offset: 2px; }
 
 @media print {
