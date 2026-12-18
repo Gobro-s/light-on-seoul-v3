@@ -34,6 +34,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## 작업 규칙
 
+- 할 일과 순서, 진행도는 `작업목록.md`. 끝낸 항목은 `[x]`와 PR 번호로 고칩니다.
+- 디자인은 깎지 않습니다. 기능만 돌아가게 만들어 넘기면 디자이너가 다듬습니다. `shared/ui` 부품을 그대로 쓰고 화면에 색·크기를 직접 넣지 않습니다.
 - 폴더는 FSD(`README.md`). 페이지(`app/`)는 조립만, 로직은 `features/`.
 - 공용 모양은 `shared/ui`에서 불러 씁니다. 색·글자 값은 `shared/ui/tokens.css`에만 둡니다(디자인 확정 전이라 바뀔 수 있음).
 - 모든 화면은 휴대폰과 PC에서 모두 맞아야 합니다.
