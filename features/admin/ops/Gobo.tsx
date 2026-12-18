@@ -26,15 +26,22 @@ function stepText(step: number, plates: number, devices: number) {
 const crewOf = (deviceId: string) => artistById(works.find((w) => w.deviceId === deviceId)!.artistId)?.name;
 
 export function Gobo() {
-  const { live } = useOpsLive();
+  const { live, send } = useOpsLive();
   const [alleyId, setAlleyId] = useState(alleys[0].id);
-  /** 화면 안 상태: 골목별 발주 단계(0~4, 4 = 설치 끝) */
-  const [progress, setProgress] = useState<Record<string, number>>({});
   const alley = alleys.find((a) => a.id === alleyId)!;
   const list = devicesOf(alleyId);
   const plates = list.length * SLOTS_PER_DEVICE;
-  const step = progress[alleyId] ?? 0;
-  const setStep = (n: number) => setProgress({ ...progress, [alleyId]: n });
+  // 골목별 발주 단계(0~4, 4 = 설치 끝)는 공유 상태에 둔다: 새로고침·다른 기기에서도 이어진다
+  const step = live.gobo?.[alleyId] ?? 0;
+  const [busy, setBusy] = useState(false);
+  const setStep = async (n: number) => {
+    setBusy(true);
+    try {
+      await send({ type: "gobo", alleyId, step: n });
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className={s.page}>
@@ -70,11 +77,11 @@ export function Gobo() {
           <p className={`${s.plain} ${s.gap}`}>{stepText(step, plates, list.length)}</p>
           <div className={`${s.actions} ${s.gap}`}>
             {step < steps.length ? (
-              <Button onClick={() => setStep(step + 1)}>{steps[step]} 마침</Button>
+              <Button onClick={() => setStep(step + 1)} disabled={busy}>{steps[step]} 마침</Button>
             ) : (
               <Button disabled>설치 끝</Button>
             )}
-            {step > 0 && <Button mode="text" onClick={() => setStep(step - 1)}>이전 단계</Button>}
+            {step > 0 && <Button mode="text" onClick={() => setStep(step - 1)} disabled={busy}>이전 단계</Button>}
           </div>
         </section>
       </div>
