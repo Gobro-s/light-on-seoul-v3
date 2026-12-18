@@ -47,7 +47,7 @@ export function Artists() {
       <section className={s.card}>
         <div className={s.filters}>
           <div className={s.grow}>
-            <TextField label="이름 검색" hint="예: 김하린" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+            <TextField label="이름 검색" placeholder="예: 김하린" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
           </div>
           <div className={s.grow}>
             <Dropdown

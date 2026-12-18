@@ -4,25 +4,20 @@
 .root h2, .root h3 { text-wrap: balance; }
 
 /* 기존 분기점 유지: 휴대폰 한 단, 넓은 화면 두 단 */
-.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); align-items: start; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-12); align-items: start; }
 @media (min-width: 900px) {
-  .cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--section-gap); }
+  .cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); column-gap: var(--section-gap); }
   .colsEven { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .nowrap { white-space: nowrap; }
 
 /* 홈에서는 각 구역 위쪽의 카드 패딩과 묶음 간격이 겹치지 않게 합니다. */
-.root main:has(.home) { padding-top: var(--space-16); }
 .homeStack { display: flex; flex-direction: column; min-width: 0; gap: var(--space-12); }
-.home .cols { row-gap: var(--space-12); }
-.home section { padding-block: 0 var(--space-16); }
 .home .rotation { padding-block: var(--space-8); }
 
 /* 첫 작품 행에 이미 위쪽 여백이 있습니다. */
 .root main:has(.workLead) { padding-top: var(--space-4); }
-.root .workLead { padding-top: 0; }
 .root .compactSection { gap: var(--space-8); }
-.compactSection > div { padding-top: 0; }
 
 /* 골목·갈래 선택: 선택 상태와 입력 동작을 유지합니다. */
 .choices { display: grid; gap: var(--space-8); }
@@ -48,7 +43,6 @@
 }
 .textarea:focus { outline: 2px solid var(--primary-normal); outline-offset: -1px; }
 .label { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--space-12) / 2); font: var(--text-body-bold); color: var(--font-1); }
-.hint { font: var(--text-caption); color: var(--font-3); font-weight: var(--weight-regular); }
 
 /* 파일 고르기: 기존 input과 단추를 그대로 사용합니다. */
 .fileBtn { position: relative; }

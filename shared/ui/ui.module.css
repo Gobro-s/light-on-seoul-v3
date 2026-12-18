@@ -102,7 +102,7 @@
 .optionList button:focus-visible { outline: 2px solid var(--primary-3); outline-offset: -2px; border-radius: var(--radius-m); }
 
 /* 단계 */
-.steps { display: flex; margin: 0; padding: 16px 0; list-style: none; border-radius: var(--radius); background: var(--bg-1); }
+.steps { display: flex; margin: 0; padding: var(--space-8) 0; list-style: none; border-radius: var(--radius); background: var(--bg-1); }
 .step { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; font: var(--text-label); color: var(--font-3); text-align: center; }
 .step + .step::before { content: ""; position: absolute; top: 14px; right: calc(50% + 18px); left: calc(-50% + 18px); height: 2px; background: var(--line-1); }
 .step[data-state="done"] + .step::before { background: var(--sub-muted); }
@@ -114,14 +114,14 @@
 /* 화면 틀. 입장 화면은 메뉴 자리를 비워 두지 않는다. */
 .page { min-height: 100dvh; padding-bottom: 24px; }
 .page:has(> .nav) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
-.pageBody { display: flex; flex-direction: column; gap: var(--card-gap); padding: 24px 16px; }
+.pageBody { display: flex; flex-direction: column; gap: var(--card-gap); padding: var(--space-16) var(--space-16) var(--space-24); }
 @media (min-width: 900px) {
   .page:has(> .nav) { padding: 0 0 32px 104px; }
   .pageInner { width: 100%; min-width: 0; margin: 0 auto; }
   .pageWide .pageInner { max-width: none; }
   .header { min-height: 72px; padding-inline: 24px; border-radius: 0; }
   .header h1 { font: var(--text-headline); }
-  .pageBody { padding: 24px; }
+  .pageBody { padding-inline: var(--space-24); }
 }
 @media print {
   .page, .page:has(> .nav), .pageBody { padding: 0; min-height: 0; }

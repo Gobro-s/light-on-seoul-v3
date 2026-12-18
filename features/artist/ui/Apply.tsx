@@ -229,11 +229,11 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
           <Section title={`${trackLabel[track]} 자격을 확인합니다`}>
             {!artist && (
               <>
-                <TextField label="이름" hint="예: 홍길동" value={name} onChange={(e) => setName(e.target.value)} />
-                <TextField label="연락처" hint="예: 010-1234-5678" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                <TextField label="이름" placeholder="예: 홍길동" value={name} onChange={(e) => setName(e.target.value)} />
+                <TextField label="연락처" placeholder="예: 010-1234-5678" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
               </>
             )}
-            <TextField label="만 나이" hint="예: 27" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, ""))} />
+            <TextField label="만 나이" placeholder="예: 27" inputMode="numeric" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, ""))} />
             <fieldset className={s.fieldset}>
               <legend>학교 밖 공개 발표</legend>
               <div className={s.chips}>
@@ -241,7 +241,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
                 <Chip selected={shown === true} onClick={() => setShown(true)}>있음</Chip>
               </div>
               {shown && (
-                <TextField label="첫 발표" hint='예: 2025년 5월 단체전 "작은 방"' value={firstShow} readOnly={shownHere} onChange={(e) => setFirstShow(e.target.value)} />
+                <TextField label="첫 발표" placeholder='예: 2025년 5월 단체전 "작은 방"' value={firstShow} readOnly={shownHere} onChange={(e) => setFirstShow(e.target.value)} />
               )}
               <p className={look.notice}>
                 {shownHere ? "이번 분기 Light On Seoul 골목 전시가 첫 발표 이력입니다." : "학내 졸업전·학위청구전은 발표로 세지 않습니다."}
@@ -301,7 +301,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
                     <p className={look.caption}>사진 1장, 정면이 보이게 올립니다.</p>
                   </div>
                 </div>
-                <TextField label="상품 이름" hint="예: 골목 불빛 아크릴 키링" value={title} onChange={(e) => setTitle(e.target.value)} />
+                <TextField label="상품 이름" placeholder="예: 골목 불빛 아크릴 키링" value={title} onChange={(e) => setTitle(e.target.value)} />
               </>
             ) : (
               <>
@@ -316,7 +316,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
                         <Button mode="outlined" full tabIndex={-1} aria-hidden><Icon name="더하기" size={20} />파일 고르기</Button>
                         <input type="file" accept="image/*" aria-label={`${k + 1}번 작품 파일 고르기`} onChange={(e) => pickFile(e, k)} />
                       </label>
-                      <TextField label={`${k + 1}번 작품 제목`} hint={k ? undefined : "예: 방학천의 불빛"} value={p.title} onChange={(e) => setPiece(k, { title: e.target.value })} />
+                      <TextField label={`${k + 1}번 작품 제목`} placeholder={k ? undefined : "예: 방학천의 불빛"} value={p.title} onChange={(e) => setPiece(k, { title: e.target.value })} />
                     </li>
                   ))}
                 </ol>
@@ -324,12 +324,12 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
               </>
             )}
             <div className={s.fieldset}>
-              <label className={s.label} htmlFor="apply-desc">설명<span className={s.hint}>예: 귀갓길 가로등 아래 고양이를 그렸습니다</span></label>
-              <textarea id="apply-desc" className={s.textarea} value={desc} onChange={(e) => setDesc(e.target.value)} />
+              <label className={s.label} htmlFor="apply-desc">설명</label>
+              <textarea placeholder="예: 귀갓길 가로등 아래 고양이를 그렸습니다" id="apply-desc" className={s.textarea} value={desc} onChange={(e) => setDesc(e.target.value)} />
             </div>
-            <TextField label={goodsMode ? "판매가(원)" : "작품 1점 판매가(원)"} hint={goodsMode ? "예: 9000" : "예: 120000, 팔지 않으면 0"} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} />
+            <TextField label={goodsMode ? "판매가(원)" : "작품 1점 판매가(원)"} placeholder={goodsMode ? "예: 9000" : "예: 120000"} hint={goodsMode ? undefined : "팔지 않으면 0"} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} />
             {goodsMode && (
-              <TextField label="만들 수 있는 수량(개)" hint="예: 50" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ""))} />
+              <TextField label="만들 수 있는 수량(개)" placeholder="예: 50" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ""))} />
             )}
             {priceN > 0 && (
               <p className={look.notice}>한 점 팔리면 {won(split(priceN).artist)}을 받습니다(수수료 10% {won(split(priceN).ops)} 제외).</p>

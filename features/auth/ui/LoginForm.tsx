@@ -10,7 +10,7 @@ export function LoginForm({ next }: { next: string | null }) {
   return (
     <form action={action} className={s.form}>
       <input type="hidden" name="next" value={next ?? ""} />
-      <TextField label="이메일" hint="예: artist1@lightonseoul.test" name="email" type="email" defaultValue={state.email} key={state.email} autoComplete="email" required />
+      <TextField label="이메일" placeholder="예: artist1@lightonseoul.test" name="email" type="email" defaultValue={state.email} key={state.email} autoComplete="email" required />
       <TextField label="비밀번호" name="password" type="password" autoComplete="current-password" required />
       {state.error && <p role="alert" className={s.error}>{state.error}</p>}
       <Button type="submit" full disabled={pending}>{pending ? "로그인 중" : "로그인"}</Button>
