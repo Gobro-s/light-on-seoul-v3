@@ -96,7 +96,7 @@
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .keyLine { display: inline-block; width: 18px; height: 5px; border-radius: var(--pill); background: var(--primary-3); }
 .keyShop { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--map-shop); }
-.stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; margin: 0; padding: 16px 0 4px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 16px 0 4px; }
 .stats dt { font: var(--text-caption); color: var(--font-3); }
 .stats dd { margin: 2px 0 0; font: var(--text-subtitle); color: var(--font-1); white-space: nowrap; }
 .panel .row > svg { flex: none; color: var(--primary-4); }
