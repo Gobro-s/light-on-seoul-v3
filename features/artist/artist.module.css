@@ -27,7 +27,7 @@
 
 /* 이름 · 값 줄 */
 .rows { display: flex; flex-direction: column; gap: 10px; margin: 0; }
-.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: var(--text-body); }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: var(--text-table); }
 .row dt { color: var(--font-3); flex: none; }
 .row dd { margin: 0; color: var(--font-1); font-weight: var(--weight-bold); text-align: right; }
 .total { padding-top: 10px; }
@@ -114,7 +114,7 @@
 
 /* 목록 */
 .list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; font: var(--text-body); }
+.list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; font: var(--text-table); }
 .list li > span:last-child { flex: none; font-weight: var(--weight-bold); }
 .list small { display: block; font: var(--text-small); color: var(--font-3); }
 

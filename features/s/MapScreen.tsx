@@ -113,7 +113,9 @@ export function MapScreen() {
                     <Thumb src={work.image} round />
                     <b>{work.title}</b>
                     <span>
-                      {alley.name} · {artistById(work.artistId)?.name}
+                      {alley.name}
+                      <br />
+                      {artistById(work.artistId)?.name}
                     </span>
                   </Link>
                 );

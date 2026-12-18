@@ -5,7 +5,7 @@ import s from "./ui.module.css";
 export function Chip({ selected = false, children, className, ...rest }: { selected?: boolean } & ComponentProps<"button">) {
   return (
     <button type="button" aria-pressed={selected} className={[s.chip, className].filter(Boolean).join(" ")} {...rest}>
-      {selected && <span aria-hidden="true">✓</span>}
+      <span className={s.chipCheck} aria-hidden="true">✓</span>
       {children}
     </button>
   );

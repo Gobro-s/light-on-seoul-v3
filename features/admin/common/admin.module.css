@@ -13,13 +13,13 @@
 .cardHead p { text-wrap: balance; margin: 0; font: var(--text-caption); color: var(--font-3); }
 .source { text-wrap: balance; margin: 16px 0 0; font: var(--text-small); color: var(--font-4); }
 .source a { color: inherit; }
-.num { font-variant-numeric: tabular-nums; }
+.num { font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 
 /* 숫자 칸 */
 .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin: 0; }
 .stat { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
 .stat dt { display: flex; align-items: center; gap: 6px; font: var(--text-caption); color: var(--font-3); white-space: nowrap; }
-.stat dd { text-wrap: balance; margin: 0; font: var(--text-lead); color: var(--font-1); font-variant-numeric: tabular-nums; }
+.stat dd { text-wrap: balance; margin: 0; font: var(--text-number); color: var(--font-1); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .stat small { text-wrap: balance; font: var(--text-small); color: var(--font-3); }
 .liveDot { width: 6px; height: 6px; border-radius: var(--pill); background: var(--primary-3); }
 
@@ -60,7 +60,7 @@
 .evidence li { display: grid; gap: 8px; align-content: start; }
 .evidence b { font: var(--text-body-bold); }
 .pair { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 8px; font: var(--text-caption); color: var(--font-3); }
-.pair span:last-child { color: var(--font-1); font-variant-numeric: tabular-nums; }
+.pair span:last-child { color: var(--font-1); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .pairTrack { height: 10px; border-radius: var(--pill); background: var(--bg-2); overflow: hidden; }
 .pairTrack span { display: block; height: 100%; border-radius: var(--pill); background: var(--primary-3); }
 .pairTrack[data-base] span { background: var(--primary-2); }
@@ -75,11 +75,11 @@
 .chart .source { margin: 0; }
 
 .vChart { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
-.vTicks { display: flex; flex-direction: column; justify-content: space-between; height: 200px; margin-top: 24px; font: var(--text-small); color: var(--font-4); text-align: right; font-variant-numeric: tabular-nums; }
+.vTicks { display: flex; flex-direction: column; justify-content: space-between; height: 200px; margin-top: 24px; font: var(--text-small); color: var(--font-4); text-align: right; font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .vTicks span { line-height: 0; }
 .vBars { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .vBars li { display: grid; justify-items: center; gap: 4px; min-width: 0; }
-.vValue { font: var(--text-caption-bold); color: var(--font-2); font-variant-numeric: tabular-nums; }
+.vValue { font: var(--text-caption-bold); color: var(--font-2); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .vTrack { display: flex; align-items: flex-end; width: min(100%, 48px); height: 200px; border-radius: 8px; background: var(--bg-2); overflow: hidden; }
 .vTrack span { display: block; width: 100%; border-radius: 8px; background: var(--primary-2); }
 .vBars li[data-on] .vTrack span, .vBars:not(:has([data-on])) .vTrack span { background: var(--primary-3); }
@@ -87,13 +87,13 @@
 
 .hBars { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .hBars li, .hAxis { display: grid; grid-template-columns: minmax(96px, 30%) minmax(0, 1fr) 72px; align-items: center; gap: 12px; }
-.hLabel { display: grid; text-wrap: balance; font: var(--text-body); color: var(--font-1); min-width: 0; }
+.hLabel { display: grid; text-wrap: balance; font: var(--text-table); color: var(--font-1); min-width: 0; }
 .hLabel small { font: var(--text-small); color: var(--font-3); }
 .hTrack { height: 14px; border-radius: var(--pill); background: var(--bg-2); overflow: hidden; }
 .hTrack span { display: block; height: 100%; border-radius: var(--pill); background: var(--primary-2); }
 .hBars li[data-on] .hTrack span, .hBars:not(:has([data-on])) .hTrack span { background: var(--primary-3); }
-.hValue { font: var(--text-body-bold); text-align: right; font-variant-numeric: tabular-nums; }
-.hAxis { margin-top: -4px; font: var(--text-small); color: var(--font-4); font-variant-numeric: tabular-nums; }
+.hValue { font: var(--text-table); font-weight: var(--weight-semibold); text-align: right; font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
+.hAxis { margin-top: -4px; font: var(--text-small); color: var(--font-4); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .axisRow { grid-column: 2; display: flex; justify-content: space-between; }
 
 @container (max-width: 999px) {
@@ -117,18 +117,18 @@
 
 /* 좁은 비교표는 머리와 자료를 같은 순서로 두 칸씩 배치한다. */
 .tableWrap { container-type: inline-size; }
-.table { width: 100%; border-collapse: collapse; font: var(--text-body); font-variant-numeric: tabular-nums; }
+.table { width: 100%; border-collapse: collapse; font: var(--text-table); }
 .table th, .table td { padding: 14px 12px; text-align: left; vertical-align: top; text-wrap: balance; }
 .table thead th { padding-top: 0; font: var(--text-caption-bold); color: var(--font-3); }
 .table tbody tr:nth-child(even) { background: var(--fill); }
 .table tbody th { font-weight: var(--weight-regular); }
 .table small { margin-left: 4px; font: var(--text-small); color: var(--font-3); }
-.table .right { text-align: right; }
-.table tfoot td, .table tfoot th { background: var(--sub-normal); font: var(--text-body-bold); }
+.table .right { text-align: right; font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
+.table tfoot td, .table tfoot th { background: var(--sub-normal); font-weight: var(--weight-semibold); }
 .cellLine { display: block; }
 .cellLine + .cellLine { margin-top: 4px; }
 .rowLink { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; color: var(--font-1); text-decoration: none; }
-.rowLink b { display: block; font: var(--text-body-bold); }
+.rowLink b { display: block; font-weight: var(--weight-semibold); }
 .rowLink small { margin: 0; }
 .rowLink:hover b { color: var(--primary-3); text-decoration: underline; }
 .rowLink:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: 8px; }
@@ -161,13 +161,13 @@
 .shopBody small { font: var(--text-caption); color: var(--font-3); }
 .shopCount { display: grid; justify-items: end; gap: 2px; }
 .shopCount small { font: var(--text-small); color: var(--font-3); white-space: nowrap; }
-.shopCount b { font: var(--text-title); font-variant-numeric: tabular-nums; }
+.shopCount b { font: var(--text-title); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 
 .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .device { display: grid; gap: 12px; align-content: start; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
 .deviceHead { display: flex; align-items: baseline; justify-content: space-between; }
 .deviceHead b { font: var(--text-body-bold); }
-.deviceHead small { font: var(--text-small); color: var(--font-3); font-variant-numeric: tabular-nums; }
+.deviceHead small { font: var(--text-small); color: var(--font-3); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .slots { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .slot > span { min-width: 0; }
 .slot { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 10px; }
@@ -205,7 +205,7 @@
 .quota { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
 .quota div { display: grid; gap: 2px; }
 .quota dt { font: var(--text-caption); color: var(--font-3); }
-.quota dd { margin: 0; font: var(--text-subtitle); font-variant-numeric: tabular-nums; }
+.quota dd { margin: 0; font: var(--text-subtitle); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .bullets { display: grid; gap: 8px; margin: 0; padding-left: 18px; font: var(--text-body); color: var(--font-2); }
 
@@ -223,10 +223,10 @@
 .money { display: grid; gap: 12px; margin: 0; }
 .money div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .money div + div { padding-top: 4px; }
-.money dt { font: var(--text-body); color: var(--font-2); }
-.money dd { margin: 0; font: var(--text-subtitle); font-variant-numeric: tabular-nums; }
+.money dt { font: var(--text-table); color: var(--font-2); }
+.money dd { margin: 0; font: var(--text-subtitle); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .money div:first-child dd { font: var(--text-title); color: var(--primary-3); }
-.table td b { font: var(--text-body-bold); color: var(--primary-3); }
+.table td b { font-weight: var(--weight-semibold); color: var(--primary-3); }
 .table th .tag, .table th > span { margin-left: 6px; vertical-align: 1px; }
 
 @container (max-width: 1280px) {
