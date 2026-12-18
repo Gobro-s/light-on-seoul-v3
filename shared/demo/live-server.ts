@@ -45,6 +45,8 @@ export type LiveState = {
   gobo: Record<string, number>;
   /** 송출: 장비 ID → 그 장비에 건 통과 접수 ID(운영사가 고보판·장비 화면에서 건다) */
   hung: Record<string, string>;
+  /** 통과한 접수의 참가비 결제(토스 테스트): 접수 ID → 금액·때·수단. 서버 결제 승인만 쓴다 */
+  feesPaid: Record<string, { amount: number; at: string; method: string }>;
 };
 
 /** 시연 중 들어온 공모 접수. 운영사 심사 목록에 data.ts 접수와 함께 뜬다 */
@@ -80,6 +82,7 @@ export type LiveEvent = Stamp &
     | { type: "openCall" }
     | { type: "gobo"; alleyId: string; step: number }
     | { type: "hang"; deviceId: string; applicationId: string | null }
+    | { type: "feePaid"; applicationId: string; amount: number; method: string }
     | { type: "reset" }
   );
 
@@ -109,6 +112,7 @@ function initial(store: LiveState["store"]): LiveState {
     callOpen: false,
     gobo: {},
     hung: {},
+    feesPaid: {},
   };
 }
 
@@ -251,6 +255,12 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
       if (s.callOpen) return prev;
       s.callOpen = true;
       return s;
+    case "feePaid": {
+      if (s.decisions[event.applicationId] !== "pass") throw new Error("심사를 통과한 접수만 참가비를 냅니다.");
+      if (s.feesPaid?.[event.applicationId]) return prev;
+      s.feesPaid = { ...s.feesPaid, [event.applicationId]: { amount: int(event.amount, FEE * 4), at, method: text(event.method, 20) } };
+      return s;
+    }
     case "decide":
       s.decisions = { ...s.decisions, [event.applicationId]: event.result };
       return s;

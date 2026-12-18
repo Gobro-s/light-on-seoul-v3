@@ -91,10 +91,10 @@ export function applicationsOf(a: Artist | null, owner: string, live: LiveState 
   const fromData = a
     ? applications
         .filter((p) => p.name === a.name)
-        .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId, track: p.claimedTrack, title: undefined as string | undefined, status: status(p.id), fee: feeDue({ ...a, quarters: a.quarters + 1 }) }))
+        .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId, track: p.claimedTrack, title: undefined as string | undefined, status: status(p.id), fee: feeDue({ ...a, quarters: a.quarters + 1 }), paid: !!live?.feesPaid?.[p.id] }))
     : [];
   const sent = (live?.applications ?? [])
     .filter((p) => p.owner === owner)
-    .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId || undefined, track: p.claimedTrack, title: p.title as string | undefined, status: status(p.id), fee: p.fee }));
+    .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId || undefined, track: p.claimedTrack, title: p.title as string | undefined, status: status(p.id), fee: p.fee, paid: !!live?.feesPaid?.[p.id] }));
   return [...fromData, ...sent];
 }
