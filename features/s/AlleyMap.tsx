@@ -4,6 +4,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
 import type { LngLatBoundsLike, Map as MapLibre } from "maplibre-gl";
 import { alleyById, alleys, devices, shops, type Device } from "@/entities/bonseon/data";
+import { NaverMap } from "@/shared/NaverMap";
 import s from "./s.module.css";
 
 type LngLat = [number, number];
@@ -57,8 +58,36 @@ const geo = {
 };
 const allBounds = bounds(alleys.flatMap((a) => a.path));
 
+const pins = [
+  ...geo.devices.features.map(({ geometry: { coordinates: [lng, lat] }, properties }, i) => ({
+    id: devices[i].id, alleyId: properties.id, kind: "device" as const,
+    at: [lat, lng] as [number, number], label: `${devices[i].no}번 장비`,
+  })),
+  ...geo.shops.features.map(({ geometry: { coordinates: [lng, lat] }, properties }, i) => ({
+    id: shops[i].id, alleyId: properties.id, kind: "shop" as const,
+    at: [lat, lng] as [number, number], label: shops[i].name,
+  })),
+];
+
+type Props = { selected: string; onSelect: (id: string) => void };
+
+export function AlleyMap(props: Props) {
+  return (
+    <NaverMap
+      lines={alleys}
+      points={pins}
+      active={props.selected}
+      onPick={props.onSelect}
+      focusSelection
+      className={s.map}
+      label="테마길 지도"
+      fallback={<OpenMap {...props} />}
+    />
+  );
+}
+
 /** 테마길 5곳 지도. OpenStreetMap 바탕에 골목 선·장비 점·가게 점. 선을 누르면 onSelect */
-export function AlleyMap({ selected, onSelect }: { selected: string; onSelect: (id: string) => void }) {
+function OpenMap({ selected, onSelect }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const latest = useRef({ selected, onSelect });
