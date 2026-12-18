@@ -1,139 +1,92 @@
-/* 작가 화면. 값은 shared/ui/tokens.css 변수만 씁니다. 면 구분은 선 대신 명도 차이. */
+/* 작가 화면 고유 배치만 둡니다. 카드·글자·목록은 shared/ui/Look을 씁니다. */
 .root { word-break: keep-all; overflow-wrap: break-word; }
 .root h2, .root h3, .root p { margin: 0; }
+.root h2, .root h3 { text-wrap: balance; }
 
-/* 넓은 화면(900px 이상)은 두 단 */
-.cols { display: grid; gap: var(--section-gap); align-items: start; }
-.col { display: flex; flex-direction: column; gap: var(--card-gap); min-width: 0; }
+/* 기존 분기점 유지: 휴대폰 한 단, 넓은 화면 두 단 */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); align-items: start; }
 @media (min-width: 900px) {
   .cols { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--section-gap); }
   .colsEven { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-
-.intro { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 8px; }
-.intro h2 { font: var(--text-lead); color: var(--font-1); }
-.intro p { text-wrap: balance; font: var(--text-body); color: var(--font-3); }
-
-.card { display: flex; flex-direction: column; gap: 12px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
-.accent { background: var(--primary-1); }
-.card h3 { font: var(--text-subtitle); color: var(--font-1); }
-.cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-
-.muted { font: var(--text-caption); color: var(--font-3); }
-.small { font: var(--text-small); color: var(--font-4); }
-.body { font: var(--text-body); color: var(--font-2); }
-.strong { font: var(--text-body-bold); color: var(--font-1); }
 .nowrap { white-space: nowrap; }
 
-/* 이름 · 값 줄 */
-.rows { display: flex; flex-direction: column; gap: 10px; margin: 0; }
-.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: var(--text-table); }
-.row dt { color: var(--font-3); flex: none; }
-.row dd { margin: 0; color: var(--font-1); font-weight: var(--weight-bold); text-align: right; }
-.total { padding-top: 10px; }
-.total dd { color: var(--primary-3); font: var(--text-title); }
-
-/* 숫자 칸 */
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
-.stats3 > :nth-child(3) { grid-column: 1 / -1; }
-@media (min-width: 600px) { .stats3 { grid-template-columns: repeat(3, 1fr); } .stats3 > :nth-child(3) { grid-column: auto; } }
-.stat { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border-radius: var(--radius); background: var(--fill); }
-.stat span { font: var(--text-caption); color: var(--font-3); }
-.stat b { font: var(--text-title); color: var(--font-1); }
-
-/* 고르는 칸(골목·갈래·계정) */
-.choices { display: grid; gap: 8px; }
-@media (min-width: 600px) { .choices2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* 골목·갈래 선택: 선택 상태와 입력 동작을 유지합니다. */
+.choices { display: grid; gap: var(--space-8); }
 .choice {
-  display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 64px; padding: var(--card-padding);
+  display: flex; align-items: flex-start; gap: var(--space-12); width: 100%;
+  min-height: calc(var(--control-medium) + var(--space-16)); padding: var(--card-padding);
   border: 0; border-radius: var(--radius); background: var(--bg-1); color: var(--font-1);
   font: var(--text-body); text-align: left; cursor: pointer; text-decoration: none;
 }
 .choice[aria-pressed="true"] { background: var(--sub-normal); color: var(--primary-deep); }
-.choice:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
-.choiceText { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.choiceText b { font: var(--text-subtitle); }
+.choice:focus-visible { outline: calc(var(--space-4) / 2) solid var(--primary-3); outline-offset: calc(var(--space-4) / 2); }
+.choiceText { flex: 1; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.choiceText b { font: var(--text-body-bold); text-wrap: balance; }
 .choiceText span { text-wrap: balance; font: var(--text-caption); color: var(--font-3); }
 
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.fieldset { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
-.fieldset legend { padding: 0; margin-bottom: 8px; font: var(--text-body-bold); color: var(--font-1); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
+.fieldset { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; border: 0; min-width: 0; }
+.fieldset legend { padding: 0; margin-bottom: var(--space-8); font: var(--text-body-bold); color: var(--font-1); }
 .textarea {
-  width: 100%; min-height: 96px; padding: 12px; border: 0; border-radius: var(--radius-m);
+  width: 100%; min-height: calc(var(--control-medium) * 2); padding: var(--space-12); border: 0; border-radius: var(--radius-m);
   background: var(--bg-1); color: var(--font-1); font: var(--text-input); resize: vertical;
 }
-.textarea:focus { outline: 2px solid var(--primary-3); outline-offset: -1px; border-color: transparent; }
-.label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font: var(--text-body-bold); color: var(--font-1); }
+.textarea:focus { outline: calc(var(--space-4) / 2) solid var(--primary-3); outline-offset: calc(var(--space-4) / -4); border-color: transparent; }
+.label { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--space-12) / 2); font: var(--text-body-bold); color: var(--font-1); }
 .hint { font: var(--text-caption); color: var(--font-3); font-weight: var(--weight-regular); }
 
-/* 파일 고르기: 진짜 input은 숨기고 라벨을 단추처럼 */
+/* 파일 고르기: 기존 input과 단추를 그대로 사용합니다. */
 .fileBtn { position: relative; }
 .fileBtn input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.fileBtn:focus-within { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius-m); }
-.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr)); gap: 8px; }
+.fileBtn:focus-within { outline: calc(var(--space-4) / 2) solid var(--primary-3); outline-offset: calc(var(--space-4) / 2); border-radius: var(--radius-m); }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--control-medium) * 3)), 1fr)); gap: var(--space-8); }
 
-/* 아래 단추 줄: 휴대폰은 하단 메뉴 위에 붙음 */
+/* 휴대폰은 하단 메뉴 위, PC와 비회원은 화면 아래에 붙습니다. */
 .actions {
-  position: sticky; bottom: calc(72px + env(safe-area-inset-bottom)); z-index: 5;
-  display: flex; gap: 8px; padding: 12px 0; background: var(--bg-3);
+  position: sticky; bottom: calc(var(--list-thumb-size) + env(safe-area-inset-bottom)); z-index: 5;
+  display: flex; gap: var(--space-8); padding: var(--space-12) 0; background: var(--bg-3);
 }
 .actions > * { flex: 1; }
 .actions > :first-child:not(:only-child) { flex: 0 0 34%; }
 .guest .actions { bottom: 0; }
 @media (min-width: 900px) { .actions { bottom: 0; } }
 
-/* 안내 상자 */
-.notice { display: flex; gap: 10px; padding: 14px 16px; border-radius: var(--radius-m); background: var(--primary-1); color: var(--font-1); font: var(--text-body); }
-.notice svg { flex: none; color: var(--primary-3); }
-.notice div { display: flex; flex-direction: column; gap: 6px; }
+/* 공용 안내 띠에 아이콘과 동작만 배치합니다. */
+.notice { display: flex; align-items: flex-start; gap: var(--space-12); }
+.notice svg { flex: none; }
+.notice > div { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
 
-/* 그림 */
-.thumb { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); background: var(--bg-3); }
-.floor { display: grid; place-items: center; margin: 0; padding: var(--card-padding); border-radius: var(--radius); background: var(--surface-dark); }
-.floor img { width: min(70%, 240px); height: auto; aspect-ratio: 1; border-radius: var(--pill); object-fit: cover; }
-.floor figcaption { margin-top: 10px; font: var(--text-small); color: var(--font-inverse); }
-.media { display: grid; gap: 16px; }
-/* 작품 4점 올리기: 칸마다 바닥 미리보기, 파일, 제목 */
-.pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: var(--card-gap); margin: 0; padding: 0; list-style: none; }
-.piece { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.pieceView { aspect-ratio: 1; font: var(--text-small); color: var(--font-inverse); }
+/* 업로드 전 빈 원도 GoboStage 안에서 같은 비율로 보입니다. */
+.floor {
+  display: grid; place-items: center; aspect-ratio: 1; padding: var(--space-12);
+  border-radius: var(--pill); background: var(--fill); color: var(--font-inverse);
+  font: var(--text-caption); text-align: center; text-wrap: balance;
+}
+.media { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+.pieces { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--control-medium) * 4 + var(--space-8))), 1fr)); gap: var(--card-gap); margin: 0; padding: 0; list-style: none; }
+.piece { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
 @media (min-width: 600px) { .media { grid-template-columns: minmax(0, 34%) minmax(0, 1fr); align-items: start; } }
 
-/* 골목 장비 줄: 내 장비만 진하게 */
-.alleyLine { position: relative; height: 28px; margin: 4px 6px 0; }
-.alleyLine::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 2px; background: var(--primary-2); }
-.dev { position: absolute; top: 9px; width: 10px; height: 10px; margin-left: -5px; border-radius: var(--pill); background: var(--sub-muted); }
-.devMine { top: 5px; width: 18px; height: 18px; margin-left: -9px; background: var(--primary-3); }
+/* 골목 장비 위치는 기존 데이터로 정합니다. */
+.alleyLine { position: relative; height: calc(var(--space-24) + var(--space-4)); margin: var(--space-4) var(--space-8) 0; }
+.alleyLine::before { content: ""; position: absolute; left: 0; right: 0; top: var(--space-12); height: calc(var(--space-4) / 2); background: var(--primary-2); }
+.dev { position: absolute; top: var(--space-8); width: var(--space-12); height: var(--space-12); margin-left: calc(var(--space-12) / -2); border-radius: var(--pill); background: var(--sub-muted); }
+.devMine { top: var(--space-4); width: var(--space-20); height: var(--space-20); margin-left: calc(var(--space-20) / -2); background: var(--primary-3); }
 .lineEnds { display: flex; justify-content: space-between; font: var(--text-small); color: var(--font-3); }
 
-/* QR */
-.qr { display: flex; gap: 16px; align-items: center; }
-.qr img, .qrBlank { flex: none; width: 112px; height: 112px; border-radius: var(--radius-xl); background: var(--bg-1); }
-.qr div { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.link { color: var(--primary-3); font: var(--text-body-bold); text-decoration: none; }
-.link:hover { text-decoration: underline; }
+/* QR는 읽을 수 있는 기존 크기를 유지합니다. */
+.qr { display: flex; gap: var(--space-16); align-items: center; }
+.qr img, .qrBlank { flex: none; width: calc(var(--list-thumb-size) + var(--space-32) + var(--space-8)); height: calc(var(--list-thumb-size) + var(--space-32) + var(--space-8)); border-radius: var(--radius-xl); background: var(--bg-1); }
+.qr div { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.qr a { white-space: normal; text-wrap: balance; }
 .url { font: var(--text-small); color: var(--font-3); overflow-wrap: anywhere; }
 
-/* 목록 */
-.list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-.list li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 0; font: var(--text-table); }
-.list li > span:last-child { flex: none; font-weight: var(--weight-bold); }
-.list small { display: block; font: var(--text-small); color: var(--font-3); }
-
-/* 전시 확인서 */
-.cert { display: flex; flex-direction: column; gap: 14px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
-.cert h3 { font: var(--text-title); text-align: center; }
-.cert p { font: var(--text-small); color: var(--font-3); text-align: center; }
-.cert .row { display: grid; grid-template-columns: 44px 1fr; }
-.cert .row dd { text-align: left; }
-
-
-@media (max-width: 599px) {
-  .media, .cols { grid-template-columns: minmax(0, 1fr); }
-  .row, .list li { flex-wrap: wrap; gap: 4px 12px; }
-  .row dd { margin-left: auto; }
-}
-
+/* 확인서는 공용 사실 줄을 사용하고 인쇄 동작을 유지합니다. */
+.cert { display: flex; flex-direction: column; gap: 12px; }
+/* 확인서 값이 길어(전시 이름·장소·작품 목록) 휴대폰에서는 한 칸 */
+@media (max-width: 479px) { .cert dl { grid-template-columns: minmax(0, 1fr); } }
+.cert p { font: var(--text-small); color: var(--font-3); }
 @media print {
   .noPrint, .root nav, .root header { display: none !important; }
 }

@@ -59,6 +59,8 @@ a.kpi:hover { background: var(--primary-1); }
 .filters > .grow { flex: 1 1 240px; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { white-space: nowrap; }
+.chipField { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.chipLabel { font: var(--text-body-bold); color: var(--font-2); }
 .count { color: var(--font-3); font: var(--text-caption); }
 [aria-pressed="true"] .count { color: inherit; }
 

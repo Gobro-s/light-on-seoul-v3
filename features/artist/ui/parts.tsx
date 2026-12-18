@@ -1,12 +1,12 @@
 import type { ReactNode } from "react";
-import { Icon, type IconName } from "@/shared/ui";
+import { look, Icon, type IconName } from "@/shared/ui";
 import s from "../artist.module.css";
 
 export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className={s.col} aria-label={title}>
-      <h3 className={s.strong}>{title}</h3>
-      {children}
+    <section className={look.stack} aria-label={title}>
+      <h2 className={look.h2}>{title}</h2>
+      <div className={look.card}>{children}</div>
     </section>
   );
 }
@@ -24,7 +24,7 @@ export function Choice({ on, onClick, title, lines }: { on: boolean; onClick: ()
 
 export function Row({ k, v }: { k: string; v: string }) {
   return (
-    <div className={s.row}>
+    <div>
       <dt>{k}</dt>
       <dd>{v}</dd>
     </div>
@@ -33,18 +33,9 @@ export function Row({ k, v }: { k: string; v: string }) {
 
 export function Notice({ icon, children }: { icon?: IconName; children: ReactNode }) {
   return (
-    <div className={s.notice} role="status">
+    <div className={`${look.notice} ${s.notice}`} role="status">
       {icon && <Icon name={icon} size={20} />}
       <div>{children}</div>
-    </div>
-  );
-}
-
-export function Stat({ k, v }: { k: string; v: string }) {
-  return (
-    <div className={s.stat}>
-      <span>{k}</span>
-      <b>{v}</b>
     </div>
   );
 }
