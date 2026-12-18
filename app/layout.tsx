@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "@/shared/ui/tokens.css";
 import "./globals.css";
+import { BackgroundLoad } from "@/shared/lib/BackgroundLoad";
 
 const pretendard = localFont({
   src: [
@@ -25,7 +26,10 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={pretendard.variable}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <BackgroundLoad />
+      </body>
     </html>
   );
 }
