@@ -60,7 +60,7 @@ export function ExhibitList() {
           </div>
         </div>
         <div className={s.search}>
-          <TextField label="이름 검색" hint="예: 김하린" value={query} onChange={(e) => {
+          <TextField label="이름 검색" placeholder="예: 김하린" value={query} onChange={(e) => {
               setQuery(e.target.value);
               setShown(PAGE);
             }} />

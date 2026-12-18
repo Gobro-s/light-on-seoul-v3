@@ -1,8 +1,8 @@
 /* 방문객 화면(features/s/s.module.css)의 모양을 가게·작가 화면도 같은 값으로 쓰도록 옮긴 것.
    값을 바꿀 때는 features/s/s.module.css 도 같이 바꿉니다. 면 구분은 흰 바탕 위 가는 선과 간격 */
 
-/* 화면 묶음: 묶음 사이 24, 넓은 화면 32 */
-.stack { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+/* 세로 간격은 묶음에서만 둡니다. */
+.stack { display: flex; flex-direction: column; gap: var(--space-12); min-width: 0; }
 .stack p, .card p { margin: 0; }
 
 /* 글자 */
@@ -21,7 +21,7 @@
 .titleBlock { display: flex; flex-direction: column; gap: 4px; }
 
 /* 카드 */
-.card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
+.card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 0 0 var(--space-16); border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
 .cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .notice { text-wrap: balance; padding: 16px 12px; border: 1px solid var(--notice-line); border-radius: var(--radius); background: var(--primary-1); color: var(--primary-4); font: var(--text-caption); }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
@@ -61,5 +61,5 @@
 .rowEnd { flex: none; font: var(--text-body-bold); color: var(--primary-4); text-align: end; }
 
 @media (min-width: 900px) {
-  .stack { gap: var(--section-gap); }
+  .stack { column-gap: var(--section-gap); }
 }

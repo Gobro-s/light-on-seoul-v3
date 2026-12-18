@@ -1,13 +1,13 @@
 /* 서울시 화면 공용 배치. 색·글자는 tokens.css 변수만. 면 구분은 흰 바탕 위 가는 선과 간격.
    폭 기준은 본문 폭(컨테이너 쿼리): 1000 이상 넓게, 640~999 중간, 640 미만 휴대폰 */
 
-.screen { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--section-gap); }
+.screen { container-type: inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); }
 .section { display: grid; gap: 16px; min-width: 0; }
 .sectionHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
 .sectionHead h2 { margin: 0; font: var(--text-title); }
 .sectionHead p, .note { text-wrap: balance; margin: 0; font: var(--text-caption); color: var(--font-3); }
 
-.card { min-width: 0; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
+.card { min-width: 0; padding: 0 0 var(--space-16); border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
 .cardHead { display: grid; gap: 4px; margin-bottom: 20px; }
 .cardHead h3 { margin: 0; font: var(--text-subtitle); }
 .cardHead p { text-wrap: balance; margin: 0; font: var(--text-caption); color: var(--font-3); }
@@ -18,7 +18,7 @@
 /* 숫자 칸 */
 .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin: 0; }
 .stats4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.stat { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
+.stat { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; padding: 0 0 var(--space-16); border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
 .stat dt { display: flex; align-items: center; gap: 6px; font: var(--text-caption); color: var(--font-3); white-space: nowrap; }
 .stat dd { text-wrap: balance; margin: 0; font: var(--text-number); color: var(--font-1); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .stat small { text-wrap: balance; font: var(--text-small); color: var(--font-3); }
@@ -47,7 +47,7 @@
 /* 골목 목록(지도 옆) */
 .alleyList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .alleyItem {
-  display: grid; gap: 4px; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0;
+  display: grid; gap: 4px; padding: var(--space-8) 0; border-bottom: 1px solid var(--line-1); border-radius: 0;
   background: var(--bg-1); color: var(--font-1); text-decoration: none;
 }
 .alleyItem:hover, .alleyItem[data-on] { background: var(--primary-1); }
@@ -158,7 +158,7 @@
 .ruleLine { margin: 0; padding: var(--card-padding); border-radius: var(--radius); background: var(--primary-1); font: var(--text-body); color: var(--font-1); }
 .ruleLine b { color: var(--primary-3); }
 .shopList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.shop { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
+.shop { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 0 0 var(--space-16); border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
 .thumb { width: 64px; height: 64px; border-radius: var(--radius-m); object-fit: cover; }
 .shopBody { display: grid; gap: 2px; min-width: 0; }
 .shopBody b { font: var(--text-subtitle); }
@@ -168,7 +168,7 @@
 .shopCount b { font: var(--text-title); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 
 .devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.device { display: grid; gap: 12px; align-content: start; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
+.device { display: grid; gap: 12px; align-content: start; padding: 0 0 var(--space-16); border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
 .deviceHead { display: flex; align-items: baseline; justify-content: space-between; }
 .deviceHead b { font: var(--text-body-bold); }
 .deviceHead small { font: var(--text-small); color: var(--font-3); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
@@ -186,7 +186,7 @@
 @container (max-width: 639px) {
   .statWide { grid-column: span 2; }
   .rules li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
-  .shop { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; padding: 14px 16px; }
+  .shop { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; padding-inline: var(--space-16); }
   .thumb { width: 48px; height: 48px; }
 }
 
@@ -201,7 +201,7 @@
 .timeline + .ruleLine { margin-top: 12px; }
 .ruleLine a { color: var(--primary-3); font-weight: var(--weight-bold); }
 .themeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.themeCard { display: grid; gap: 16px; align-content: start; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
+.themeCard { display: grid; gap: 16px; align-content: start; padding: 0 0 var(--space-16); border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
 .themeCard .alleyName { align-items: center; }
 .themeCard .alleyName span:last-child { flex-basis: 100%; }
 .themeTotal { background: var(--primary-1); }
@@ -328,7 +328,7 @@
 .swatch[data-line] { height: 4px; border-radius: var(--radius-xs); opacity: 1; }
 .swatch[data-dot] { width: 14px; height: 14px; border-radius: 50%; }
 
-.rankBox { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; max-height: 680px; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
+.rankBox { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; max-height: 680px; padding: 0 0 var(--space-16); border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
 .rankHead { display: grid; gap: 12px; }
 .rankHead h3 { margin: 0; font: var(--text-subtitle); }
 .rankList { margin: 0 -8px; padding: 0; overflow-y: auto; list-style: none; }

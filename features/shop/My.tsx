@@ -81,7 +81,7 @@ function MyBody({ shop, alley, threshold }: ShopCtx) {
           </dl>
           <TextField
             label="새 기준 금액"
-            hint="예: 15,000"
+            placeholder="예: 15,000"
             inputMode="numeric"
             autoComplete="off"
             value={raw ? amount.toLocaleString("ko-KR") : ""}

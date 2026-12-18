@@ -20,7 +20,7 @@ export function SignupForm() {
         </div>
         <input type="hidden" name="role" value={role} />
       </fieldset>
-      <TextField label="이메일" hint="예: hong@example.com" name="email" type="email" defaultValue={state.email} key={state.email} autoComplete="email" required />
+      <TextField label="이메일" placeholder="예: hong@example.com" name="email" type="email" defaultValue={state.email} key={state.email} autoComplete="email" required />
       <TextField label="비밀번호" hint="8자 이상" name="password" type="password" autoComplete="new-password" minLength={8} required />
       {state.error && <p role="alert" className={s.error}>{state.error}</p>}
       <Button type="submit" full disabled={pending}>{pending ? "가입 중" : "가입하기"}</Button>

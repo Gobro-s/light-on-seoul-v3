@@ -108,7 +108,6 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
             <ListRow key={t.slot} title={t.title} sub={<>{t.slot}번 칸 · {slideText(t, live)}</>} />
           ))}
         </ul>
-        <p className={look.caption}>작품을 누르면 시민이 QR로 여는 작품 페이지가 열립니다.</p>
       </section>
     </div>
   );

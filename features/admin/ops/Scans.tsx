@@ -80,7 +80,7 @@ export function Scans() {
             <h2>작가별 순위</h2>
             <p>스캔 많은 순</p>
           </div>
-          <TextField label="작품·작가 검색" hint="예: 방학천" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
+          <TextField label="작품·작가 검색" placeholder="예: 방학천" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
           <div className={`${s.tableWrap} ${s.gap}`}>
             <table className={s.table}>
               <thead>

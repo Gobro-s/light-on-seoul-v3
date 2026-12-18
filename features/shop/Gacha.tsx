@@ -79,7 +79,7 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
           <form className={look.card} onSubmit={give}>
             <TextField
               label="손님 결제 금액"
-              hint="예: 15,000"
+              placeholder="예: 15,000"
               inputMode="numeric"
               autoComplete="off"
               value={raw ? amount.toLocaleString("ko-KR") : ""}

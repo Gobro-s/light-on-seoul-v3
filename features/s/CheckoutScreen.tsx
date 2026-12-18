@@ -131,10 +131,10 @@ export function CheckoutScreen() {
                   <Button type="button" mode="outlined" size="small" onClick={fillDemo}>
                     시연용 정보 넣기
                   </Button>
-                  <TextField label="받는 분" hint="예: 홍길동" autoComplete="name" maxLength={20} value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
+                  <TextField label="받는 분" placeholder="예: 홍길동" autoComplete="name" maxLength={20} value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
                   <TextField
                     label="연락처"
-                    hint="예: 010-1234-5678"
+                    placeholder="예: 010-1234-5678"
                     type="tel"
                     inputMode="tel"
                     autoComplete="tel"
@@ -145,7 +145,7 @@ export function CheckoutScreen() {
                   />
                   <TextField
                     label="받을 주소"
-                    hint="예: 서울 도봉구 도봉로150다길 12, 101호"
+                    placeholder="예: 서울 도봉구 도봉로150다길 12, 101호"
                     autoComplete="street-address"
                     maxLength={200}
                     value={address}

@@ -1,6 +1,6 @@
 /* 시민 앱 화면 모양. 값은 shared/ui/tokens.css 변수만 씁니다. 면 구분은 흰 바탕 위 가는 선과 간격 */
 
-.root { min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.root { min-width: 0; display: flex; flex-direction: column; gap: var(--card-gap); }
 .root p { margin: 0; }
 
 /* 글자 */
@@ -18,8 +18,7 @@
 .titleBlock { display: flex; flex-direction: column; gap: 4px; }
 
 /* 카드 */
-.card { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
-.card.lookup { padding-top: 0; }
+.card { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: 0 0 var(--space-16); border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
 .cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .notice { text-wrap: balance; padding: 16px 12px; border: 1px solid var(--notice-line); border-radius: var(--radius-m); background: var(--primary-1); color: var(--primary-4); font: var(--text-caption); }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
@@ -65,7 +64,7 @@
 /* QR 작품 페이지 */
 .workLayout { display: flex; flex-direction: column; gap: 16px; }
 .workArt, .workInfo { display: flex; flex-direction: column; gap: 16px; }
-.workLayout.workDetail { gap: var(--section-gap); }
+.workLayout.workDetail { column-gap: var(--section-gap); }
 .workDetail .workInfo { gap: var(--space-12); }
 .gobo { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .goboStage { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--surface-dark); }
@@ -168,6 +167,8 @@
 
 /* 구매 */
 /* 정렬: 오른쪽 위 글자 + 꺾쇠(상자 없음). 누르면 바텀시트 */
+main:has(> .root > .marketTools) { padding-top: 0; }
+.root:has(> .marketTools) { gap: 0; }
 .marketTools { display: flex; justify-content: flex-end; }
 .sortButton { display: inline-flex; align-items: center; gap: 4px; min-height: var(--control-small); padding: 0 0 0 8px; border: 0; background: none; font: var(--text-body-bold); color: var(--font-1); cursor: pointer; }
 .sortButton:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius-m); }
@@ -200,7 +201,7 @@
 .cartList { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
 .cartLine {
   display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-12) var(--card-gap);
-  padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1);
+  padding: 0 0 var(--space-16); border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1);
 }
 .cartLine .rowText > span:first-child { font: var(--text-small); color: var(--font-3); }
 .rowPrice { font: var(--text-body-bold); color: var(--font-1); }
@@ -213,9 +214,8 @@
 .orderList { display: flex; flex-direction: column; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
 
 /* 가게 */
-.shopGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px 14px; margin: 0; padding: 0; list-style: none; }
+.shopGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap) 14px; margin: 0; padding: 0; list-style: none; }
 .shopHead { display: flex; flex-direction: row; gap: 12px; align-items: flex-start; }
-.shopGrid > .card { padding: 0 0 16px; }
 .shopHead .rowText { flex: 1; }
 .shopGrid li { scroll-margin-top: 88px; }
 .gachaLine { padding: 10px 14px; border-radius: var(--radius-m); border: 1px solid var(--notice-line); background: var(--primary-1); font: var(--text-caption-bold); color: var(--primary-4); }
@@ -225,7 +225,6 @@
   .workGrid .rowText { flex-basis: 128px; }
 }
 @media (min-width: 900px) {
-  .root { gap: var(--section-gap); }
   .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .workLayout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
   .workArt { position: sticky; top: 88px; }
@@ -244,5 +243,5 @@
 }
 .keep { white-space: nowrap; } /* 영업시간 묶음은 유지하고 쉼표는 앞줄 끝에 붙입니다. */
 
-/* 지도 화면: 지금 비추는 작품 칸 아래를 넓혀 참여 가게 칸과 떨어뜨린다 */
-.nowSection { margin-bottom: 24px; }
+/* 지도에서 작품 목록과 참여 가게를 구분합니다. */
+.nowSection { padding-bottom: var(--space-12); border-bottom: 1px solid var(--line-1); }

@@ -78,8 +78,8 @@ function WorkItem({ work, live }: { work: Work; live: LiveState | null }) {
             <p className={look.body}>{saved}</p>
           ) : (
             <>
-              <label className={s.label} htmlFor={`desc-${work.id}`}>설명<span className={s.hint}>예: 귀갓길 가로등 아래 고양이를 그렸습니다</span></label>
-              <textarea id={`desc-${work.id}`} className={s.textarea} value={draft} onChange={(e) => setDraft(e.target.value)} />
+              <label className={s.label} htmlFor={`desc-${work.id}`}>설명</label>
+              <textarea placeholder="예: 귀갓길 가로등 아래 고양이를 그렸습니다" id={`desc-${work.id}`} className={s.textarea} value={draft} onChange={(e) => setDraft(e.target.value)} />
               <div className={s.pair}>
                 <Button mode="tonal" onClick={() => setDraft(null)}>그만두기</Button>
                 <Button disabled={!draft.trim() || busy} onClick={save}>저장하기</Button>
