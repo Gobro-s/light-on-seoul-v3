@@ -7,9 +7,8 @@ export { editionSize, maxQty, soldCount } from "./model/stock";
 /** 이 기기(브라우저)에만 두는 시민 앱 상태. 주소창에는 아무것도 넣지 않는다 */
 export type CartLine = { id: string; qty: number };
 
-const KEY = { cart: "los-citizen-cart", orders: "los-citizen-orders", phone: "los-citizen-phone" } as const;
+const KEY = { cart: "los-citizen-cart" } as const;
 const NO_CART: CartLine[] = [];
-const NO_ORDERS: string[] = [];
 
 const listeners = new Set<() => void>();
 const cache = new Map<string, { raw: string | null; value: unknown }>();
@@ -48,7 +47,6 @@ function useStored<T>(key: string, fallback: T) {
 
 
 export const useCart = () => useStored(KEY.cart, NO_CART);
-export const useMyOrderIds = () => useStored(KEY.orders, NO_ORDERS);
 
 
 export function setCartQty(id: string, qty: number) {
@@ -65,12 +63,6 @@ export function clearCart() {
   write(KEY.cart, null);
 }
 
-/** 이 기기에서 한 주문 번호와 주문할 때 쓴 연락처. 마이에서 배송 현황을 조회할 때 쓴다(이 기기에만 둔다) */
-export function rememberOrder(orderId: string, phone: string) {
-  write(KEY.orders, [...read(KEY.orders, NO_ORDERS), orderId]);
-  write(KEY.phone, phone);
-}
-export const useMyPhone = () => useStored<string | null>(KEY.phone, null);
 
 export function cartLines(cart: CartLine[]) {
   return cart.flatMap((l) => {

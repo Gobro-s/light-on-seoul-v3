@@ -18,6 +18,7 @@ const seed: LiveState = {
   restocks: [],
   themes: Object.fromEntries(alleys.map((a) => [a.id, a.theme])),
   callOpen: false,
+  gobo: {},
 };
 
 /** useLive + 보낸 직후 결과를 바로 보이기(다음 2초 읽기를 기다리지 않음) */

@@ -149,7 +149,6 @@ export function WorkScreen({ view }: { view: QrView }) {
                 <p className={s.caption}>
                   {left === null ? work.edition : left > 0 ? (size > 1 ? `${size}점 중 ${left}점 남음` : "원화 1점 남음") : "판매 완료"}
                 </p>
-                <p className={s.caption}>비회원도 살 수 있습니다.</p>
               </>
             )}
           </section>

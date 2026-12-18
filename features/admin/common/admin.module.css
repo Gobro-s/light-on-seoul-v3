@@ -280,3 +280,78 @@
 @media print {
   .cert { width: 100%; padding: 0; border-radius: 0; }
 }
+
+/* 테마길 고르기: 공공데이터 지도(범주 켜고 끄기 + 후보 골목 순위) */
+.dataSplit { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; }
+.dataMap { position: relative; display: grid; align-content: start; gap: 12px; min-width: 0; }
+.dataMapCard { min-height: 600px; }
+
+.layerPanel { position: absolute; top: 12px; left: 12px; z-index: 2; padding: 8px 12px 16px; border-radius: var(--radius); background: var(--bg-1); }
+.layerPanel:not([open]) { padding-bottom: 8px; }
+.layerPanel summary {
+  display: flex; align-items: center; gap: 6px; min-height: var(--control-small);
+  font: var(--text-caption-bold); color: var(--font-1); list-style: none; cursor: pointer;
+}
+.layerPanel summary::-webkit-details-marker { display: none; }
+.layerPanel summary svg:last-child { margin-left: auto; color: var(--font-3); transition: transform .15s; }
+.layerPanel[open] summary svg:last-child { transform: rotate(180deg); }
+.layerPanel summary:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: 8px; }
+.layerGrid { display: grid; grid-template-columns: repeat(2, 84px); gap: 12px 8px; margin-top: 4px; }
+.layerBtn {
+  display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none;
+  font: var(--text-small); color: var(--font-3); white-space: nowrap; cursor: pointer;
+}
+.layerIcon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius); background: var(--bg-3); color: var(--font-3); transition: background .15s, color .15s; }
+.layerBtn[aria-pressed="true"] { color: var(--primary-4); font-weight: var(--weight-semibold); }
+.layerBtn[aria-pressed="true"] .layerIcon { background: var(--primary-1); color: var(--primary-3); }
+.layerBtn:hover .layerIcon { color: var(--primary-3); }
+.layerBtn:focus-visible { outline: none; }
+.layerBtn:focus-visible .layerIcon { outline: 2px solid var(--primary-3); outline-offset: 2px; }
+
+/* 지도 위 순위 번호와 CCTV·안심벨 수. 7위 아래는 옅게, 1~3위는 가장 진하게 */
+.rankPin, .rankNo, .legendPin {
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px;
+  background: var(--primary-1); color: var(--primary-4); font: var(--text-caption-bold); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero);
+}
+.rankPin { border: 2px solid var(--bg-1); cursor: pointer; transition: transform .15s; }
+.rankPin[data-tier="1"], .rankNo[data-tier="1"], .legendPin { background: var(--primary-5); color: var(--font-inverse); }
+.rankPin[data-tier="2"], .rankNo[data-tier="2"] { background: var(--primary-3); color: var(--font-inverse); }
+.rankPin[data-active] { transform: scale(1.2); border-color: var(--font-1); }
+.rankPin:focus-visible { outline: 2px solid var(--font-1); outline-offset: 2px; }
+.safetyTag { padding: 1px 8px; border-radius: 6px; background: var(--surface-dark); color: var(--font-inverse); font: var(--text-small); white-space: nowrap; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; font: var(--text-small); color: var(--font-3); }
+.legend li { display: inline-flex; align-items: center; gap: 8px; }
+.legendPin { min-width: 22px; height: 22px; padding: 0 4px; border-radius: 6px; font: var(--text-small); font-weight: var(--weight-semibold); }
+.swatch { width: 16px; height: 12px; border-radius: 3px; background: var(--c); opacity: .7; }
+.swatch[data-line] { height: 4px; border-radius: 2px; opacity: 1; }
+.swatch[data-dot] { width: 14px; height: 14px; border-radius: 50%; }
+
+.rankBox { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; max-height: 680px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
+.rankHead { display: grid; gap: 12px; }
+.rankHead h3 { margin: 0; font: var(--text-subtitle); }
+.rankList { margin: 0 -8px; padding: 0; overflow-y: auto; list-style: none; }
+.rankList li + li { border-top: 1px solid var(--divider); }
+.rankItem {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; gap: 12px; width: 100%;
+  padding: 12px 8px; border: 0; border-radius: 8px; background: none; color: var(--font-1); font: inherit; text-align: left; cursor: pointer;
+}
+.rankItem:hover, .rankItem[aria-pressed="true"] { background: var(--primary-1); }
+.rankItem:focus-visible { outline: 2px solid var(--primary-3); outline-offset: -2px; }
+.rankText { display: grid; gap: 2px; min-width: 0; }
+.rankText .alleyMeta { word-break: keep-all; }
+.rankFacts { display: flex; flex-wrap: wrap; column-gap: 6px; }
+.rankFacts span { white-space: nowrap; }
+.rankFacts span:not(:last-child)::after { content: " ·"; }
+.rankScore { padding-top: 4px; font: var(--text-caption-bold); color: var(--primary-4); white-space: nowrap; }
+
+@container (max-width: 999px) {
+  .dataSplit { grid-template-columns: minmax(0, 1fr); }
+  .rankBox { max-height: none; }
+  .rankList { overflow: visible; }
+}
+@container (max-width: 639px) {
+  .layerPanel { position: static; padding: 4px 16px 16px; }
+  .layerGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dataMapCard { min-height: 380px; }
+}
