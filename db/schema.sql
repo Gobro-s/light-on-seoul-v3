@@ -307,14 +307,14 @@ begin
 end $$;
 
 -- 가상 전시 확정. 작가는 선정되어 배정받은 면에 자기 작품만, 관리자는 아무 면에나 건다. 작품 하나는 면 하나에만 걸린다.
+-- 송출: 작품을 장비(자리)에 걸어 비춘다. 관리자(서울시)만 한다. 작가는 지원만 하고 직접 걸지 않는다.
 create function confirm_fit(p_surface int, p_artwork int, p_points jsonb, p_apl real) returns surfaces
   language plpgsql security definer set search_path = public as $$
 declare s surfaces;
 begin
-  if auth_role() is distinct from 'admin' and not exists (
-    select 1 from applications where artwork_id = p_artwork and artist_id = auth.uid()
-      and status in ('선정', '전시') and surface_id = p_surface
-  ) then raise exception '걸 수 있는 작품이 아닙니다'; end if;
+  if auth_role() is distinct from 'admin' then raise exception '송출은 관리자만 합니다'; end if;
+  if exists (select 1 from applications where artwork_id = p_artwork and status not in ('선정', '전시'))
+    then raise exception '선정된 작품만 송출합니다'; end if;
   select * into s from surfaces where id = p_surface for update;
   if not found then raise exception '없는 면입니다'; end if;
   if s.artwork_id is not null and s.artwork_id <> p_artwork then raise exception '이미 다른 작품이 걸린 면입니다'; end if;

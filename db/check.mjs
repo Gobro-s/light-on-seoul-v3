@@ -151,15 +151,15 @@ await ok("전시 지원은 서버만 저장하고, 모집 중인 전시 공모�
   assert.equal((await as("admin", "select * from applications")).length, 2);
   assert.equal((await as("anon", "select * from artworks")).length, 3, "걸리기 전 작품이 방문객에게 보임");
 });
-await ok("관리자가 선정하고 면을 배정해야 작가가 그 면에만 건다", async () => {
+await ok("송출은 관리자만, 선정된 작품만 한다. 작가는 직접 걸지 못한다", async () => {
   const [a, b] = (await as("admin", "select * from applications order by id")).map(x => x.artwork_id);
-  await fails("artist1", fit, "걸 수 있는 작품이 아닙니다", [5, a]);   // 아직 선정 전
+  await fails("admin", fit, "선정된 작품만 송출합니다", [5, a]);   // 아직 선정 전
   assert.equal(await as("artist1", "update applications set status = '선정', surface_id = 5"), 0);
   assert.equal(await as("admin", "update applications set status = '선정', surface_id = 5 where artwork_id = $1", [a]), 1);
-  await fails("artist1", fit, "걸 수 있는 작품이 아닙니다", [6, a]);   // 배정받지 않은 면
-  await fails("artist2", fit, "걸 수 있는 작품이 아닙니다", [5, b]);   // 선정되지 않은 작품
+  await fails("artist1", fit, "송출은 관리자만 합니다", [5, a]);   // 선정된 자기 작품도 작가는 못 건다
+  await fails("admin", fit, "선정된 작품만 송출합니다", [6, b]);   // 선정되지 않은 작품
   await denied("anon", fit, [5, a]);
-  const [s] = await as("artist1", fit, [5, a]);
+  const [s] = await as("admin", fit, [5, a]);
   assert.equal(s.artwork_id, a);
   assert.equal((await as("artist1", "select status from applications"))[0].status, "전시");
   assert.equal((await as("anon", "select * from artworks")).length, 4, "건 작품이 방문객에게 보이지 않음");
