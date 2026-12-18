@@ -35,7 +35,6 @@ export function MyScreen() {
           </h2>
           <Tag tone="accent">비회원</Tag>
         </div>
-        <p className={s.caption}>가입 없이 삽니다. 주문 번호와 연락처로 배송 현황을 봅니다.</p>
       </section>
 
       <section aria-labelledby="orders">
