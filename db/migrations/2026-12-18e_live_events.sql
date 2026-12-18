@@ -1,6 +1,6 @@
 -- 본선 시연 화면 5개(서울시·운영사·시민·상인·작가)가 같이 보는 상태.
 -- 주문·QR 스캔·뽑기·심사·우수작가를 일어난 순서대로 한 줄씩 쌓고, 서버(/api/live)가 다시 계산한다.
--- Supabase SQL Editor에 붙여 한 번 실행한다. schema.sql과 따로 돌려도 된다.
+-- Supabase SQL Editor에 붙여 한 번 실행한다(팀 DB에는 12-18 23:40 실행함).
 create table if not exists live_events (
   id    bigint generated always as identity primary key,
   at    timestamptz not null default now(),
