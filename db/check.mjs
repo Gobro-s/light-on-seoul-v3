@@ -48,6 +48,20 @@ await ok("계정 역할이 이메일대로 붙고 가게 주인이 이어진다"
     { admin: "admin", artist1: "artist", artist2: "artist", maker1: "maker", shop1: "shop", shop3: "shop" });
   assert.equal((await db.query("select owner_id from shops where id = 3")).rows[0].owner_id, U.shop3);
 });
+await ok("작품은 그림·영상뿐: 영상은 파일 주소가 있어야 하고, 한 골목에 같은 순서의 자리는 하나다", async () => {
+  assert.deepEqual((await as("anon", "select medium from artworks order by id")).map(r => r.medium), ["이미지", "영상", "이미지"]);
+  assert.deepEqual((await as("anon", "select seq from surfaces where alley = '창동 골목 2' order by seq")).map(r => r.seq), [1, 2, 3]);
+  await assert.rejects(db.query("insert into artworks (title, artist_name, medium, image_url, verdict) values ('a','a','영상','a','pass')"), /check/);
+  await assert.rejects(db.query("insert into artworks (title, artist_name, medium, image_url, verdict) values ('a','a','조명','a','pass')"), /check/);
+  await assert.rejects(db.query(`insert into surfaces (id, alley, seq, reflectance, limit_cd, points) values (99, '창동 골목 1', 1, 0.4, 25, '[1,2,3,4]')`), /unique|duplicate/);
+});
+await ok("포트폴리오 주소는 관리자만 넣고, https나 사이트 안 주소만 된다", async () => {
+  assert.equal(await as("artist1", "update artworks set portfolio_url = 'https://a.kr' where id = 1"), 0);
+  assert.equal(await as("admin", "update artworks set portfolio_url = 'https://a.kr' where id = 2"), 1);
+  await denied("admin", "update artworks set title = 'x' where id = 2");
+  await assert.rejects(db.query("update artworks set portfolio_url = 'javascript:alert(1)' where id = 2"), /check/);
+  await db.query("update artworks set portfolio_url = null where id = 2");
+});
 await ok("감광 배율은 휘도 상한을 넘지 않게 계산된다", async () => {
   for (const s of await as("anon", "select * from surfaces where artwork_id is not null")) {
     const want = Math.min(1, s.limit_cd * Math.PI * s.width * s.height / (s.lumens * s.apl * s.reflectance));
@@ -137,15 +151,15 @@ await ok("전시 지원은 서버만 저장하고, 모집 중인 전시 공모�
   assert.equal((await as("admin", "select * from applications")).length, 2);
   assert.equal((await as("anon", "select * from artworks")).length, 3, "걸리기 전 작품이 방문객에게 보임");
 });
-await ok("관리자가 선정하고 면을 배정해야 작가가 그 면에만 건다", async () => {
+await ok("송출은 관리자만, 선정된 작품만 한다. 작가는 직접 걸지 못한다", async () => {
   const [a, b] = (await as("admin", "select * from applications order by id")).map(x => x.artwork_id);
-  await fails("artist1", fit, "걸 수 있는 작품이 아닙니다", [5, a]);   // 아직 선정 전
+  await fails("admin", fit, "선정된 작품만 송출합니다", [5, a]);   // 아직 선정 전
   assert.equal(await as("artist1", "update applications set status = '선정', surface_id = 5"), 0);
   assert.equal(await as("admin", "update applications set status = '선정', surface_id = 5 where artwork_id = $1", [a]), 1);
-  await fails("artist1", fit, "걸 수 있는 작품이 아닙니다", [6, a]);   // 배정받지 않은 면
-  await fails("artist2", fit, "걸 수 있는 작품이 아닙니다", [5, b]);   // 선정되지 않은 작품
+  await fails("artist1", fit, "송출은 관리자만 합니다", [5, a]);   // 선정된 자기 작품도 작가는 못 건다
+  await fails("admin", fit, "선정된 작품만 송출합니다", [6, b]);   // 선정되지 않은 작품
   await denied("anon", fit, [5, a]);
-  const [s] = await as("artist1", fit, [5, a]);
+  const [s] = await as("admin", fit, [5, a]);
   assert.equal(s.artwork_id, a);
   assert.equal((await as("artist1", "select status from applications"))[0].status, "전시");
   assert.equal((await as("anon", "select * from artworks")).length, 4, "건 작품이 방문객에게 보이지 않음");
