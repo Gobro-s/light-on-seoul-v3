@@ -27,11 +27,3 @@ export type Shop = {
   voucher: boolean;
   open: boolean;
 };
-
-export type Coupon = {
-  id: string;
-  surface_id: number;
-  shop_id: number;
-  claimed_at: string;
-  used_at: string | null;
-};

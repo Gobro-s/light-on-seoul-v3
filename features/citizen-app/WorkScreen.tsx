@@ -3,21 +3,12 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import {
-  COMMISSION,
-  alleyById,
-  artistById,
-  devices,
-  goods,
-  shopsOf,
-  trackLabel,
-  won,
-  workById,
-  worksOf,
-} from "@/entities/bonseon/data";
+import { COMMISSION, goods, trackLabel, won } from "@/entities/bonseon/data";
+import { getDeviceId, recordVisit } from "@/entities/visit";
 import { deviceKey, sendLive, themeOf, useLive } from "@/shared/demo/live";
 import { lastScan, scanTime } from "@/shared/demo/scan";
 import { Button, CouponTicket, Icon, Tag } from "@/shared/ui";
+import type { QrView } from "./api/qr";
 import { CitizenPage, Thumb } from "./parts";
 import { addToCart, editionSize, maxQty } from "./store";
 import s from "./citizen.module.css";
@@ -25,15 +16,13 @@ import s from "./citizen.module.css";
 const artistShare = `${Math.round((1 - COMMISSION) * 100)}%`;
 
 /** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
-export function WorkScreen({ workId }: { workId: string }) {
+// 데이터는 서버(api/qr.ts)가 팀 DB에서, 없으면 시연 데이터에서 만들어 넘긴다.
+export function WorkScreen({ view }: { view: QrView }) {
   const router = useRouter();
   const live = useLive();
-  const work = workById(workId)!;
-  const artist = artistById(work.artistId)!;
-  const alley = alleyById(work.alleyId)!;
-  const device = devices.find((d) => d.id === work.deviceId)!;
-  const neighbors = worksOf(alley.id).filter((w) => w.id !== work.id && w.deviceId === work.deviceId);
-  const more = worksOf(alley.id).filter((w) => w.id !== work.id && w.deviceId !== work.deviceId).slice(0, 6 - neighbors.length);
+  const { work, artist, alley, device } = view;
+  const neighbors = view.sameAlley.filter((w) => w.id !== work.id && w.deviceId === work.deviceId);
+  const more = view.sameAlley.filter((w) => w.id !== work.id && w.deviceId !== work.deviceId).slice(0, 6 - neighbors.length);
   const size = editionSize(work);
   const left = live ? maxQty(work.id, live.orders) : null;
   const scans = live?.scans[work.id] ?? work.scans;
@@ -58,7 +47,7 @@ export function WorkScreen({ workId }: { workId: string }) {
             </figcaption>
           </figure>
           <Suspense fallback={null}>
-            <ScanNote workId={work.id} />
+            <ScanNote workId={work.id} surfaceId={view.surfaceId} />
           </Suspense>
         </div>
 
@@ -124,7 +113,7 @@ export function WorkScreen({ workId }: { workId: string }) {
             </h3>
             <p className={s.caption}>{alley.name} 참여 가게입니다.</p>
             <dl className={s.facts}>
-              {shopsOf(alley.id).map((sh) => (
+              {view.shops.map((sh) => (
                 <div key={sh.id}>
                   <dt>{sh.name} · {sh.category}</dt>
                   <dd>{sh.discount}</dd>
@@ -188,7 +177,7 @@ export function WorkScreen({ workId }: { workId: string }) {
             같은 골목 작품
           </h3>
           <Link className={s.more} href={`/s/works#${alley.id}`}>
-            {worksOf(alley.id).length}점 모두 보기
+            {view.sameAlley.length}점 모두 보기
           </Link>
         </div>
         <div className={s.strip}>
@@ -196,7 +185,7 @@ export function WorkScreen({ workId }: { workId: string }) {
             <Link key={w.id} href={`/s/${w.id}?from=app`} className={s.tile}>
               <Thumb src={w.image} />
               <b>{w.title}</b>
-              <span>{artistById(w.artistId)?.name}</span>
+              <span>{w.artistName}</span>
             </Link>
           ))}
         </div>
@@ -238,15 +227,18 @@ function VisitCoupon({ qrKey, where }: { qrKey: string; where: string }) {
   return <CouponTicket where={where} scanAt={at} />;
 }
 
-function ScanNote({ workId }: { workId: string }) {
+function ScanNote({ workId, surfaceId }: { workId: string; surfaceId: number | null }) {
   const fromApp = useSearchParams().get("from") === "app";
   const [counted, setCounted] = useState(false);
   useEffect(() => {
     if (fromApp) return;
+    // 방문 기록은 DB visits(관리자 동선 alley_flows가 읽음). 시연 데이터로 열린 작품은 DB 장비 번호가 없어 기록하지 않는다.
+    if (surfaceId) recordVisit(surfaceId, getDeviceId()).catch((err) => console.warn("방문 기록 실패", err));
+    // 작가 QR 순위·운영사 집계 시연 화면은 아직 공유 상태(/api/live)를 읽어서 그쪽에도 센다.
     sendLive({ type: "scan", workId, deviceKey: deviceKey() })
       .then(() => setCounted(true))
       .catch(() => {});
-  }, [fromApp, workId]);
+  }, [fromApp, workId, surfaceId]);
   if (!counted) return null;
   return <p className={s.notice}>QR 스캔을 작가 기록에 더했습니다. 같은 폰은 작품마다 하루 한 번만 셉니다.</p>;
 }
