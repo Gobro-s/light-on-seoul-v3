@@ -1,4 +1,4 @@
-import { My } from "@/features/shop-app/My";
+import { My } from "@/features/shop/My";
 
 export default function MyPage() {
   return <My />;

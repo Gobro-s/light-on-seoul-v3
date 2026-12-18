@@ -1,4 +1,4 @@
-import { Works } from "@/features/artist-app/ui/Works";
+import { Works } from "@/features/artist/ui/Works";
 
 export default function Page() {
   return <Works />;

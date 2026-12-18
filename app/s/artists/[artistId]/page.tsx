@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { artistById, artists } from "@/entities/bonseon/data";
-import { ArtistScreen } from "@/features/citizen-app/ArtistScreen";
+import { ArtistScreen } from "@/features/s/ArtistScreen";
 
 export function generateStaticParams() {
   return artists.map((a) => ({ artistId: a.id }));

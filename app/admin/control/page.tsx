@@ -1,5 +1,5 @@
-import { Gobo } from "@/features/ops-console/Gobo";
-import { opsNav } from "@/features/ops-console/nav";
+import { Gobo } from "@/features/admin/ops/Gobo";
+import { opsNav } from "@/features/admin/ops/nav";
 import { WebShell } from "@/shared/ui";
 
 export default function OpsGoboPage() {

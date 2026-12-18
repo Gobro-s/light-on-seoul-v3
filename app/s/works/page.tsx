@@ -1,4 +1,4 @@
-import { WorksScreen } from "@/features/citizen-app/MarketScreen";
+import { WorksScreen } from "@/features/s/MarketScreen";
 
 export default function Page() {
   return <WorksScreen />;

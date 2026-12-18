@@ -1,4 +1,4 @@
-import { MapScreen } from "@/features/citizen-app/MapScreen";
+import { MapScreen } from "@/features/s/MapScreen";
 
 export default function Page() {
   return <MapScreen />;

@@ -1,4 +1,4 @@
-import { CartScreen } from "@/features/citizen-app/CheckoutScreen";
+import { CartScreen } from "@/features/s/CheckoutScreen";
 
 export default function Page() {
   return <CartScreen />;

@@ -273,8 +273,8 @@ export const works: Work[] = exhibitArtists.map((artist, i) => {
     alleyId: alley.id,
     deviceId: device.id,
     slot: (k % SLOTS_PER_DEVICE) + 1,
-    // 작품 그림은 제목 앞말 18종에 하나씩(public/citizen/art)
-    image: `/citizen/art/${String((i % titleHead.length) + 1).padStart(2, "0")}.jpg`,
+    // 작품 그림은 제목 앞말 18종에 하나씩(public/s/art)
+    image: `/s/art/${String((i % titleHead.length) + 1).padStart(2, "0")}.jpg`,
     medium: `${artist.field}, 유리 고보 바닥 투사`,
     description: `「${alley.theme}」 테마 작품. ${alley.name}에서 본 밤 장면을 ${artist.field}로 옮겼습니다.`,
     price: i % 5 === 4 ? 0 : 90_000 + (i % 7) * 55_000,
@@ -354,7 +354,7 @@ export const goods: Goods[] = goodsSeed.map(([name, type, price], i) => ({
   name,
   artistId: `b${String(i + 1).padStart(2, "0")}`,
   type,
-  image: `/citizen/goods/g${String(i + 1).padStart(2, "0")}.jpg`,
+  image: `/s/goods/g${String(i + 1).padStart(2, "0")}.jpg`,
   price,
   cityBought: 25,
   onlineStock: 40 - (i % 4) * 6,

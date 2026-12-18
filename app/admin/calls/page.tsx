@@ -1,7 +1,7 @@
 import { Tag, WebShell } from "@/shared/ui";
 import { nextQuarter } from "@/entities/bonseon/data";
-import { cityNav, who } from "@/features/city-common/nav";
-import { Calls } from "@/features/city-calls/Calls";
+import { cityNav, who } from "@/features/admin/common/nav";
+import { Calls } from "@/features/admin/calls/Calls";
 
 export default function CityCalls() {
   return (

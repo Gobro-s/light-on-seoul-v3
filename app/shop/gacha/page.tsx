@@ -1,4 +1,4 @@
-import { Gacha } from "@/features/shop-app/Gacha";
+import { Gacha } from "@/features/shop/Gacha";
 
 export default function GachaPage() {
   return <Gacha />;

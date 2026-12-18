@@ -1,6 +1,6 @@
 import { WebShell } from "@/shared/ui";
-import { cityNav, who } from "@/features/city-common/nav";
-import { AlleyTable } from "@/features/city-alleys/AlleyTable";
+import { cityNav, who } from "@/features/admin/common/nav";
+import { AlleyTable } from "@/features/admin/map/AlleyTable";
 
 export default function CityAlleys() {
   return (

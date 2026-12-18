@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { nextQuarter } from "@/entities/bonseon/data";
-import { Apply } from "@/features/artist-app/ui/Apply";
+import { Apply } from "@/features/artist/ui/Apply";
 
 // 공모 상세·신청. 지금 열린 공모는 다음 분기 하나(id = nextQuarter.id, 예: 2027-1)
 export function generateStaticParams() {

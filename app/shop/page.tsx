@@ -1,4 +1,4 @@
-import { Home } from "@/features/shop-app/Home";
+import { Home } from "@/features/shop/Home";
 
 export default function HomePage() {
   return <Home />;

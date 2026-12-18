@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { getQrView } from "@/features/citizen-app/api/qr";
-import { WorkScreen } from "@/features/citizen-app/WorkScreen";
+import { getQrView } from "@/features/s/api/qr";
+import { WorkScreen } from "@/features/s/WorkScreen";
 import { SurfaceLoading, SurfaceScreen } from "@/features/coupon";
 
 // QR로 들어오는 방문객 화면. 로그인 없음. 조립만 한다.

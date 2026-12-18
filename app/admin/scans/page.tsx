@@ -1,5 +1,5 @@
-import { Scans } from "@/features/ops-console/Scans";
-import { opsNav } from "@/features/ops-console/nav";
+import { Scans } from "@/features/admin/ops/Scans";
+import { opsNav } from "@/features/admin/ops/nav";
 import { WebShell } from "@/shared/ui";
 
 export default function OpsScansPage() {

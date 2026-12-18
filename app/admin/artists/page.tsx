@@ -1,5 +1,5 @@
-import { Artists } from "@/features/ops-console/Artists";
-import { opsNav } from "@/features/ops-console/nav";
+import { Artists } from "@/features/admin/ops/Artists";
+import { opsNav } from "@/features/admin/ops/nav";
 import { WebShell } from "@/shared/ui";
 
 export default function OpsArtistsPage() {

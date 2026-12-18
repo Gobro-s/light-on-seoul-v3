@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Button, WebShell } from "@/shared/ui";
 import { artistById, artists } from "@/entities/bonseon/data";
-import { cityNav, who } from "@/features/city-common/nav";
-import { Certificate, PrintButton } from "@/features/city-exhibits/Certificate";
+import { cityNav, who } from "@/features/admin/common/nav";
+import { Certificate, PrintButton } from "@/features/admin/exhibits/Certificate";
 
 export function generateStaticParams() {
   return artists.filter((a) => a.kind === "exhibit").map((a) => ({ artistId: a.id }));

@@ -1,4 +1,4 @@
-import { Stock } from "@/features/shop-app/Stock";
+import { Stock } from "@/features/shop/Stock";
 
 export default function StockPage() {
   return <Stock />;

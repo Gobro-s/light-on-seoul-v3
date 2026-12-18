@@ -1,5 +1,5 @@
-import { Orders } from "@/features/ops-console/Orders";
-import { opsNav } from "@/features/ops-console/nav";
+import { Orders } from "@/features/admin/ops/Orders";
+import { opsNav } from "@/features/admin/ops/nav";
 import { WebShell } from "@/shared/ui";
 
 export default function OpsOrdersPage() {

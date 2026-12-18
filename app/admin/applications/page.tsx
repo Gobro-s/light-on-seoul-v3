@@ -1,5 +1,5 @@
-import { Applications } from "@/features/ops-console/Applications";
-import { opsNav } from "@/features/ops-console/nav";
+import { Applications } from "@/features/admin/ops/Applications";
+import { opsNav } from "@/features/admin/ops/nav";
 import { WebShell } from "@/shared/ui";
 
 export default function OpsApplicationsPage() {

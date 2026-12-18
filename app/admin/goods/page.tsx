@@ -1,5 +1,5 @@
-import { Gacha } from "@/features/ops-console/Gacha";
-import { opsNav } from "@/features/ops-console/nav";
+import { Gacha } from "@/features/admin/ops/Gacha";
+import { opsNav } from "@/features/admin/ops/nav";
 import { WebShell } from "@/shared/ui";
 
 export default function OpsGachaPage() {

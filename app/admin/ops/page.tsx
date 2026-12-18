@@ -1,5 +1,5 @@
-import { opsNav } from "@/features/ops-console/nav";
-import { ResetButton, Today } from "@/features/ops-console/Today";
+import { opsNav } from "@/features/admin/ops/nav";
+import { ResetButton, Today } from "@/features/admin/ops/Today";
 import { WebShell } from "@/shared/ui";
 
 export default function OpsToday() {
