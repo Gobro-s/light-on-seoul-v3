@@ -8,6 +8,10 @@ export const ROLE_NAME: Record<Role, string> = { admin: "관리자", shop: "가�
 /** 스스로 가입할 수 있는 역할. 관리자와 가게 계정은 미리 만든 것만 쓴다. */
 export const SIGNUP_ROLES = ["artist", "maker"] as const satisfies readonly Role[];
 
+/** 시연 계정: 심사위원이 로그인 없이 역할 주소로 들어오면 이 계정으로 들어간다(비밀번호는 서버의 DEMO_PASSWORD) */
+export const DEMO_ACCOUNT: Record<Role, string> = { admin: "admin", shop: "shop1", artist: "artist1", maker: "maker1" };
+export const demoEmail = (role: Role) => `${DEMO_ACCOUNT[role]}@lightonseoul.test`;
+
 export function asRole(v: unknown): Role | null {
   return ROLES.includes(v as Role) ? (v as Role) : null;
 }
