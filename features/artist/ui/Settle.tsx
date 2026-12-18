@@ -40,7 +40,7 @@ export function Settle() {
                 <p className={look.body}>
                   {fee === 0
                     ? `예비작가는 첫 참여 분기 참가비가 면제입니다. 다음 분기부터 ${feeUnit.exhibit}에 5만 원을 냅니다.`
-                    : `${feeUnit[artist.kind]}에 분기마다 5만 원입니다. 신청할 때 운영사에 냅니다.`}
+                    : `${feeUnit[artist.kind]}에 분기마다 5만 원입니다. 공모에 선정되어 계약하면 운영사에 냅니다.`}
                 </p>
                 <p className={look.notice}>참가비는 판매 정산과 따로 냅니다. 받을 금액에서 빼지 않습니다.</p>
               </section>
