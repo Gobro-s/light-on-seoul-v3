@@ -64,6 +64,7 @@
   --control-small: 44px;
   --control-medium: 48px;
   --control-large: 52px;
+  --list-thumb-size: 72px;
 
   --font: var(--font-pretendard), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   /* 13~16px에서 기본 자간까지 좁히고, 18px를 넘으면 제목 자간까지 더 좁힙니다. */
