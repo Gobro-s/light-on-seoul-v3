@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { artistById, devices, ROTATE_SEC, trackLabel, won, works } from "@/entities/bonseon/data";
+import { artistById, devices, leftLabel, ROTATE_MIN, ROTATE_SEC, trackLabel, won, works } from "@/entities/bonseon/data";
 import { Button } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import { useNowSec } from "./store";
@@ -20,7 +20,7 @@ function HomeBody({ shop, alley, threshold, given, stock }: ShopCtx) {
   const now = useNowSec();
   const device = devices.find((d) => d.id === shop.nearDeviceId)!;
   const slides = works.filter((w) => w.deviceId === device.id).sort((a, b) => a.slot - b.slot);
-  // 장비는 10초마다 다음 칸으로 넘어간다. 벽시계로 계산해 어느 기기에서 봐도 같은 작품
+  // 장비는 ROTATE_SEC(5분)마다 다음 칸으로 넘어간다. 벽시계로 계산해 어느 기기에서 봐도 같은 작품
   const work = slides[Math.floor(now / ROTATE_SEC) % slides.length];
   const artist = artistById(work.artistId)!;
 
@@ -41,7 +41,7 @@ function HomeBody({ shop, alley, threshold, given, stock }: ShopCtx) {
       <section className={`${s.section} ${s.areaFloor}`}>
         <div className={s.sectionHead}>
           <h2>지금 가게 앞 바닥</h2>
-          <span className={s.muted}>다음 작품까지 {ROTATE_SEC - (now % ROTATE_SEC)}초</span>
+          <span className={s.muted}>다음 작품까지 {leftLabel(ROTATE_SEC - (now % ROTATE_SEC))}</span>
         </div>
         <div className={s.floor}>
           <div className={s.gobo}>
@@ -62,7 +62,7 @@ function HomeBody({ shop, alley, threshold, given, stock }: ShopCtx) {
           </ol>
         </div>
         <p className={s.muted}>
-          가게 앞 {device.no}번 장비가 작품 {slides.length}점을 {ROTATE_SEC}초마다 바꿔 비춥니다. 골목 테마는 「{alley.theme}」입니다.
+          가게 앞 {device.no}번 장비가 작품 {slides.length}점을 {ROTATE_MIN}분마다 바꿔 비춥니다. 골목 테마는 「{alley.theme}」입니다.
         </p>
         <Link href="/shop/exhibit" className={s.more}>
           우리 골목 전시 보기
