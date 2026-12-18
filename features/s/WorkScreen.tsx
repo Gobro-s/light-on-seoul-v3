@@ -46,7 +46,7 @@ export function WorkScreen({ view }: { view: QrView }) {
           <figure className={s.gobo}>
             <span className={s.goboStage}>
               <span className={s.goboLight}>
-                <Thumb src={work.image} alt={`${work.title}, ${artist.name}`} round />
+                <Thumb src={work.image} alt={`${work.title}, ${artist.name}`} round priority />
               </span>
             </span>
             <figcaption>
