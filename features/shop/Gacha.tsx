@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { won } from "@/entities/bonseon/data";
-import { sendLive } from "@/shared/demo/live";
+import { sendLive, stockOf } from "@/shared/demo/live";
 import { Button, ListRow, TextField, look } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import s from "./shop.module.css";
@@ -37,7 +37,7 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
     try {
       const next = await sendLive({ type: "gacha", shopId: shop.id, amount });
       setLive(next);
-      const left = shop.gachaStock - (next.gachaGiven[shop.id] - shop.givenThisQuarter);
+      const left = stockOf(shop, next);
       setMessage({ ok: true, text: `${won(amount)} 결제에 뽑기 1회를 지급했습니다. 남은 재고는 ${left}개입니다.` });
       setRaw("");
     } catch (error) {

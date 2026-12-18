@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { applications, type Alley, type Shop } from "@/entities/bonseon/data";
+import { applications, gachaLeft, type Alley, type Shop } from "@/entities/bonseon/data";
 import type { LiveApplication, LiveEvent, LiveState } from "./live-server";
 
 export type { LiveApplication, LiveEvent, LiveState };
@@ -117,4 +117,11 @@ export function deviceKey() {
     localStorage.setItem(k, v);
   }
   return v;
+}
+
+/** 그 가게 뽑기 남은 재고(채워 넣은 수 포함). live가 없으면 처음 재고 */
+export function stockOf(shop: Shop, live: LiveState | null) {
+  if (!live) return shop.gachaStock;
+  const refilled = (live.refills ?? []).filter((r) => r.shopId === shop.id).reduce((sum, r) => sum + r.amount, 0);
+  return gachaLeft(shop, live.gachaGiven[shop.id] ?? shop.givenThisQuarter, refilled);
 }

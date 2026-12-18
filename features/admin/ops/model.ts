@@ -16,6 +16,7 @@ const seed: LiveState = {
   gachaLog: [],
   thresholds: Object.fromEntries(shops.map((s) => [s.id, s.gachaThreshold])),
   restocks: [],
+  refills: [],
   themes: Object.fromEntries(alleys.map((a) => [a.id, a.theme])),
   callOpen: false,
   gobo: {},

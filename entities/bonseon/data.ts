@@ -581,6 +581,11 @@ export const shops: Shop[] = shopSeed.map(([name, category, alleyId, kind, alley
   };
 });
 
+/** 뽑기 남은 재고 = 처음 재고 + 서울시가 채워 넣은 수 - 시연 중 지급분 */
+export function gachaLeft(shop: Shop, given: number, refilled = 0) {
+  return shop.gachaStock + refilled - (given - shop.givenThisQuarter);
+}
+
 export function shopById(id: string) {
   return shops.find((s) => s.id === id);
 }

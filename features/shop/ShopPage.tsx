@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { alleyById, shops, type Alley, type Shop } from "@/entities/bonseon/data";
 import { useLogin } from "@/shared/demo/login";
-import { themeOf, thresholdOf, useLive, type LiveState } from "@/shared/demo/live";
+import { stockOf, themeOf, thresholdOf, useLive, type LiveState } from "@/shared/demo/live";
 import { BottomNav, Header, Page, look, type NavTab } from "@/shared/ui";
 import s from "./shop.module.css";
 
@@ -27,7 +27,7 @@ export type ShopCtx = {
   threshold: number;
   /** 이번 분기 지급 수 */
   given: number | null;
-  /** 남은 재고 = 처음 재고 - 시연 중 지급분 */
+  /** 남은 재고 = 처음 재고 + 채워 넣은 수 - 시연 중 지급분 */
   stock: number | null;
 };
 
@@ -53,7 +53,7 @@ export function ShopPage({ title, tab, back, children }: { title: string; tab: T
       setLive: (state) => setPushed({ state, before: live?.revision ?? 0 }),
       threshold: thresholdOf(shop, live),
       given,
-      stock: given === null ? null : shop.gachaStock - (given - shop.givenThisQuarter),
+      stock: live ? stockOf(shop, live) : null,
     });
   }
 
