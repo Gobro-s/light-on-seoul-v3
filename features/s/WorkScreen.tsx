@@ -5,7 +5,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
   alleyById,
-  COMMISSION,
   goods,
   leftLabel,
   ROTATE_SEC,
@@ -21,8 +20,6 @@ import type { QrView } from "./api/qr";
 import { ArtistProfile, CitizenPage, Thumb } from "./parts";
 import { addToCart, editionSize, maxQty, useSeconds } from "./store";
 import s from "./s.module.css";
-
-const artistShare = `${Math.round((1 - COMMISSION) * 100)}%`;
 
 /** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
 // 데이터는 서버(api/qr.ts)가 팀 DB에서, 없으면 시연 데이터에서 만들어 넘긴다.
@@ -151,7 +148,6 @@ export function WorkScreen({ view }: { view: QrView }) {
                 <p className={s.caption}>
                   {left === null ? work.edition : left > 0 ? (size > 1 ? `${size}점 중 ${left}점 남음` : "원화 1점 남음") : "판매 완료"}
                 </p>
-                <p className={`${s.caption} ${s.lines}`}>{`결제 금액의 ${artistShare}는 작가에게 갑니다.`}</p>
               </>
             )}
           </section>

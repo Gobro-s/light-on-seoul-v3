@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { COMMISSION, artistById, goods, goodsById, shops, won } from "@/entities/bonseon/data";
+import { artistById, goods, goodsById, shops, won } from "@/entities/bonseon/data";
 import { thresholdOf, useLive } from "@/shared/demo/live";
 import { Button } from "@/shared/ui";
 import { ArtistProfile, CitizenPage, Qty, Thumb } from "./parts";
@@ -61,7 +61,6 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
                 </Link>
               </p>
             )}
-            <p className={s.caption}>결제 금액의 {Math.round((1 - COMMISSION) * 100)}%는 작가에게 갑니다.</p>
           </section>
 
           <section className={s.card} aria-labelledby="about">
