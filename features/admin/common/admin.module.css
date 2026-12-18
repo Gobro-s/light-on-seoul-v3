@@ -34,14 +34,14 @@
 .mapCard .map { position: absolute; inset: 0; } /* maplibre-gl.css의 .maplibregl-map { position: relative }보다 앞서야 한다(배포 빌드는 CSS 순서가 바뀜) */
 /* 골목 이름: 기본은 선 옆 글자(흰 테두리), 마우스를 올린 골목만 진한 알약, 나머지는 흐리게 */
 .lineLabel {
-  padding: 3px 8px; border: 0; border-radius: var(--radius); background: transparent; color: var(--primary-5);
+  padding: 3px 8px; border: 0; border-radius: var(--radius-s); background: transparent; color: var(--primary-5);
   font: var(--text-caption-bold); white-space: nowrap; cursor: pointer; transition: opacity .15s;
   text-shadow: 0 0 2px var(--bg-1), 0 0 2px var(--bg-1), 0 0 3px var(--bg-1), 0 0 4px var(--bg-1);
 }
 .lineLabel[data-active] { background: var(--font-1); color: var(--font-inverse); text-shadow: none; }
 .map[data-picking] .lineLabel:not([data-active]) { opacity: .4; }
 .lineLabel:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
-.shopPin { padding: 2px 10px; border-radius: var(--pill); background: var(--font-1); color: var(--font-inverse); font: var(--text-small); white-space: nowrap; }
+.shopPin { padding: 2px 10px; border-radius: var(--radius-s); background: var(--font-1); color: var(--font-inverse); font: var(--text-small); white-space: nowrap; }
 
 /* 골목 목록(지도 옆) */
 .alleyList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -62,8 +62,8 @@
 .evidence b { font: var(--text-body-bold); }
 .pair { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 8px; font: var(--text-caption); color: var(--font-3); }
 .pair span:last-child { color: var(--font-1); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
-.pairTrack { height: 10px; border-radius: var(--pill); background: var(--bg-2); overflow: hidden; }
-.pairTrack span { display: block; height: 100%; border-radius: var(--pill); background: var(--primary-3); }
+.pairTrack { height: 10px; border-radius: var(--radius-xs); background: var(--bg-2); overflow: hidden; }
+.pairTrack span { display: block; height: 100%; border-radius: var(--radius-xs); background: var(--primary-3); }
 .pairTrack[data-base] span { background: var(--primary-2); }
 .ratio { font: var(--text-caption-bold); color: var(--primary-3); }
 .takeaway { margin: 0 0 20px; font: var(--text-subtitle); }
@@ -81,8 +81,8 @@
 .vBars { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .vBars li { display: grid; justify-items: center; gap: 4px; min-width: 0; }
 .vValue { font: var(--text-caption-bold); color: var(--font-2); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
-.vTrack { display: flex; align-items: flex-end; width: min(100%, 48px); height: 200px; border-radius: 8px; background: var(--bg-2); overflow: hidden; }
-.vTrack span { display: block; width: 100%; border-radius: 8px; background: var(--primary-2); }
+.vTrack { display: flex; align-items: flex-end; width: min(100%, 48px); height: 200px; border-radius: var(--radius-xs); background: var(--bg-2); overflow: hidden; }
+.vTrack span { display: block; width: 100%; border-radius: var(--radius-xs); background: var(--primary-2); }
 .vBars li[data-on] .vTrack span, .vBars:not(:has([data-on])) .vTrack span { background: var(--primary-3); }
 .vLabel { font: var(--text-caption); color: var(--font-3); white-space: nowrap; }
 
@@ -90,8 +90,8 @@
 .hBars li, .hAxis { display: grid; grid-template-columns: minmax(96px, 30%) minmax(0, 1fr) 72px; align-items: center; gap: 12px; }
 .hLabel { display: grid; text-wrap: balance; font: var(--text-table); color: var(--font-1); min-width: 0; }
 .hLabel small { font: var(--text-small); color: var(--font-3); }
-.hTrack { height: 14px; border-radius: var(--pill); background: var(--bg-2); overflow: hidden; }
-.hTrack span { display: block; height: 100%; border-radius: var(--pill); background: var(--primary-2); }
+.hTrack { height: 14px; border-radius: var(--radius-xs); background: var(--bg-2); overflow: hidden; }
+.hTrack span { display: block; height: 100%; border-radius: var(--radius-xs); background: var(--primary-2); }
 .hBars li[data-on] .hTrack span, .hBars:not(:has([data-on])) .hTrack span { background: var(--primary-3); }
 .hValue { font: var(--text-table); font-weight: var(--weight-semibold); text-align: right; font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .hAxis { margin-top: -4px; font: var(--text-small); color: var(--font-4); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
@@ -133,7 +133,7 @@
 .rowLink b { display: block; font-weight: var(--weight-semibold); }
 .rowLink small { margin: 0; }
 .rowLink:hover b { color: var(--primary-3); text-decoration: underline; }
-.rowLink:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: 8px; }
+.rowLink:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius-m); }
 
 @container (max-width: 840px) {
   .table, .table thead, .table tbody, .table tfoot { display: block; }
@@ -158,7 +158,7 @@
 .ruleLine b { color: var(--primary-3); }
 .shopList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .shop { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
-.thumb { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+.thumb { width: 64px; height: 64px; border-radius: var(--radius-m); object-fit: cover; }
 .shopBody { display: grid; gap: 2px; min-width: 0; }
 .shopBody b { font: var(--text-subtitle); }
 .shopBody small { font: var(--text-caption); color: var(--font-3); }
@@ -176,7 +176,7 @@
 .slot { display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 10px; }
 .slot b { display: block; font: var(--text-caption-bold); text-wrap: balance; }
 .slot small { display: block; font: var(--text-small); color: var(--font-3); text-wrap: balance; }
-.slotImg { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: var(--primary-1); color: var(--primary-3); }
+.slotImg { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--radius-m); object-fit: cover; background: var(--primary-1); color: var(--primary-3); }
 .slotGuide b { color: var(--primary-3); }
 
 @container (max-width: 999px) {
@@ -295,13 +295,13 @@
 .layerPanel summary::-webkit-details-marker { display: none; }
 .layerPanel summary svg:last-child { margin-left: auto; color: var(--font-3); transition: transform .15s; }
 .layerPanel[open] summary svg:last-child { transform: rotate(180deg); }
-.layerPanel summary:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: 8px; }
+.layerPanel summary:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius-m); }
 .layerGrid { display: grid; grid-template-columns: repeat(2, 84px); gap: 12px 8px; margin-top: 4px; }
 .layerBtn {
   display: grid; justify-items: center; gap: 6px; padding: 0; border: 0; background: none;
   font: var(--text-small); color: var(--font-3); white-space: nowrap; cursor: pointer;
 }
-.layerIcon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius); background: var(--bg-3); color: var(--font-3); transition: background .15s, color .15s; }
+.layerIcon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--radius-m); background: var(--bg-3); color: var(--font-3); transition: background .15s, color .15s; }
 .layerBtn[aria-pressed="true"] { color: var(--primary-4); font-weight: var(--weight-semibold); }
 .layerBtn[aria-pressed="true"] .layerIcon { background: var(--primary-1); color: var(--primary-3); }
 .layerBtn:hover .layerIcon { color: var(--primary-3); }
@@ -310,7 +310,7 @@
 
 /* 지도 위 순위 번호와 CCTV·안심벨 수. 7위 아래는 옅게, 1~3위는 가장 진하게 */
 .rankPin, .rankNo, .legendPin {
-  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: 8px;
+  display: inline-grid; place-items: center; min-width: 28px; height: 28px; padding: 0 6px; border-radius: var(--radius-s);
   background: var(--primary-1); color: var(--primary-4); font: var(--text-caption-bold); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero);
 }
 .rankPin { border: 2px solid var(--bg-1); cursor: pointer; transition: transform .15s; }
@@ -318,13 +318,13 @@
 .rankPin[data-tier="2"], .rankNo[data-tier="2"] { background: var(--primary-3); color: var(--font-inverse); }
 .rankPin[data-active] { transform: scale(1.2); border-color: var(--font-1); }
 .rankPin:focus-visible { outline: 2px solid var(--font-1); outline-offset: 2px; }
-.safetyTag { padding: 1px 8px; border-radius: 6px; background: var(--surface-dark); color: var(--font-inverse); font: var(--text-small); white-space: nowrap; }
+.safetyTag { padding: 1px 8px; border-radius: var(--radius-s); background: var(--surface-dark); color: var(--font-inverse); font: var(--text-small); white-space: nowrap; }
 
 .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0; padding: 0; list-style: none; font: var(--text-small); color: var(--font-3); }
 .legend li { display: inline-flex; align-items: center; gap: 8px; }
-.legendPin { min-width: 22px; height: 22px; padding: 0 4px; border-radius: 6px; font: var(--text-small); font-weight: var(--weight-semibold); }
-.swatch { width: 16px; height: 12px; border-radius: 3px; background: var(--c); opacity: .7; }
-.swatch[data-line] { height: 4px; border-radius: 2px; opacity: 1; }
+.legendPin { min-width: 22px; height: 22px; padding: 0 4px; border-radius: var(--radius-s); font: var(--text-small); font-weight: var(--weight-semibold); }
+.swatch { width: 16px; height: 12px; border-radius: var(--radius-xs); background: var(--c); opacity: .7; }
+.swatch[data-line] { height: 4px; border-radius: var(--radius-xs); opacity: 1; }
 .swatch[data-dot] { width: 14px; height: 14px; border-radius: 50%; }
 
 .rankBox { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; max-height: 680px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
@@ -334,7 +334,7 @@
 .rankList li + li { border-top: 1px solid var(--divider); }
 .rankItem {
   display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: start; gap: 12px; width: 100%;
-  padding: 12px 8px; border: 0; border-radius: 8px; background: none; color: var(--font-1); font: inherit; text-align: left; cursor: pointer;
+  padding: 12px 8px; border: 0; border-radius: var(--radius-m); background: none; color: var(--font-1); font: inherit; text-align: left; cursor: pointer;
 }
 .rankItem:hover, .rankItem[aria-pressed="true"] { background: var(--primary-1); }
 .rankItem:focus-visible { outline: 2px solid var(--primary-3); outline-offset: -2px; }
