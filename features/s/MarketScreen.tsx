@@ -45,7 +45,7 @@ export function MarketScreen() {
       </div>
       {kind === "goods" ? (
         <>
-          <p className={`${s.notice} ${s.lines}`}>{"골목 테마로 만든 굿즈 작가 상품을 온라인으로 팝니다.\n참여 가게에서 일정 금액 이상 사면 뽑기로도 받습니다."}</p>
+          <p className={`${s.notice} ${s.lines}`}>{"골목 테마로 만든 굿즈 작가 상품을 온라인으로 팝니다.\n참여 가게에서 일정 금액 이상 사면 뽑기로도 받을 수 있습니다."}</p>
           <ul className={s.goodsGrid}>
             {goodsList.slice(0, shownGoods).map((g) => (
               <li key={g.id}>

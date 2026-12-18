@@ -238,7 +238,7 @@
 
 /* 전시 확인서 목록 */
 .filters { display: grid; gap: 16px; }
-.filterRow { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 12px; }
+.filterRow { display: grid; grid-template-columns: 80px minmax(0, 1fr); align-items: center; gap: 12px; }
 .filterLabel { font: var(--text-body-bold); color: var(--font-2); }
 .search { max-width: 360px; }
 .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
