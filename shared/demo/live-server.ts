@@ -9,7 +9,7 @@ import { createAdminClient } from "@/shared/supabase/admin";
 export type LiveState = {
   revision: number;
   /** 어디에 저장되는지: db = Supabase, memory = 서버 메모리 */
-  store: "db" | "memory";
+  store?: "db" | "memory";
   orders: Order[];
   /** 작품별 누적 QR 스캔(같은 폰은 작품당 하루 1회만 더함) */
   scans: Record<string, number>;
