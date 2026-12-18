@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
-import { artistById, devicesOf, ROTATE_SEC, themeSlides, trackLabel, works, worksOf } from "@/entities/bonseon/data";
+import { artistById, devicesOf, ROTATE_MIN, themeSlides, trackLabel, works, worksOf } from "@/entities/bonseon/data";
 import { slideText } from "@/shared/demo/live";
 import { Dropdown, Tag } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
@@ -51,7 +51,7 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
           </div>
         </dl>
         <p className={s.muted}>
-          {alley.route} 귀갓길 {alley.lengthM}m에 장비 {list.length}대가 서 있고, 장비마다 작품을 {ROTATE_SEC}초씩 바꿔 비춥니다.
+          {alley.route} 귀갓길 {alley.lengthM}m에 장비 {list.length}대가 서 있고, 장비마다 작품을 {ROTATE_MIN}분씩 바꿔 비춥니다.
         </p>
       </section>
 

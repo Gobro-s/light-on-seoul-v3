@@ -3,7 +3,14 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { COMMISSION, goods, trackLabel, won } from "@/entities/bonseon/data";
+import {
+  COMMISSION,
+  goods,
+  ROTATE_MIN,
+  SLOTS_PER_DEVICE,
+  trackLabel,
+  won,
+} from "@/entities/bonseon/data";
 import { getDeviceId, recordVisit } from "@/entities/visit";
 import { deviceKey, sendLive, themeOf, useLive } from "@/shared/demo/live";
 import { lastScan, scanTime } from "@/shared/demo/scan";
@@ -43,7 +50,7 @@ export function WorkScreen({ view }: { view: QrView }) {
               </span>
             </span>
             <figcaption>
-              {alley.name} {device.no}번 장비 · 10초마다 바뀌는 그림 4장 중 {work.slot}번째
+              {alley.name} {device.no}번 장비 · {ROTATE_MIN}분마다 바뀌는 그림 {SLOTS_PER_DEVICE}장 중 {work.slot}번째
             </figcaption>
           </figure>
           <Suspense fallback={null}>
