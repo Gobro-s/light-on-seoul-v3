@@ -4,6 +4,7 @@ import type { NavTab } from "@/shared/ui";
 import { deviceKey, type LiveState } from "@/shared/demo/live";
 import type { Login } from "@/shared/demo/login";
 import {
+  feeDue,
   applications, artistById, artists, goods, goodsById, nextQuarter, rankArtists, seedOrders, works, type Artist,
 } from "@/entities/bonseon/data";
 
@@ -90,10 +91,10 @@ export function applicationsOf(a: Artist | null, owner: string, live: LiveState 
   const fromData = a
     ? applications
         .filter((p) => p.name === a.name)
-        .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId, track: p.claimedTrack, title: undefined as string | undefined, status: status(p.id) }))
+        .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId, track: p.claimedTrack, title: undefined as string | undefined, status: status(p.id), fee: feeDue({ ...a, quarters: a.quarters + 1 }) }))
     : [];
   const sent = (live?.applications ?? [])
     .filter((p) => p.owner === owner)
-    .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId || undefined, track: p.claimedTrack, title: p.title as string | undefined, status: status(p.id) }));
+    .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId || undefined, track: p.claimedTrack, title: p.title as string | undefined, status: status(p.id), fee: p.fee }));
   return [...fromData, ...sent];
 }
