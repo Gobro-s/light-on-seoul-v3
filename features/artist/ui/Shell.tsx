@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { BottomNav, Header, Page, type IconName } from "@/shared/ui";
+import { look, BottomNav, Header, Page, type IconName } from "@/shared/ui";
 import { useLive, type LiveState } from "@/shared/demo/live";
 import { useLogin } from "@/shared/demo/login";
 import type { Artist } from "@/entities/bonseon/data";
@@ -28,7 +28,9 @@ export function ArtistShell<G extends boolean = false>({ title, active, guest, c
         header={<Header title={title} back={!artist && guest} />}
         nav={artist ? <BottomNav tabs={artistTabs(artist)} active={active} /> : undefined}
       >
-        {ready ? children({ artist: artist as Artist, live }) : <p className={s.muted}>{login === null ? "로그인이 필요합니다." : "불러오는 중입니다."}</p>}
+        <div className={look.stack}>
+          {ready ? children({ artist: artist as Artist, live }) : <p className={look.caption}>{login === null ? "로그인이 필요합니다." : "불러오는 중입니다."}</p>}
+        </div>
       </Page>
     </div>
   );

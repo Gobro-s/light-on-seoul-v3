@@ -1,11 +1,9 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { artistById, devicesOf, ROTATE_MIN, themeSlides, trackLabel, works, worksOf } from "@/entities/bonseon/data";
 import { slideText } from "@/shared/demo/live";
-import { Dropdown, Tag } from "@/shared/ui";
+import { Dropdown, ListRow, Person, Tag, look } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import s from "./shop.module.css";
 
@@ -31,99 +29,94 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
   const crew = artistById(onDevice[0].artistId)!;
 
   return (
-    <>
-      <section className={s.section}>
-        <div>
-          <h2>{alley.name}</h2>
-          <p className={s.muted}>골목 테마 「{alley.theme}」</p>
-        </div>
-        <dl className={s.stats}>
-          <div>
-            <dt>장비</dt>
-            <dd>{list.length}대</dd>
+    <div className={look.stack}>
+      <div className={`${look.stack} ${s.cols}`}>
+        <section className={look.card}>
+          <div className={look.titleBlock}>
+            <h2 className={look.h2}>{alley.name}</h2>
+            <p className={look.sub}>골목 테마 「{alley.theme}」</p>
           </div>
-          <div>
-            <dt>전시 작품</dt>
-            <dd>{worksOf(alley.id).length}점</dd>
-          </div>
-          <div>
-            <dt>이번 분기 스캔</dt>
-            <dd>{live ? `${total.toLocaleString("ko-KR")}회` : "…"}</dd>
-          </div>
-        </dl>
-        <p className={s.muted}>
-          {alley.route} 귀갓길 {alley.lengthM}m, 장비마다 작가 1명의 작품을 {ROTATE_MIN}분씩 바꿔 비춥니다.
-        </p>
-      </section>
+          <dl className={look.facts}>
+            <div>
+              <dt>장비</dt>
+              <dd>{list.length}대</dd>
+            </div>
+            <div>
+              <dt>전시 작품</dt>
+              <dd>{worksOf(alley.id).length}점</dd>
+            </div>
+            <div>
+              <dt>이번 분기 스캔</dt>
+              <dd>{live ? `${total.toLocaleString("ko-KR")}회` : "…"}</dd>
+            </div>
+          </dl>
+          <p className={look.caption}>
+            {alley.route} 귀갓길 {alley.lengthM}m, 장비마다 작가 1명의 작품을 {ROTATE_MIN}분씩 바꿔 비춥니다.
+          </p>
+        </section>
 
-      <figure className={s.chart}>
-        <figcaption className={s.sectionHead}>
-          <h2>장비별 QR 스캔</h2>
-          <span className={s.muted}>이번 분기 · 단위 회</span>
-        </figcaption>
-        <div className={s.plot}>
-          <span className={s.yTop}>{max.toLocaleString("ko-KR")}</span>
-          <div className={s.columns} aria-hidden="true">
-            {perDevice.map(({ d, n }) => (
-              <span key={d.id} className={s.column}>
-                <span className={d.id === ours.id ? s.fillOn : s.fill} style={{ "--h": `${(n / max) * 100}%` } as CSSProperties} />
-              </span>
-            ))}
+        <figure className={`${look.card} ${s.chart}`}>
+          <figcaption className={look.cardHead}>
+            <h3 className={look.h3}>장비별 QR 스캔</h3>
+            <span className={look.caption}>이번 분기 · 단위 회</span>
+          </figcaption>
+          <div className={s.plot}>
+            <span className={s.yTop}>{max.toLocaleString("ko-KR")}</span>
+            <div className={s.columns} aria-hidden="true">
+              {perDevice.map(({ d, n }) => (
+                <span key={d.id} className={s.column}>
+                  <span className={d.id === ours.id ? s.fillOn : s.fill} style={{ "--h": `${(n / max) * 100}%` } as CSSProperties} />
+                </span>
+              ))}
+            </div>
+            <span className={s.yZero}>0</span>
           </div>
-          <span className={s.yZero}>0</span>
-        </div>
-        <div className={s.axis}>
-          <span>1번</span>
-          <span>장비 번호(골목 시작부터)</span>
-          <span>{list.length}번</span>
-        </div>
-        <p className={s.source}>
-          보라 막대가 우리 가게 앞 {ours.no}번 장비({perDevice.find((x) => x.d.id === ours.id)!.n.toLocaleString("ko-KR")}회)입니다. 출처: Light On Seoul QR
-          스캔 집계(같은 폰은 작품당 하루 1회, 시연용)
-        </p>
-      </figure>
+          <div className={s.axis}>
+            <span>1번</span>
+            <span>장비 번호(골목 시작부터)</span>
+            <span>{list.length}번</span>
+          </div>
+          <p className={look.small}>
+            보라 막대가 우리 가게 앞 {ours.no}번 장비({perDevice.find((x) => x.d.id === ours.id)!.n.toLocaleString("ko-KR")}회)입니다. 출처: Light On Seoul QR
+            스캔 집계⁠(같은 폰은 작품당 하루 1회, 시연용)
+          </p>
+        </figure>
+      </div>
 
-      <section className={s.section}>
+      <section className={look.card}>
         <Dropdown
           label="장비 고르기"
           value={picked}
           onChange={(e) => setPicked(e.target.value)}
           options={list.map((d) => ({ value: d.id, label: `${d.no}번 장비 · ${d.positionM}m${d.id === ours.id ? " · 우리 가게 앞" : ""}` }))}
         />
-        <div className={s.sectionHead}>
-          <h2>{device.no}번 장비 · {crew.name} {crew.track ? trackLabel[crew.track] : "작가"}</h2>
-          {device.id === ours.id && <Tag tone="accent">우리 가게 앞</Tag>}
+        <div className={look.cardHead}>
+          <h3 className={look.h3}>{device.no}번 장비</h3>
+          <div className={look.cardHead}>
+            {device.id === ours.id && <Tag tone="accent">우리 가게 앞</Tag>}
+            <Tag tone="inverse">{crew.track ? trackLabel[crew.track] : "작가"}</Tag>
+          </div>
         </div>
-        <ul className={s.works}>
+        <Person name={crew.name} />
+        <ul className={`${look.rows} ${s.catalog}`}>
           {onDevice.map((w) => {
             return (
-              <li key={w.id}>
-                <Link href={`/s/${w.id}`} className={s.work}>
-                  <span className={s.workImg}>
-                    <Image src={w.image} alt={w.title} fill sizes="96px" />
-                  </span>
-                  <span className={s.pickText}>
-                    <span>{w.slot}번 칸</span>
-                    <strong>{w.title}</strong>
-                    <span className={s.scan}>QR 스캔 {live ? `${scanOf(w.id).toLocaleString("ko-KR")}회` : "…"}</span>
-                  </span>
-                </Link>
-              </li>
+              <ListRow
+                key={w.id}
+                href={`/s/${w.id}`}
+                image={w.image}
+                round
+                title={w.title}
+                sub={<>{w.slot}번 칸 · QR 스캔 {live ? `${scanOf(w.id).toLocaleString("ko-KR")}회` : "…"}</>}
+              />
             );
           })}
           {guides.map((t) => (
-            <li key={t.slot} className={s.work}>
-              <span className={s.workImg} />
-              <span className={s.pickText}>
-                <span>{t.slot}번 칸</span>
-                <strong>{t.title}</strong>
-                <span>{slideText(t, live)}</span>
-              </span>
-            </li>
+            <ListRow key={t.slot} title={t.title} sub={<>{t.slot}번 칸 · {slideText(t, live)}</>} />
           ))}
         </ul>
-        <p className={s.source}>작품을 누르면 시민이 QR로 여는 작품 페이지가 열립니다.</p>
+        <p className={look.caption}>작품을 누르면 시민이 QR로 여는 작품 페이지가 열립니다.</p>
       </section>
-    </>
+    </div>
   );
 }

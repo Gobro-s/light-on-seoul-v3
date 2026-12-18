@@ -2,6 +2,7 @@
 
 import type { CSSProperties } from "react";
 import { alleySource, openData, scanHours, shopsOf, won } from "@/entities/bonseon/data";
+import { look } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import s from "./shop.module.css";
 
@@ -25,10 +26,10 @@ function ReportBody({ shop, alley, live, threshold, given, stock }: ShopCtx) {
   const night = row("21~24시 유동");
 
   return (
-    <>
-      <section className={s.section}>
-        <h2>우리 가게 뽑기 지급</h2>
-        <dl className={s.stats}>
+    <div className={`${look.stack} ${s.cols}`}>
+      <section className={look.card}>
+        <h3 className={look.h3}>우리 가게 뽑기 지급</h3>
+        <dl className={look.facts}>
           <div>
             <dt>이번 분기 지급</dt>
             <dd>{given === null ? "…" : `${given}회`}</dd>
@@ -44,10 +45,10 @@ function ReportBody({ shop, alley, live, threshold, given, stock }: ShopCtx) {
         </dl>
       </section>
 
-      <figure className={s.chart}>
-        <figcaption className={s.sectionHead}>
-          <h2>우리 골목 가게 3곳</h2>
-          <span className={s.muted}>이번 분기 뽑기 지급 · 단위 회</span>
+      <figure className={`${look.card} ${s.chart}`}>
+        <figcaption className={look.cardHead}>
+          <h3 className={look.h3}>우리 골목 가게 3곳</h3>
+          <span className={look.caption}>이번 분기 뽑기 지급 · 단위 회</span>
         </figcaption>
         <ul className={s.hbars}>
           {neighbors.map(({ x, n }) => (
@@ -60,13 +61,13 @@ function ReportBody({ shop, alley, live, threshold, given, stock }: ShopCtx) {
             </li>
           ))}
         </ul>
-        <p className={s.source}>출처: Light On Seoul 뽑기 지급 기록(시연용)</p>
+        <p className={look.small}>출처: Light On Seoul 뽑기 지급 기록(시연용)</p>
       </figure>
 
-      <figure className={s.chart}>
-        <figcaption className={s.sectionHead}>
-          <h2>시간대별 QR 스캔 비중</h2>
-          <span className={s.muted}>테마길 5곳 · 단위 %</span>
+      <figure className={`${look.card} ${s.chart}`}>
+        <figcaption className={look.cardHead}>
+          <h3 className={look.h3}>시간대별 QR 스캔 비중</h3>
+          <span className={look.caption}>테마길 5곳 · 단위 %</span>
         </figcaption>
         <div className={s.vbars}>
           {scanHours.map((v) => (
@@ -79,34 +80,37 @@ function ReportBody({ shop, alley, live, threshold, given, stock }: ShopCtx) {
             </div>
           ))}
         </div>
-        <p className={s.muted}>
+        <p className={look.caption}>
           {peak.hour} 비중이 {peak.pct}%로 가장 높습니다.
         </p>
-        <p className={s.source}>출처: Light On Seoul QR 스캔 집계, 이번 분기 18시~24시(시연용)</p>
+        <p className={look.small}>출처: Light On Seoul QR 스캔 집계, 이번 분기 18시⁠~24시⁠(시연용)</p>
       </figure>
 
-      <section className={s.basis}>
-        <h2>근거</h2>
-        <p className={s.lead}>{openData.takeaway.replace(/씀$/, "씁니다.")}</p>
-        <dl className={s.facts}>
-          {[night, sales].map((r) => (
-            <div key={r.label}>
+      <section className={look.card}>
+        <h3 className={look.h3}>근거</h3>
+        <p className={look.body}>{openData.takeaway.replace(/씀$/, "씁니다.")}</p>
+        {[night, sales].map((r) => (
+          <dl key={r.label} className={look.facts}>
+            <div>
               <dt>
                 {r.label}({r.ratio})
               </dt>
               <dd>
-                골목상권 {r.alley} · 발달상권 {r.developed}
+                골목상권 {r.alley}&nbsp;· 발달상권 {r.developed}
               </dd>
             </div>
-          ))}
-        </dl>
-        <p className={s.muted}>
+          </dl>
+        ))}
+        <p className={look.caption}>
           우리 골목 상권: {alley.zones.map((z) => `${z.name}(${z.kind}) 점포 ${z.stores}곳 중 야간 관련 ${z.nightStores}곳`).join(", ")}
         </p>
-        <p className={s.source}>
-          출처: {openData.source}. {alleySource}
+        <p className={look.small}>
+          출처: {keep(openData.source)}. {keep(alleySource)}
         </p>
       </section>
-    </>
+    </div>
   );
 }
+
+/** 출처 글의 「OA-15572」, 「길(도봉구)」가 줄 끝에서 끊기지 않게 붙임 글자(U+2060)를 넣는다 */
+const keep = (text: string) => text.replace(/-(?=\d)/g, "-\u2060").replace(/(\S)\(/g, "$1\u2060(");
