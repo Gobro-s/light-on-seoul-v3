@@ -388,7 +388,9 @@ export type Shop = {
   image: string;
   /** 이 금액 이상 사면 뽑기 1회 */
   gachaThreshold: number;
+  /** 시연 시작 때 남은 뽑기 재고. 가게마다 서울시 구매분 300개 ÷ 15곳 = 20개를 받는다 */
   gachaStock: number;
+  /** 이번 분기 이미 지급한 수. gachaStock + givenThisQuarter = 20 */
   givenThisQuarter: number;
   /** 가게 앞 장비 */
   nearDeviceId: string;
@@ -412,6 +414,9 @@ const shopSeed: [string, string, string, number][] = [
   ["과일가게 거", "과일", "/demo/market.jpg", 15_000],
 ];
 
+/** 가게 한 곳이 받는 뽑기 굿즈 수: 굿즈 12종 × 25개 ÷ 가게 15곳 */
+export const GACHA_PER_SHOP = 20;
+
 export const shops: Shop[] = shopSeed.map(([name, category, image, gachaThreshold], i) => {
   const alley = alleys[Math.floor(i / 3)];
   const list = devicesOf(alley.id);
@@ -422,8 +427,8 @@ export const shops: Shop[] = shopSeed.map(([name, category, image, gachaThreshol
     alleyId: alley.id,
     image,
     gachaThreshold,
-    gachaStock: 20 - (i % 4) * 3,
-    givenThisQuarter: 18 + ((i * 11) % 30),
+    gachaStock: GACHA_PER_SHOP - (6 + ((i * 7) % 9)),
+    givenThisQuarter: 6 + ((i * 7) % 9),
     nearDeviceId: list[Math.floor(((i % 3) * 2 + 1) * list.length / 6)].id,
   };
 });
