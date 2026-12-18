@@ -92,15 +92,14 @@ export function Scans() {
                   return (
                     <tr key={artist.id}>
                       <td>
-                        <label className={s.checkCell}>
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            disabled={!checked && selection.length >= MAX_PICKS}
-                            onChange={() => toggle(artist.id)}
-                            aria-label={`${artist.name} 고르기`}
-                          />
-                        </label>
+                        <Chip
+                          selected={checked}
+                          disabled={!checked && selection.length >= MAX_PICKS}
+                          onClick={() => toggle(artist.id)}
+                          aria-label={`${artist.name} 고르기`}
+                        >
+                          선정
+                        </Chip>
                       </td>
                       <td className={s.num}>{rank}</td>
                       <td>

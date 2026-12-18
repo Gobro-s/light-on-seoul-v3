@@ -45,7 +45,6 @@ a.kpi:hover { background: var(--primary-1); }
   .table tr > :nth-child(even) { text-align: right; }
   .table tr > :nth-child(odd):last-child { grid-column: 1 / -1; }
   .table .bar { min-width: 0; }
-  .table .checkCell { margin: 0; }
   .table tr > :nth-child(even) .tags { justify-content: flex-end; }
   .table .barCell { justify-content: flex-end; }
   .table tfoot { background: var(--sub-normal); border-radius: var(--radius); }
@@ -150,8 +149,6 @@ a.kpi:hover { background: var(--primary-1); }
 .thumbGuide { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: var(--radius-m); background: var(--primary-1); color: var(--primary-3); }
 .ellipsis { text-wrap: balance; }
 
-.checkCell { display: grid; place-items: center; width: 44px; height: 44px; margin: -12px 0; cursor: pointer; }
-.checkCell input { width: 20px; height: 20px; accent-color: var(--primary-3); cursor: pointer; }
 .iconButton { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border: 0; border-radius: var(--radius-m); background: var(--bg-1); color: var(--font-2); cursor: pointer; }
 .iconButton:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
 a.sub { text-decoration: none; }

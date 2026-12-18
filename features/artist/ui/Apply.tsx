@@ -380,7 +380,6 @@ function Done({ app, artist }: { app: LiveApplication; artist: Artist | null }) 
   return (
     <div className={`${s.cols} ${s.colsEven}`}>
       <div className={s.col}>
-        <span className={s.done}><Icon name="완료" /></span>
         <div className={s.intro}>
           <h2>접수했습니다</h2>
           <p>심사는 <span className={s.nowrap}>{nextQuarter.review}</span>에 합니다. 결과는 {artist ? "홈 화면으로" : "입력한 연락처로"} 알려 드립니다.</p>
