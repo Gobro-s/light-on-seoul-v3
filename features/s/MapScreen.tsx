@@ -53,7 +53,9 @@ export function MapScreen() {
     <CitizenPage title="테마길 지도" tab="지도" cart={false}>
       <div className={s.mapLayout}>
         <div className={s.mapCol}>
-          <AlleyMap selected={id} onSelect={setPicked} />
+          <div className={s.mapCard}>
+            <AlleyMap selected={id} onSelect={setPicked} />
+          </div>
           <ul className={s.legend} aria-label="지도 표시">
             <li><i className={s.keyLine} />테마길</li>
             <li><i className={s.keyShop} />참여 가게</li>
