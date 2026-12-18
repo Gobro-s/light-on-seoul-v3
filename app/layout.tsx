@@ -1,19 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import localFont from "next/font/local";
+import { Noto_Sans_KR } from "next/font/google";
 import "@/shared/ui/tokens.css";
 import "./globals.css";
 import { BackgroundLoad } from "@/shared/lib/BackgroundLoad";
 
-const pretendard = localFont({
-  src: [
-    { path: "./fonts/Pretendard-Regular.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/Pretendard-Medium.woff2", weight: "500", style: "normal" },
-    { path: "./fonts/Pretendard-SemiBold.woff2", weight: "600", style: "normal" },
-    { path: "./fonts/Pretendard-Bold.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-pretendard",
-  display: "swap",
-});
+// 서체 Noto Sans KR. 빌드 때 받아 이 사이트에서 내보낸다. 한글은 쓰는 글자 묶음만 그때그때 받고, 미리 받는 것은 라틴 묶음뿐이다
+const noto = Noto_Sans_KR({ subsets: ["latin"], variable: "--font-noto", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Light On Seoul",
@@ -25,11 +17,7 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={pretendard.variable}>
-      <head>
-        {/* KRDS 표준 서체. 못 받으면 같은 모양의 Pretendard(자체 파일)로 보인다 */}
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-gov-dynamic-subset.min.css" />
-      </head>
+    <html lang="ko" className={noto.variable}>
       <body>
         {children}
         <BackgroundLoad />
