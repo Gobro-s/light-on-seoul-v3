@@ -1,13 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { catalogItem, goodsById, workById, type Order, type Work } from "@/entities/bonseon/data";
+import { catalogItem } from "@/entities/bonseon/data";
+export { editionSize, maxQty, soldCount } from "./model/stock";
 
 /** 이 기기(브라우저)에만 두는 시민 앱 상태. 주소창에는 아무것도 넣지 않는다 */
-export type Session = { mode: "guest" | "member" };
 export type CartLine = { id: string; qty: number };
 
-const KEY = { session: "los-citizen-session", cart: "los-citizen-cart", orders: "los-citizen-orders" } as const;
+const KEY = { cart: "los-citizen-cart", orders: "los-citizen-orders", phone: "los-citizen-phone" } as const;
 const NO_CART: CartLine[] = [];
 const NO_ORDERS: string[] = [];
 
@@ -46,18 +46,10 @@ function useStored<T>(key: string, fallback: T) {
   return useSyncExternalStore<T | undefined>(subscribe, () => read(key, fallback), () => undefined);
 }
 
-export const useSession = () => useStored<Session | null>(KEY.session, null);
-export const setSession = (s: Session | null) => write(KEY.session, s);
 
 export const useCart = () => useStored(KEY.cart, NO_CART);
 export const useMyOrderIds = () => useStored(KEY.orders, NO_ORDERS);
 
-/** 한 줄에 담을 수 있는 최대 수(서버도 20개까지만 받음) */
-export function maxQty(id: string, orders: Order[] = []) {
-  const work = workById(id);
-  if (work) return Math.max(0, editionSize(work) - soldCount(orders, id));
-  return Math.min(20, goodsById(id)?.onlineStock ?? 0);
-}
 
 export function setCartQty(id: string, qty: number) {
   const cart = read(KEY.cart, NO_CART).filter((l) => l.id !== id);
@@ -73,9 +65,12 @@ export function clearCart() {
   write(KEY.cart, null);
 }
 
-export function rememberOrder(orderId: string) {
+/** 이 기기에서 한 주문 번호와 주문할 때 쓴 연락처. 마이에서 배송 현황을 조회할 때 쓴다(이 기기에만 둔다) */
+export function rememberOrder(orderId: string, phone: string) {
   write(KEY.orders, [...read(KEY.orders, NO_ORDERS), orderId]);
+  write(KEY.phone, phone);
 }
+export const useMyPhone = () => useStored<string | null>(KEY.phone, null);
 
 export function cartLines(cart: CartLine[]) {
   return cart.flatMap((l) => {
@@ -84,14 +79,6 @@ export function cartLines(cart: CartLine[]) {
   });
 }
 
-/** 「원화 1점」「판화 에디션 20점」에서 점 수 */
-export function editionSize(work: Work) {
-  return Number(work.edition.match(/(\d+)점/)?.[1] ?? 1);
-}
-
-export function soldCount(orders: Order[], id: string) {
-  return orders.reduce((n, o) => n + o.items.reduce((m, i) => m + (i.id === id ? i.qty : 0), 0), 0);
-}
 
 /** 주소 # 뒤 값(골목 ID 등). 서버에서는 빈 값 */
 export function useHash() {

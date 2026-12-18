@@ -57,7 +57,7 @@ export type LiveApplication = Application & {
 type Stamp = { at?: string };
 export type LiveEvent = Stamp &
   (
-    | { type: "order"; buyer: Order["buyer"]; items: OrderItem[] }
+    | { type: "order"; buyer: Order["buyer"]; items: OrderItem[]; code?: string }
     | { type: "scan"; workId: string; deviceKey: string }
     | { type: "gacha"; shopId: string; amount: number }
     | { type: "decide"; applicationId: string; result: "pass" | "fix" | "reject" }
@@ -114,7 +114,7 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
       const total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
       s.orders = [
         ...s.orders,
-        { id: `LOS-${String(1200 + s.orders.length + 1)}`, at, buyer: { ...event.buyer, name: event.buyer.name.slice(0, 20) }, items, total },
+        { id: event.code?.slice(0, 20) ?? `LOS-${String(1200 + s.orders.length + 1)}`, at, buyer: { ...event.buyer, name: event.buyer.name.slice(0, 20) }, items, total },
       ].slice(-300);
       return s;
     }

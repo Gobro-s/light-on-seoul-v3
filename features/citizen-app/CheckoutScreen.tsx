@@ -2,20 +2,13 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { COMMISSION, won, type Order } from "@/entities/bonseon/data";
-import { maskName, maskPhone, sendLive, useLive } from "@/shared/demo/live";
+import { COMMISSION, won } from "@/entities/bonseon/data";
+import { useLive } from "@/shared/demo/live";
 import { Button, Stepper, Tag, TextField } from "@/shared/ui";
 import { CitizenPage, Qty, Thumb } from "./parts";
-import {
-  cartLines,
-  clearCart,
-  maxQty,
-  rememberOrder,
-  setCartQty,
-  setSession,
-  useCart,
-  useSession,
-} from "./store";
+import { placeGuestOrder, type GuestOrder } from "./api/orders";
+import { ShipSteps } from "./ShipSteps";
+import { cartLines, clearCart, maxQty, rememberOrder, setCartQty, useCart } from "./store";
 import s from "./citizen.module.css";
 
 const STEPS = ["장바구니", "주문 정보", "주문 완료"] as const;
@@ -75,42 +68,33 @@ export function CartScreen() {
   );
 }
 
-/** 결제: 비회원이면 이름·연락처만, 카드 번호 칸 없음. 결제하면 order 이벤트 → 주문 완료 */
+/** 결제: 비회원만(가입 없이 이름·연락처·주소). 카드 번호 칸 없음. 서버가 DB orders에 저장 → 주문 완료 */
 export function CheckoutScreen() {
   const cart = useCart();
-  const session = useSession();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
-  const [errors, setErrors] = useState<{ name?: string; phone?: string; form?: string }>({});
+  const [address, setAddress] = useState("");
+  const [errors, setErrors] = useState<{ name?: string; phone?: string; address?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<Order | null>(null);
+  const [done, setDone] = useState<GuestOrder | null>(null);
   const lines = cartLines(cart ?? []);
   const total = lines.reduce((n, l) => n + l.price * l.qty, 0);
-  const member = session?.mode === "member";
 
   async function pay(e: FormEvent) {
     e.preventDefault();
-    const digits = phone.replace(/\D/g, "");
-    const next = member
-      ? {}
-      : {
-          name: name.trim() ? undefined : "주문자 이름을 적어 주십시오.",
-          phone: /^01\d{8,9}$/.test(digits) ? undefined : "010으로 시작하는 휴대폰 번호를 적어 주십시오.",
-        };
-    setErrors(next);
-    if (next.name || next.phone) return;
-
+    setErrors({});
     setBusy(true);
-    const buyer: Order["buyer"] = member ? { mode: "member", name: "시연 회원" } : { mode: "guest", name: maskName(name), phone: maskPhone(digits) };
     try {
-      const state = await sendLive({ type: "order", buyer, items: lines.map((l) => ({ id: l.id, qty: l.qty, price: l.price })) });
-      const order = state.orders.findLast((o) => o.buyer.name === buyer.name && o.total === total) ?? state.orders.at(-1)!;
-      rememberOrder(order.id);
-      if (!session) setSession({ mode: "guest" });
+      const r = await placeGuestOrder({ name, phone, address, items: lines.map((l) => ({ id: l.id, qty: l.qty })) });
+      if (!r.ok) {
+        setErrors({ [r.field ?? "form"]: r.error });
+        return;
+      }
+      rememberOrder(r.value.code, phone.replace(/\D/g, ""));
       clearCart();
-      setDone(order);
-    } catch (err) {
-      setErrors({ form: err instanceof Error ? err.message : "결제하지 못했습니다. 다시 눌러 주십시오." });
+      setDone(r.value);
+    } catch {
+      setErrors({ form: "결제하지 못했습니다. 다시 눌러 주십시오." });
     } finally {
       setBusy(false);
     }
@@ -136,14 +120,10 @@ export function CheckoutScreen() {
                 <h2 id="buyer" className={s.h3}>
                   주문자
                 </h2>
-                <Tag tone="accent">{member ? "회원" : "비회원"}</Tag>
+                <Tag tone="accent">비회원</Tag>
               </div>
-              {member ? (
-                <p className={s.body}>회원 정보로 주문합니다.</p>
-              ) : (
-                <>
-                  <p className={`${s.caption} ${s.lines}`}>{"가입 없이 주문합니다.\n이름과 연락처는 주문 확인에만 씁니다."}</p>
-                  <TextField label="이름" hint="예: 홍길동" autoComplete="name" maxLength={20} value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
+                  <p className={`${s.caption} ${s.lines}`}>{"가입 없이 주문합니다.\n이름·연락처·주소는 배송과 주문 조회에만 씁니다."}</p>
+                  <TextField label="받는 분" hint="예: 홍길동" autoComplete="name" maxLength={20} value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
                   <TextField
                     label="연락처"
                     hint="예: 010-1234-5678"
@@ -155,8 +135,15 @@ export function CheckoutScreen() {
                     error={errors.phone}
                     onChange={(e) => setPhone(e.target.value)}
                   />
-                </>
-              )}
+                  <TextField
+                    label="받을 주소"
+                    hint="예: 서울 도봉구 도봉로150다길 12, 101호"
+                    autoComplete="street-address"
+                    maxLength={200}
+                    value={address}
+                    error={errors.address}
+                    onChange={(e) => setAddress(e.target.value)}
+                  />
             </section>
             <section className={s.card} aria-labelledby="payway">
               <h2 id="payway" className={s.h3}>
@@ -196,7 +183,7 @@ export function CheckoutScreen() {
   );
 }
 
-function OrderDone({ order }: { order: Order }) {
+function OrderDone({ order }: { order: GuestOrder }) {
   const lines = cartLines(order.items);
   return (
     <CitizenPage title="주문 완료" tab="구매">
@@ -206,18 +193,23 @@ function OrderDone({ order }: { order: Order }) {
           <h2 id="done" className={s.h2}>
             주문을 받았습니다
           </h2>
-          <p className={s.sub}>마이에서 이 기기의 주문을 다시 볼 수 있습니다.</p>
+          <p className={s.sub}>마이에서 주문 번호와 연락처로 배송 현황을 볼 수 있습니다.</p>
         </div>
         <dl className={s.facts}>
           <div>
             <dt>주문 번호</dt>
-            <dd>{order.id}</dd>
+            <dd>{order.code}</dd>
           </div>
           <div>
             <dt>결제 금액</dt>
             <dd>{won(order.total)}</dd>
           </div>
+          <div>
+            <dt>받을 주소</dt>
+            <dd>{order.address}</dd>
+          </div>
         </dl>
+        <ShipSteps status={order.status} tracking={order.tracking} />
         <ul className={s.rows}>
           {lines.map((l) => (
             <li key={l.id} className={s.summaryLine}>

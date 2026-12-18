@@ -451,3 +451,11 @@ revoke all on artists, surface_slots, orders, order_items, artist_applications f
 grant select on surface_slots to anon, authenticated;
 create policy read_all on surface_slots for select using (true);
 grant all on artists, surface_slots, orders, order_items, artist_applications to service_role;
+
+-- 비회원 구매(2026-12-19b_guest_orders.sql)
+alter table orders
+  add column phone    text,                    -- 숫자만. 예: 01012345678
+  add column address  text,                    -- 받는 주소 한 줄
+  add column status   text not null default '결제완료'
+    check (status in ('결제완료', '배송준비', '배송중', '배송완료')),
+  add column tracking text;                    -- 택배사와 송장 번호. 예: CJ대한통운 1234-5678-9012
