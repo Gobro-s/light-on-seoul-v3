@@ -245,3 +245,63 @@
 
 /* 지도 화면: 지금 비추는 작품 칸 아래를 넓혀 참여 가게 칸과 떨어뜨린다 */
 .nowSection { margin-bottom: 24px; }
+
+/* 방문 확인 쿠폰: 가운데 연출과 페이지 안 첫 노출에 같은 등장 동작을 쓴다. */
+.couponPopOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--coupon-pop-z);
+  display: grid;
+  place-items: center;
+  padding: var(--space-24);
+  background: var(--backdrop);
+  animation: couponPopFadeIn var(--coupon-pop-enter) var(--coupon-pop-ease) both;
+}
+.couponPopContent {
+  width: 100%;
+  max-width: var(--coupon-pop-max-width);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  animation: couponPopIn var(--coupon-pop-enter) var(--coupon-pop-ease) both;
+}
+.couponPopMessage {
+  align-self: center;
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-m);
+  background: var(--bg-1);
+  color: var(--font-1);
+  font: var(--text-caption-bold);
+  text-align: center;
+}
+.couponPopInline {
+  min-width: 0;
+  animation: couponPopIn var(--coupon-pop-enter) var(--coupon-pop-ease) both;
+}
+.couponPopOverlay[data-leaving="true"] {
+  animation: couponPopFadeOut var(--coupon-pop-exit) var(--coupon-pop-exit-ease) both;
+}
+.couponPopOverlay[data-leaving="true"] .couponPopContent {
+  animation: couponPopOut var(--coupon-pop-exit) var(--coupon-pop-exit-ease) both;
+}
+@keyframes couponPopIn {
+  from { opacity: 0; transform: scale(var(--coupon-pop-start-scale)); }
+  70% { opacity: 1; transform: scale(var(--coupon-pop-peak-scale)); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes couponPopOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(var(--coupon-pop-drop)) scale(var(--coupon-pop-exit-scale)); }
+}
+@keyframes couponPopFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes couponPopFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .couponPopContent, .couponPopInline {
+    animation-name: couponPopFadeIn;
+  }
+  .couponPopOverlay[data-leaving="true"] .couponPopContent {
+    animation-name: couponPopFadeOut;
+  }
+}
