@@ -1,11 +1,12 @@
-import { Suspense } from "react";
-import { AuthLoading, RoleHome } from "@/features/auth";
+import { Tag, WebShell } from "@/shared/ui";
+import { quarter } from "@/entities/bonseon/data";
+import { cityNav, who } from "@/features/city-common/nav";
+import { Overview } from "@/features/city-overview/Overview";
 
-// 관리자 첫 화면. 로그인과 역할 확인은 proxy.ts가 한다.
-export default function Page() {
+export default function CityHome() {
   return (
-    <Suspense fallback={<AuthLoading />}>
-      <RoleHome title="관리자" next="공모 열기, 심사, 송출, 방문 기록은 3·5단계에서 만듭니다." />
-    </Suspense>
+    <WebShell who={who} nav={cityNav} active="/admin" title="한눈에 보기" actions={<Tag tone="accent">{quarter.label}</Tag>}>
+      <Overview />
+    </WebShell>
   );
 }

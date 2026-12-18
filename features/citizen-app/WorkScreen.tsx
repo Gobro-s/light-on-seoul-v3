@@ -9,20 +9,22 @@ import {
   artistById,
   devices,
   goods,
+  shopsOf,
   trackLabel,
   won,
   workById,
   worksOf,
 } from "@/entities/bonseon/data";
 import { deviceKey, sendLive, themeOf, useLive } from "@/shared/demo/live";
-import { Button, Tag } from "@/shared/ui";
+import { lastScan, scanTime } from "@/shared/demo/scan";
+import { Button, CouponTicket, Icon, Tag } from "@/shared/ui";
 import { CitizenPage, Thumb } from "./parts";
 import { addToCart, editionSize, maxQty } from "./store";
 import s from "./citizen.module.css";
 
 const artistShare = `${Math.round((1 - COMMISSION) * 100)}%`;
 
-/** 바닥 작품 QR이 여는 페이지: 작가 포트폴리오 → 작품 설명 → 구매 */
+/** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
 export function WorkScreen({ workId }: { workId: string }) {
   const router = useRouter();
   const live = useLive();
@@ -38,7 +40,7 @@ export function WorkScreen({ workId }: { workId: string }) {
 
   function buy() {
     addToCart(work.id, 1, left ?? 1);
-    router.push("/citizen/cart");
+    router.push("/s/cart");
   }
 
   return (
@@ -87,6 +89,9 @@ export function WorkScreen({ workId }: { workId: string }) {
                 </p>
               </div>
             </div>
+            <Link className={s.more} href={`/s/artists/${artist.id}`}>
+              포트폴리오 보기 <Icon name="다음" size={18} />
+            </Link>
             <dl className={s.facts}>
               <div>
                 <dt>이번 분기 QR</dt>
@@ -107,6 +112,25 @@ export function WorkScreen({ workId }: { workId: string }) {
             <p className={s.caption}>
               {work.medium} · {work.edition}
             </p>
+          </section>
+
+          <Suspense fallback={null}>
+            <VisitCoupon qrKey={device.id} where={`${alley.name} ${device.no}번 장비 · ${work.title}`} />
+          </Suspense>
+
+          <section className={s.card} aria-labelledby="coupon-shops">
+            <h3 id="coupon-shops" className={s.h3}>
+              이 쿠폰을 쓸 수 있는 가게
+            </h3>
+            <p className={s.caption}>{alley.name} 참여 가게입니다.</p>
+            <dl className={s.facts}>
+              {shopsOf(alley.id).map((sh) => (
+                <div key={sh.id}>
+                  <dt>{sh.name} · {sh.category}</dt>
+                  <dd>{sh.discount}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           <section className={s.card} aria-labelledby="buy">
@@ -139,7 +163,7 @@ export function WorkScreen({ workId }: { workId: string }) {
               <h3 id="place" className={s.h3}>
                 전시 자리
               </h3>
-              <Link className={s.more} href={`/citizen#${alley.id}`}>
+              <Link className={s.more} href={`/s#${alley.id}`}>
                 지도에서 보기
               </Link>
             </div>
@@ -163,13 +187,13 @@ export function WorkScreen({ workId }: { workId: string }) {
           <h3 id="same" className={s.h3}>
             같은 골목 작품
           </h3>
-          <Link className={s.more} href={`/citizen/works#${alley.id}`}>
+          <Link className={s.more} href={`/s/works#${alley.id}`}>
             {worksOf(alley.id).length}점 모두 보기
           </Link>
         </div>
         <div className={s.strip}>
           {[...neighbors, ...more].map((w) => (
-            <Link key={w.id} href={`/citizen/q/${w.id}?from=app`} className={s.tile}>
+            <Link key={w.id} href={`/s/${w.id}?from=app`} className={s.tile}>
               <Thumb src={w.image} />
               <b>{w.title}</b>
               <span>{artistById(w.artistId)?.name}</span>
@@ -183,13 +207,13 @@ export function WorkScreen({ workId }: { workId: string }) {
           <h3 id="goods" className={s.h3}>
             골목 굿즈
           </h3>
-          <Link className={s.more} href="/citizen/market">
+          <Link className={s.more} href="/s/market">
             굿즈 {goods.length}종 보기
           </Link>
         </div>
         <div className={s.strip}>
           {goods.slice(0, 6).map((g) => (
-            <Link key={g.id} href={`/citizen/market/${g.id}`} className={s.tile}>
+            <Link key={g.id} href={`/s/market/${g.id}`} className={s.tile}>
               <Thumb src={g.image} />
               <b>{g.name}</b>
               <span>{won(g.price)}</span>
@@ -202,6 +226,18 @@ export function WorkScreen({ workId }: { workId: string }) {
 }
 
 /** 바닥 QR로 들어왔을 때만 스캔을 센다(앱 안 링크는 ?from=app). 같은 폰 하루 1회는 서버가 거른다 */
+/** 방문 확인 쿠폰. QR로 열면 오늘 처음 찍은 시각을, 앱 안에서 열면 오늘 찍은 기록이 있을 때만 보인다 */
+function VisitCoupon({ qrKey, where }: { qrKey: string; where: string }) {
+  const fromApp = useSearchParams().get("from") === "app";
+  const [at, setAt] = useState<Date | null | undefined>(undefined); // undefined = 아직 읽기 전
+  useEffect(() => {
+    setAt(fromApp ? lastScan(qrKey) : scanTime(qrKey)); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage는 브라우저에서만 읽힌다
+  }, [fromApp, qrKey]);
+  if (at === undefined) return null;
+  if (!at) return <p className={s.caption}>골목 바닥의 작품 QR을 찍으면 가게에서 쓰는 방문 확인 쿠폰이 나옵니다.</p>;
+  return <CouponTicket where={where} scanAt={at} />;
+}
+
 function ScanNote({ workId }: { workId: string }) {
   const fromApp = useSearchParams().get("from") === "app";
   const [counted, setCounted] = useState(false);

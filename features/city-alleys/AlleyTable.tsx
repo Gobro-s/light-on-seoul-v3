@@ -34,7 +34,7 @@ export function AlleyTable() {
               {alleys.map((a) => (
                 <tr key={a.id}>
                   <th scope="row">
-                    <Link href={`/city/alleys/${a.id}`} className={s.rowLink}>
+                    <Link href={`/admin/map/${a.id}`} className={s.rowLink}>
                       <span>
                         <b>{a.name}</b>
                         <small>{a.dong}</small>

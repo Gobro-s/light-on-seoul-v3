@@ -80,7 +80,7 @@ export function ExhibitList() {
           <ul className={s.people}>
             {list.slice(0, shown).map(({ artist, work, alley: al, device }) => (
               <li key={artist.id}>
-                <Link href={`/city/exhibits/${artist.id}`} className={s.person}>
+                <Link href={`/admin/exhibits/${artist.id}`} className={s.person}>
                   <span className={s.personHead}>
                     <b>{artist.name}</b>
                     <Tag tone={artist.track === "prep" ? "accent" : "muted"}>{trackLabel[artist.track!]}</Tag>

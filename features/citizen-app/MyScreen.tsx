@@ -1,11 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { won } from "@/entities/bonseon/data";
 import { useLive } from "@/shared/demo/live";
 import { Button, Tag } from "@/shared/ui";
 import { CitizenPage } from "./parts";
-import { cartLines, setSession, useMyOrderIds, useSession } from "./store";
+import { cartLines, useMyOrderIds, useSession } from "./store";
 import s from "./citizen.module.css";
 
 const modeText = {
@@ -13,23 +12,22 @@ const modeText = {
   member: ["회원", "회원으로 로그인했습니다", "시연 화면이라 회원 주문도 이 기기 기록으로 보여 줍니다."],
 } as const;
 
-/** 마이: 입장 상태, 이 기기에서 한 주문, 처음 화면으로 */
+/** 마이: 이용 상태, 이 기기에서 한 주문, 처음 화면으로 */
 export function MyScreen() {
-  const router = useRouter();
   const session = useSession();
   const ids = useMyOrderIds();
   const live = useLive();
   const mine = live && ids ? live.orders.filter((o) => ids.includes(o.id)).reverse() : null;
-  const [tag, title, text] = session ? modeText[session.mode] : ["입장 전", "아직 입장하지 않았습니다", "입장하면 이 기기에 기억합니다."];
+  const [tag, title, text] = modeText[session?.mode ?? "guest"]; // 시민은 로그인 없이 비회원으로 쓴다
 
   return (
     <CitizenPage title="마이" tab="마이">
       <section className={s.card} aria-labelledby="me">
         <div className={s.cardHead}>
           <h2 id="me" className={s.h3}>
-            {session === undefined ? "확인하는 중" : title}
+            {title}
           </h2>
-          {session !== undefined && <Tag tone="accent">{tag}</Tag>}
+          <Tag tone="accent">{tag}</Tag>
         </div>
         <p className={s.caption}>{text}</p>
       </section>
@@ -71,17 +69,6 @@ export function MyScreen() {
       </section>
 
       <div className={s.actions}>
-        <Button
-          mode="outlined"
-          size="large"
-          full
-          onClick={() => {
-            setSession(null);
-            router.push("/citizen/login");
-          }}
-        >
-          입장 방식 바꾸기
-        </Button>
         <Button mode="neutral" size="large" full href="/">
           처음 화면으로
         </Button>

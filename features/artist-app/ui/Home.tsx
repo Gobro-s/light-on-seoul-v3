@@ -16,7 +16,7 @@ import {
   devices,
   type Artist,
 } from "@/entities/bonseon/data";
-import { applicationsOf, myGoods, myWorks, rankOf, salesOf } from "../model";
+import { applicationsOf, applyHref, myGoods, myWorks, rankOf, salesOf } from "../model";
 import { ArtistShell } from "./Shell";
 import { Row, Stat } from "./parts";
 import s from "../artist.module.css";
@@ -133,7 +133,7 @@ function GoodsHome({ artist, live }: { artist: Artist; live: LiveState | null })
                 <Row k="종류" v={item.type} />
                 <Row k="가격" v={won(item.price)} />
               </dl>
-              <Link className={s.link} href="/artist/goods">재고·상품 페이지</Link>
+              <Link className={s.link} href="/maker/goods">재고·상품 페이지</Link>
             </div>
           </div>
         </section>
@@ -151,7 +151,7 @@ function GoodsHome({ artist, live }: { artist: Artist; live: LiveState | null })
         <section className={s.card} aria-label="판매액">
           <div className={s.cardHead}>
             <h3>{quarter.label} 판매액</h3>
-            <Link className={s.link} href="/artist/settle">정산 보기</Link>
+            <Link className={s.link} href="/maker/settle">정산 보기</Link>
           </div>
           <dl className={s.rows}>
             <Row k="온라인 판매액" v={won(sales.amount)} />
@@ -169,7 +169,7 @@ function Applications({ artist, live }: { artist: Artist; live: LiveState | null
     <section className={s.card} aria-label="다음 분기 신청">
       <div className={s.cardHead}>
         <h3>{nextQuarter.label} 신청</h3>
-        <Link className={s.link} href="/artist/apply">신청하기</Link>
+        <Link className={s.link} href={applyHref(artist)}>신청하기</Link>
       </div>
       {list.length ? (
         <ul className={s.list}>

@@ -23,17 +23,17 @@ export function Today() {
   return (
     <div className={s.page}>
       <div className={s.kpis}>
-        <Link href="/ops/applications" className={s.kpi}>
+        <Link href="/admin/applications" className={s.kpi}>
           <span>심사 대기</span>
           <b>{waiting}건</b>
           <small>다음 분기 접수 {received.length}건 중</small>
         </Link>
-        <Link href="/ops/orders" className={s.kpi}>
+        <Link href="/admin/orders" className={s.kpi}>
           <span>수수료 수입</span>
           <b>{won(commissionOf(live.orders))}</b>
           <small>판매 {won(sales)}의 {COMMISSION * 100}%</small>
         </Link>
-        <Link href="/ops/artists" className={s.kpi}>
+        <Link href="/admin/artists" className={s.kpi}>
           <span>참가비 수입</span>
           <b>{won(feeTotal)}</b>
           <small>{feePayers}명 × {won(FEE)}, 예비작가 첫 분기 면제</small>
@@ -44,7 +44,7 @@ export function Today() {
         <section className={s.card}>
           <div className={s.cardHead}>
             <h2>최근 주문</h2>
-            <Link href="/ops/orders" className={s.link}>주문 전체</Link>
+            <Link href="/admin/orders" className={s.link}>주문 전체</Link>
           </div>
           <div className={s.tableWrap}>
             <table className={s.table}>
@@ -69,7 +69,7 @@ export function Today() {
         <section className={s.card}>
           <div className={s.cardHead}>
             <h2>우수작가 후보</h2>
-            <Link href="/ops/scans" className={s.link}>QR 집계</Link>
+            <Link href="/admin/scans" className={s.link}>QR 집계</Link>
           </div>
           <ol className={s.rows}>
             {top.map(({ work, scans, index }, i) => {

@@ -16,7 +16,7 @@ import {
   type Track,
 } from "@/entities/bonseon/data";
 import { maskName, maskPhone, sendLive, themeOf, type LiveApplication, type LiveState } from "@/shared/demo/live";
-import { applicationsOf, ownerOf } from "../model";
+import { applicationsOf, baseOf, ownerOf } from "../model";
 import { Choice, Notice, Row, Section } from "./parts";
 import { ArtistShell } from "./Shell";
 import s from "../artist.module.css";
@@ -361,7 +361,7 @@ function Done({ app, artist }: { app: LiveApplication; artist: Artist | null }) 
             <Row k={app.kind === "goods" ? "판매 시작" : "전시 시작"} v={nextQuarter.start} />
           </dl>
         </div>
-        <Button size="large" full href={artist ? "/artist" : "/artist/login"}>{artist ? "홈으로" : "입장 화면으로"}</Button>
+        <Button size="large" full href={artist ? baseOf(artist) : "/login"}>{artist ? "홈으로" : "로그인 화면으로"}</Button>
       </div>
     </div>
   );

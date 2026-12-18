@@ -1,20 +1,15 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { Button } from "@/shared/ui";
 import { alleyById, district, quarter, trackLabel, type Artist } from "@/entities/bonseon/data";
-import { ACCOUNT_KEY, myGoods, myWorks, store } from "../model";
+import { logout } from "@/shared/demo/login";
+import { myGoods, myWorks } from "../model";
 import { ArtistShell } from "./Shell";
 import { Row } from "./parts";
 import s from "../artist.module.css";
 
 /** 5-6 마이: 포트폴리오 프로필, 전시 확인서, 로그아웃 */
 export function My() {
-  const router = useRouter();
-  function logout() {
-    store(ACCOUNT_KEY, null);
-    router.replace("/artist/login");
-  }
   return (
     <ArtistShell title="마이" active="마이">
       {({ artist }) => (
@@ -31,7 +26,7 @@ export function My() {
                 <Row k="계정" v={artist.id} />
               </dl>
               <p className={s.muted}>시민이 작품 QR을 찍으면 이 프로필과 작품이 작가 포트폴리오로 보입니다.</p>
-              <Button mode="outlined" href={artist.kind === "goods" ? `/citizen/market/${myGoods(artist)[0].id}` : `/citizen/q/${myWorks(artist)[0].id}`}>
+              <Button mode="outlined" href={artist.kind === "goods" ? `/s/market/${myGoods(artist)[0].id}` : `/s/${myWorks(artist)[0].id}`}>
                 시민에게 보이는 페이지
               </Button>
             </section>

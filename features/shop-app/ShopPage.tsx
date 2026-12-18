@@ -1,11 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
-import { alleyById, shopById, type Alley, type Shop } from "@/entities/bonseon/data";
+import { useState, type ReactNode } from "react";
+import { alleyById, shops, type Alley, type Shop } from "@/entities/bonseon/data";
+import { useLogin } from "@/shared/demo/login";
 import { themeOf, thresholdOf, useLive, type LiveState } from "@/shared/demo/live";
 import { BottomNav, Header, Page, type NavTab } from "@/shared/ui";
-import { keys, useHydrated, useStored } from "./store";
 import s from "./shop.module.css";
 
 export const shopTabs = [
@@ -32,18 +31,12 @@ export type ShopCtx = {
   stock: number | null;
 };
 
-/** 상인 화면 틀. 고른 가게가 없으면 입장 화면으로 보낸다 */
+/** 상인 화면 틀. 로그인한 가게 계정(shopN@)이 시연 가게 sN이다(없는 번호면 첫 가게) */
 export function ShopPage({ title, tab, back, children }: { title: string; tab: Tab; back?: boolean; children: (ctx: ShopCtx) => ReactNode }) {
-  const router = useRouter();
-  const hydrated = useHydrated();
-  const shopId = useStored(keys.shop);
-  const shop = shopId ? shopById(shopId) : undefined;
+  const login = useLogin();
+  const shop = login === undefined ? undefined : (shops[(login?.no ?? 1) - 1] ?? shops[0]);
   const polled = useLive();
   const [pushed, setPushed] = useState<{ state: LiveState; before: number } | null>(null);
-
-  useEffect(() => {
-    if (hydrated && !shop) router.replace("/shop/login");
-  }, [hydrated, shop, router]);
 
   // 2초 읽기가 따라잡기 전(revision이 작음)에는 방금 받은 상태를 쓴다. 운영사가 reset 하면 revision이 처음보다 작아져 읽은 값을 쓴다
   const showPushed = pushed && (!polled || (polled.revision < pushed.state.revision && polled.revision >= pushed.before));

@@ -161,7 +161,7 @@ export function Gacha() {
                   <td className={s.num}>{won(g.price)}</td>
                   <td className={s.num}>{g.cityBought}개</td>
                   <td className={s.nowrap}>{plan[i]}</td>
-                  <td className={s.nowrap}><Link href={`/citizen/market/${g.id}`} target="_blank" className={s.link}>열기</Link></td>
+                  <td className={s.nowrap}><Link href={`/s/market/${g.id}`} target="_blank" className={s.link}>열기</Link></td>
                 </tr>
               ))}
             </tbody>

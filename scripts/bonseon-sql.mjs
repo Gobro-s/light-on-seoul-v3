@@ -42,10 +42,10 @@ const out = [
     1000 + num(g.id), q(d.artistById(g.artistId).name), q(g.name), q(g.image), q("선정"),
     q(g.id), q(g.artistId), q(g.type), g.price, g.cityBought, g.onlineStock, g.onlineSold, q(g.description),
   ])),
-  // QR 화면 할인권: 가게마다 전 메뉴 10·15·20% 할인, 장비에서 걸어서 2~4분(시연 값)
+  // QR 화면 할인권: 할인은 data.ts, 장비에서 걸어서 2~4분(시연 값)
   rows("shops (id, name, alley, lat, lng, open, code, category, image_url, gacha_threshold, gacha_stock, gacha_given, near_surface_id, discount, minutes)", d.shops.map((s, i) => {
     const [lat, lng] = at(d.devices.find((dv) => dv.id === s.nearDeviceId));
-    return [100 + num(s.id), q(s.name), q(alleyName(s.alleyId)), lat, lng, "true", q(s.id), q(s.category), q(s.image), s.gachaThreshold, s.gachaStock, s.givenThisQuarter, surfaceId.get(s.nearDeviceId), q(`전 메뉴 ${[10, 15, 20][i % 3]}% 할인`), 2 + (i % 3)];
+    return [100 + num(s.id), q(s.name), q(alleyName(s.alleyId)), lat, lng, "true", q(s.id), q(s.category), q(s.image), s.gachaThreshold, s.gachaStock, s.givenThisQuarter, surfaceId.get(s.nearDeviceId), q(s.discount), 2 + (i % 3)];
   })),
   // 다음 분기 공모: 골목마다 전시 하나(번호 11~15), 굿즈 하나(16). 팀 시연 공모(1·2)와 겹치지 않는 1~100 안 번호라 초기화에도 남는다.
   rows("calls (id, kind, title, theme, alley, starts_on, ends_on, deadline, slots)", [

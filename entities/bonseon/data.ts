@@ -390,6 +390,8 @@ export type Shop = {
   givenThisQuarter: number;
   /** 가게 앞 장비 */
   nearDeviceId: string;
+  /** 방문 확인 쿠폰으로 받는 할인. 예: 전 메뉴 10% 할인 */
+  discount: string;
 };
 
 const shopSeed: [string, string, string, number][] = [
@@ -426,6 +428,7 @@ export const shops: Shop[] = shopSeed.map(([name, category, image, gachaThreshol
     gachaStock: GACHA_PER_SHOP - (6 + ((i * 7) % 9)),
     givenThisQuarter: 6 + ((i * 7) % 9),
     nearDeviceId: list[Math.floor(((i % 3) * 2 + 1) * list.length / 6)].id,
+    discount: `전 메뉴 ${[10, 15, 20][i % 3]}% 할인`,
   };
 });
 

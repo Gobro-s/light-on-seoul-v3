@@ -90,7 +90,7 @@ export function Overview() {
             <AlleyMap
               lines={lines}
               active={hover}
-              onPick={(id) => router.push(`/city/alleys/${id}`)}
+              onPick={(id) => router.push(`/admin/map/${id}`)}
               label="테마길 5곳 지도. 골목 이름을 누르면 상세로 갑니다"
             />
           </div>
@@ -98,7 +98,7 @@ export function Overview() {
             {alleys.map((a) => (
               <li key={a.id}>
                 <Link
-                  href={`/city/alleys/${a.id}`}
+                  href={`/admin/map/${a.id}`}
                   className={s.alleyItem}
                   data-on={hover === a.id || undefined}
                   onMouseEnter={() => setHover(a.id)}

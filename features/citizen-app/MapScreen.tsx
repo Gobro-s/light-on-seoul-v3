@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ROTATE_SEC,
   SLOTS_PER_DEVICE,
@@ -18,17 +17,12 @@ import {
 import { slideText, themeOf, thresholdOf, useLive } from "@/shared/demo/live";
 import { AlleyMap } from "./AlleyMap";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
-import { useHash, useSeconds, useSession } from "./store";
+import { useHash, useSeconds } from "./store";
 import s from "./citizen.module.css";
 
 /** 테마길 5곳 지도와 고른 골목의 테마·지금 비추는 작품·참여 가게 */
 export function MapScreen() {
-  const router = useRouter();
-  const session = useSession();
   const live = useLive();
-  useEffect(() => {
-    if (session === null) router.replace("/citizen/login");
-  }, [session, router]);
 
   const hash = useHash();
   const [picked, setPicked] = useState<string | null>(null);
@@ -111,7 +105,7 @@ export function MapScreen() {
                   );
                 }
                 return (
-                  <Link key={d.id} href={`/citizen/q/${work.id}?from=app`} className={s.tile}>
+                  <Link key={d.id} href={`/s/${work.id}?from=app`} className={s.tile}>
                     <Thumb src={work.image} round />
                     <b>{work.title}</b>
                     <span>
@@ -128,14 +122,14 @@ export function MapScreen() {
               <h3 id="shops" className={s.h3}>
                 참여 가게
               </h3>
-              <Link className={s.more} href="/citizen/shops">
+              <Link className={s.more} href="/s/shops">
                 가게 모두 보기
               </Link>
             </div>
             <ul className={s.rows}>
               {shops.map((sh) => (
                 <li key={sh.id}>
-                  <Link href={`/citizen/shops#${sh.id}`} className={s.row}>
+                  <Link href={`/s/shops#${sh.id}`} className={s.row}>
                     <Thumb src={sh.image} size={56} />
                     <span className={s.rowText}>
                       <b>{sh.name}</b>

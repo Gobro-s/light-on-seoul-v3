@@ -9,11 +9,11 @@ import { useCart } from "./store";
 import s from "./citizen.module.css";
 
 export const citizenTabs = [
-  ["지도", "/citizen"],
-  ["작품", "/citizen/works"],
-  ["구매", "/citizen/market"],
-  ["가게", "/citizen/shops"],
-  ["마이", "/citizen/my"],
+  ["지도", "/s"],
+  ["작품", "/s/works"],
+  ["구매", "/s/market"],
+  ["가게", "/s/shops"],
+  ["마이", "/s/my"],
 ] as const satisfies readonly NavTab[];
 
 /** 시민 앱 화면 틀: 머리줄(오른쪽 장바구니) + 아래 탭. PC에서는 Page가 넓혀 준다 */
@@ -28,7 +28,7 @@ export function CitizenPage({ title, tab, back = false, children }: { title: str
 function CartLink() {
   const count = (useCart() ?? []).reduce((n, l) => n + l.qty, 0);
   return (
-    <Link href="/citizen/cart" className={s.cartLink} aria-label={count ? `장바구니 ${count}개` : "장바구니"}>
+    <Link href="/s/cart" className={s.cartLink} aria-label={count ? `장바구니 ${count}개` : "장바구니"}>
       <Icon name="구매" />
       {count > 0 && <span className={s.cartCount}>{count}</span>}
     </Link>

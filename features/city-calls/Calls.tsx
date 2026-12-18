@@ -96,7 +96,7 @@ export function Calls() {
             접수 {received.length}건(전시 {exhibitApps} · 굿즈 {received.length - exhibitApps}). 운영사 판정 통과{" "}
             {decided.filter((d) => d === "pass").length} · 보완 {decided.filter((d) => d === "fix").length} · 탈락{" "}
             {decided.filter((d) => d === "reject").length} · 남음 {received.length - decided.length}건.{" "}
-            <Link href="/ops">운영사 화면</Link>
+            <Link href="/admin/ops">운영사 화면</Link>
           </p>
         )}
       </section>

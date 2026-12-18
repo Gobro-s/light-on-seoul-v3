@@ -1,16 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Button, Dialog, Tag } from "@/shared/ui";
+import { Button, CouponTicket, Dialog, Tag } from "@/shared/ui";
 import { claimCoupon, myCoupons, redeemCoupon } from "../api/coupons";
 import { getDeviceId } from "../model/device";
-import { scanTime } from "../model/scan";
+import { scanTime } from "@/shared/demo/scan";
 import type { Coupon, Shop, Surface } from "../model/types";
-import { CouponTicket } from "./CouponTicket";
 import s from "./coupon.module.css";
 
 /** 방문 확인 쿠폰(QR 스캔 시각)과 그 쿠폰을 쓸 수 있는 가까운 가게. 받은 할인권은 기기 번호로 DB에 남아 새로 고쳐도 그대로다. (요구사항 V-2~V-4) */
 export function ShopCoupons({ surface, shops }: { surface: Surface; shops: Shop[] }) {
   const surfaceId = surface.id;
+  const where = `${surface.alley} 빛의 길 ${surface.seq}번째${surface.artwork ? ` · ${surface.artwork.title}` : ""}`;
   const [scanAt, setScanAt] = useState<Date | null>(null);
   const [coupons, setCoupons] = useState<Coupon[] | null>(null);
   const [busy, setBusy] = useState<number | null>(null);
@@ -18,7 +18,7 @@ export function ShopCoupons({ surface, shops }: { surface: Surface; shops: Shop[
   const [error, setError] = useState("");
 
   useEffect(() => {
-    setScanAt(scanTime(surfaceId)); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage는 브라우저에서만 읽힌다
+    setScanAt(scanTime(String(surfaceId))); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage는 브라우저에서만 읽힌다
   }, [surfaceId]);
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function ShopCoupons({ surface, shops }: { surface: Surface; shops: Shop[
 
   return (
     <>
-      {scanAt && <CouponTicket surface={surface} scanAt={scanAt} />}
+      {scanAt && <CouponTicket where={where} scanAt={scanAt} />}
       <section className={s.card} aria-labelledby="shops-title">
       <h2 id="shops-title" className={s.sectionTitle}>이 쿠폰을 쓸 수 있는 가게</h2>
       <p className={s.muted}>걸어서 5분 안, 지금 문 연 가게입니다.</p>
@@ -94,7 +94,7 @@ export function ShopCoupons({ surface, shops }: { surface: Surface; shops: Shop[
       <Dialog open={using !== null} title="할인권 쓰기" onClose={() => setUsing(null)}>
         {using && (
           <div className={s.dialogBody}>
-            {scanAt && <CouponTicket surface={surface} scanAt={scanAt} shop={using.shop} />}
+            {scanAt && <CouponTicket where={where} scanAt={scanAt} shop={using.shop} />}
             <p className={s.muted}>가게 직원에게 이 화면을 보여 준 뒤 눌러 주세요. 한 번 쓰면 다시 쓸 수 없습니다.</p>
             <Button full onClick={redeem}>사용하기</Button>
           </div>

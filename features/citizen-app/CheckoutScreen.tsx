@@ -35,7 +35,7 @@ export function CartScreen() {
       {cart && lines.length === 0 ? (
         <div className={s.card}>
           <p className={s.body}>장바구니가 비어 있습니다.</p>
-          <Button mode="outlined" href="/citizen/market">
+          <Button mode="outlined" href="/s/market">
             굿즈와 작품 보러 가기
           </Button>
         </div>
@@ -65,7 +65,7 @@ export function CartScreen() {
               <b className={s.price}>{won(total)}</b>
             </div>
             <p className={s.caption}>결제 금액의 {Math.round((1 - COMMISSION) * 100)}%는 작가에게 갑니다.</p>
-            <Button size="large" full href="/citizen/checkout" aria-disabled={!lines.length}>
+            <Button size="large" full href="/s/checkout" aria-disabled={!lines.length}>
               주문하기
             </Button>
           </aside>
@@ -124,7 +124,7 @@ export function CheckoutScreen() {
       {cart && lines.length === 0 ? (
         <div className={s.card}>
           <p className={s.body}>주문할 상품이 없습니다.</p>
-          <Button mode="outlined" href="/citizen/market">
+          <Button mode="outlined" href="/s/market">
             굿즈와 작품 보러 가기
           </Button>
         </div>
@@ -231,10 +231,10 @@ function OrderDone({ order }: { order: Order }) {
         <p className={`${s.caption} ${s.lines}`}>{DEMO_PAY}</p>
       </section>
       <div className={s.actions}>
-        <Button mode="outlined" size="large" full href="/citizen/my">
+        <Button mode="outlined" size="large" full href="/s/my">
           마이에서 보기
         </Button>
-        <Link className={s.more} href="/citizen">
+        <Link className={s.more} href="/s">
           지도로 돌아가기
         </Link>
       </div>

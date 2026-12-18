@@ -23,16 +23,6 @@
 .artistInfo { display: flex; flex-direction: column; gap: 2px; }
 .artistMore { display: inline-flex; align-items: center; gap: 2px; color: var(--primary-normal); font: var(--text-label); }
 
-/* 방문 확인 쿠폰: 위는 스캔 시각, 점선 아래는 쓰는 곳 */
-.ticket { border-radius: var(--radius); background: var(--primary-normal); color: var(--font-inverse); overflow: hidden; }
-.ticketTop { display: flex; flex-direction: column; gap: 6px; padding: 20px; }
-.ticketBottom { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 20px; border-top: 2px dashed var(--primary-2); }
-.ticketLabel { display: flex; align-items: center; gap: 6px; margin: 0; font: var(--text-caption-bold); }
-.ticketTime { margin: 0; font: var(--text-headline); }
-.ticketSub { margin: 0; font: var(--text-caption); opacity: .85; }
-.ticketShop { margin: 0; font: var(--text-body-bold); }
-.ticketDiscount { margin: 0; font: var(--text-lead); }
-
 .dialogBody { display: flex; flex-direction: column; gap: 8px; }
 .dialogBody p { margin: 0; }
 

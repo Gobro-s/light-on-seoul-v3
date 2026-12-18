@@ -111,7 +111,7 @@ export function Scans() {
                           {artist?.track && <Tag tone="muted">{trackLabel[artist.track]}</Tag>}
                           {live.soloPicks.includes(work.id) && <Tag tone="accent">확정</Tag>}
                         </span>
-                        <Link href={`/citizen/q/${work.id}`} target="_blank" className={s.sub}>{work.title}</Link>
+                        <Link href={`/s/${work.id}`} target="_blank" className={s.sub}>{work.title}</Link>
                       </td>
                       <td className={s.nowrap}>장비 {String(deviceNo(work.deviceId)).padStart(2, "0")} · {work.slot}칸</td>
                       <td className={s.num}>{scans}</td>

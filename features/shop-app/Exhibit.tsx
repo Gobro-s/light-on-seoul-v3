@@ -98,7 +98,7 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
             const artist = artistById(w.artistId)!;
             return (
               <li key={w.id}>
-                <Link href={`/citizen/q/${w.id}`} className={s.work}>
+                <Link href={`/s/${w.id}`} className={s.work}>
                   <span className={s.workImg}>
                     <Image src={w.image} alt={w.title} fill sizes="96px" />
                   </span>

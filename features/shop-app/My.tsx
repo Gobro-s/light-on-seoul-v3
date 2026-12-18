@@ -5,7 +5,7 @@ import { devices, won } from "@/entities/bonseon/data";
 import { sendLive } from "@/shared/demo/live";
 import { Button, TextField } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
-import { keys, setStored } from "./store";
+import { logout } from "@/shared/demo/login";
 import s from "./shop.module.css";
 
 export function My() {
@@ -101,10 +101,7 @@ function MyBody({ shop, alley, threshold }: ShopCtx) {
 
       <section className={s.section}>
         <h2>계정</h2>
-        <Button href="/shop/login" mode="outlined" full>
-          다른 가게로 바꾸기
-        </Button>
-        <Button mode="neutral" full onClick={() => setStored(keys.shop, null)}>
+        <Button mode="neutral" full onClick={logout}>
           로그아웃
         </Button>
       </section>

@@ -1,14 +1,15 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import type { NavTab } from "@/shared/ui";
 import { deviceKey, type LiveState } from "@/shared/demo/live";
+import type { Login } from "@/shared/demo/login";
 import {
   applications,
   artists,
   artistById,
   goods,
   goodsById,
+  nextQuarter,
   seedOrders,
   shareIndex,
   works,
@@ -21,39 +22,25 @@ import {
 const firstYouth = artists.find((a) => a.alleyId === "r1" && a.track === "youth")!;
 export const demoAccounts = [artistById("a001")!, firstYouth, artistById("b01")!];
 
-// ───────── 이 기기에 기억하는 값(localStorage). 진짜 인증은 없음
-const listeners = new Set<() => void>();
-function subscribe(cb: () => void) {
-  listeners.add(cb);
-  window.addEventListener("storage", cb);
-  return () => {
-    listeners.delete(cb);
-    window.removeEventListener("storage", cb);
-  };
+// ───────── 로그인 계정 → 시연 작가: artist1@ = a001(예비), artist2@ = 첫 청년작가, maker1@ = b01(굿즈)
+export function accountOf(login: Login | null) {
+  if (!login) return null;
+  return login.role === "maker" ? demoAccounts[2] : login.no === 2 ? demoAccounts[1] : demoAccounts[0];
 }
 
-/** undefined = 아직 모름(서버 그리기), null = 없음 */
-export function useStored(key: string) {
-  return useSyncExternalStore(subscribe, () => localStorage.getItem(key), () => undefined);
-}
-
-export function store(key: string, value: string | null) {
-  if (value === null) localStorage.removeItem(key);
-  else localStorage.setItem(key, value);
-  listeners.forEach((cb) => cb());
-}
-
-export const ACCOUNT_KEY = "los-artist";
+/** 전시 작가는 /artist, 굿즈 작가는 /maker (구조도 주소) */
+export const baseOf = (a: Artist | null) => (a?.kind === "goods" ? "/maker" : "/artist");
+export const applyHref = (a: Artist | null) => `${baseOf(a)}/calls/${nextQuarter.id}`;
 
 // ───────── 하단 메뉴
 // ponytail: 「상품」 아이콘이 shared/ui에 없어 굿즈 작가 탭은 「재고」 아이콘·이름을 씀. 아이콘이 생기면 여기만 바꿈
 export function artistTabs(a: Artist | null): NavTab[] {
   return [
-    ["홈", "/artist"],
-    ["신청", "/artist/apply"],
-    a?.kind === "goods" ? ["재고", "/artist/goods"] : ["작품", "/artist/works"],
-    ["정산", "/artist/settle"],
-    ["마이", "/artist/my"],
+    ["홈", baseOf(a)],
+    ["신청", applyHref(a)],
+    a?.kind === "goods" ? ["재고", "/maker/goods"] : ["작품", "/artist/works"],
+    ["정산", `${baseOf(a)}/settle`],
+    ["마이", `${baseOf(a)}/my`],
   ];
 }
 

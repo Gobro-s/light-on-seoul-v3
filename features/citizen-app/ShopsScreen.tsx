@@ -42,7 +42,7 @@ export function ShopsScreen() {
                 <ul className={s.frontWorks}>
                   {front.map((w) => (
                     <li key={w.id}>
-                      <Link href={`/citizen/q/${w.id}?from=app`} aria-label={w.title}>
+                      <Link href={`/s/${w.id}?from=app`} aria-label={w.title}>
                         <Thumb src={w.image} round />
                       </Link>
                     </li>

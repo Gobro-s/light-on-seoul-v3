@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
+import { logout } from "@/shared/demo/login";
 import { Icon, type IconName } from "./icons";
 import s from "./web.module.css";
 
 export type WebNavItem = { label: string; href: string; icon: IconName };
 
 /** 서울시·운영사 웹 화면 틀. 1024px 이상은 왼쪽 메뉴 + 본문, 좁으면 위쪽 가로 메뉴.
- *  예: <WebShell who="서울시" nav={cityNav} active="/city" title="한눈에 보기" actions={<Button>…</Button>}>…</WebShell> */
+ *  예: <WebShell who="서울시" nav={cityNav} active="/admin" title="한눈에 보기" actions={<Button>…</Button>}>…</WebShell> */
 export function WebShell({ who, nav, active, title, actions, children }: {
   /** 머리 이름표. 예: 서울시, 운영사 */
   who: string;
@@ -45,6 +46,10 @@ export function WebShell({ who, nav, active, title, actions, children }: {
               {item.label}
             </Link>
           ))}
+          <button type="button" className={`${s.navItem} ${s.logout}`} onClick={logout}>
+            <Icon name="닫기" size={22} />
+            로그아웃
+          </button>
         </nav>
       </aside>
       <div className={s.main}>

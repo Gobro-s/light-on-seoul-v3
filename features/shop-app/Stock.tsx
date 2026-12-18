@@ -81,7 +81,7 @@ function StockBody({ shop, live, setLive, given, stock }: ShopCtx) {
         <ul className={s.list}>
           {goods.map((g) => (
             <li key={g.id}>
-              <Link href={`/citizen/market/${g.id}`} className={s.item}>
+              <Link href={`/s/market/${g.id}`} className={s.item}>
                 <span className={s.thumb}>
                   <Image src={g.image} alt="" fill sizes="56px" />
                 </span>

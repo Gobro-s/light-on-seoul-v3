@@ -58,7 +58,7 @@ export function WorkList({ saleOnly = false }: { saleOnly?: boolean }) {
             const no = devices.find((d) => d.id === w.deviceId)?.no;
             return (
               <li key={w.id}>
-                <Link href={`/citizen/q/${w.id}?from=app`} className={s.row}>
+                <Link href={`/s/${w.id}?from=app`} className={s.row}>
                   <Thumb src={w.image} size={72} />
                   <span className={s.rowText}>
                     <b>{w.title}</b>

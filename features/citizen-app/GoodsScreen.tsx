@@ -56,7 +56,7 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
             {added && (
               <p className={s.notice}>
                 장바구니에 담았습니다.{" "}
-                <Link href="/citizen/cart" className={s.inlineLink}>
+                <Link href="/s/cart" className={s.inlineLink}>
                   장바구니 보기
                 </Link>
               </p>
@@ -76,7 +76,7 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
               <h3 id="gacha" className={s.h3}>
                 가게 뽑기
               </h3>
-              <Link className={s.more} href="/citizen/shops">
+              <Link className={s.more} href="/s/shops">
                 참여 가게 {shops.length}곳
               </Link>
             </div>
@@ -107,7 +107,7 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
           <h3 id="others" className={s.h3}>
             다른 굿즈
           </h3>
-          <Link className={s.more} href="/citizen/market">
+          <Link className={s.more} href="/s/market">
             모두 보기
           </Link>
         </div>
@@ -116,7 +116,7 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
             .filter((g) => g.id !== item.id)
             .slice(0, 6)
             .map((g) => (
-              <Link key={g.id} href={`/citizen/market/${g.id}`} className={s.tile}>
+              <Link key={g.id} href={`/s/market/${g.id}`} className={s.tile}>
                 <Thumb src={g.image} />
                 <b>{g.name}</b>
                 <span>{won(g.price)}</span>

@@ -101,7 +101,7 @@ function WorkItem({ work, live }: { work: Work; live: LiveState | null }) {
       <div className={s.col}>
         <section className={s.card} aria-label="QR">
           <h3>작품 QR</h3>
-          <Qr path={`/citizen/q/${work.id}`} label="시민이 보는 작품 페이지" />
+          <Qr path={`/s/${work.id}`} label="시민이 보는 작품 페이지" />
           <p className={s.muted}>바닥 작품 속 QR과 같은 주소입니다. 작가 소개, 작품 설명, 구매로 이어집니다.</p>
         </section>
         <section className={s.card} aria-label="판매 내역">
@@ -142,7 +142,7 @@ function GoodsList({ artist, live }: { artist: Artist; live: LiveState | null })
         <div className={s.col}>
           <section className={s.card} aria-label="상품 페이지">
             <h3>상품 페이지</h3>
-            <Qr path={`/citizen/market/${item.id}`} label="시민이 보는 상품 페이지" />
+            <Qr path={`/s/market/${item.id}`} label="시민이 보는 상품 페이지" />
             <p className={s.muted}>온라인 판매 수수료는 10%, 작가 몫은 90%입니다.</p>
           </section>
           <section className={s.card} aria-label="판매 내역">

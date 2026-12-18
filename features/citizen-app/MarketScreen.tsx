@@ -36,7 +36,7 @@ export function MarketScreen() {
           <ul className={s.goodsGrid}>
             {goods.map((g) => (
               <li key={g.id}>
-                <Link href={`/citizen/market/${g.id}`} className={s.goodsCard}>
+                <Link href={`/s/market/${g.id}`} className={s.goodsCard}>
                   <Thumb src={g.image} alt="" />
                   <b>{g.name}</b>
                   <span>{artistById(g.artistId)?.name} · {g.type}</span>
