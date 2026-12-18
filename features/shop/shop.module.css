@@ -12,7 +12,7 @@
 .source { font: var(--text-small); color: var(--font-4); }
 .ok { font: var(--text-caption-bold); color: var(--primary-3); }
 .empty { padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); font: var(--text-body); color: var(--font-3); }
-.done, .error { padding: 14px 16px; border-radius: var(--radius); font: var(--text-body-bold); }
+.done, .error { padding: 14px 16px; border-radius: var(--radius-m); font: var(--text-body-bold); }
 .done { background: var(--primary-1); color: var(--primary-4); }
 .error { background: var(--error-bg); color: var(--error); }
 .more { flex: none; display: inline-flex; align-items: center; min-height: 44px; font: var(--text-body-bold); color: var(--primary-3); text-decoration: none; white-space: nowrap; }
@@ -39,7 +39,7 @@
 .rows li.rowWide { grid-template-columns: auto 1fr auto; }
 
 /* 작은 사진 + 글 두 줄(가게 고르기, 굿즈 줄, 가게 카드) */
-.thumb { position: relative; flex: none; width: 56px; height: 56px; border-radius: var(--radius); overflow: hidden; background: var(--bg-3); }
+.thumb { position: relative; flex: none; width: 56px; height: 56px; border-radius: var(--radius-m); overflow: hidden; background: var(--bg-3); }
 .thumb img, .workImg img, .gobo img { object-fit: cover; }
 .pickText { text-wrap: balance; flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; text-align: left; font: var(--text-caption); color: var(--font-3); }
 .pickText strong { font: var(--text-body-bold); color: var(--font-1); }
@@ -77,9 +77,9 @@
 
 /* 그래프: 옅은 바탕 막대 위에 보라 막대, 우리 것만 진한 보라 */
 .chart { display: flex; flex-direction: column; gap: 12px; margin: 0; }
-.fill, .fillOn { display: block; width: 100%; height: var(--h); border-radius: 3px; background: var(--primary-2); }
+.fill, .fillOn { display: block; width: 100%; height: var(--h); border-radius: var(--radius-xs); background: var(--primary-2); }
 .fillOn { background: var(--primary-3); }
-.column { flex: 1; display: flex; align-items: flex-end; height: 100%; border-radius: 3px; background: var(--fill); }
+.column { flex: 1; display: flex; align-items: flex-end; height: 100%; border-radius: var(--radius-xs); background: var(--fill); }
 .plot { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: 8px; height: 140px; }
 .yTop, .yZero { grid-column: 1; font: var(--text-small); color: var(--font-4); text-align: right; }
 .yTop { grid-row: 1; align-self: start; }
@@ -92,8 +92,8 @@
 .hbars li { display: grid; grid-template-columns: 92px 1fr 40px; align-items: center; gap: 10px; font: var(--text-caption); color: var(--font-2); }
 .hbars li b { font: var(--text-table); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); color: var(--font-1); text-align: right; }
 .hbarNameOn { font-weight: var(--weight-bold); color: var(--primary-3); }
-.track { display: flex; height: 20px; border-radius: 4px; background: var(--fill); }
-.track .fill, .track .fillOn { width: var(--h); height: 100%; border-radius: 4px; }
+.track { display: flex; height: 20px; border-radius: var(--radius-s); background: var(--fill); }
+.track .fill, .track .fillOn { width: var(--h); height: 100%; border-radius: var(--radius-s); }
 
 /* 세로 막대(시간대) */
 .vbars { display: flex; gap: 8px; height: 168px; }

@@ -50,8 +50,15 @@
   --map-market: #e0782f;
   --map-night: #f0b03a;
 
-  --radius: 12px;
-  --pill: 999px;
+  /* KRDS 형태: 컨테이너 높이 × 1/8을 짝수로 올림, 최대 12px */
+  --radius-xs: 2px;   /* 막대·점·선 */
+  --radius-s: 4px;    /* 태그·라벨·체크(20~32px) */
+  --radius-m: 6px;    /* 버튼·입력·고르기·작은 그림(40~64px) */
+  --radius-l: 10px;   /* 카드·대화 상자(72px 이상) */
+  --radius-xl: 12px;  /* 큰 그림·배너 */
+  --radius-max: 999px; /* 완전한 원 */
+  --radius: var(--radius-l);
+  --pill: var(--radius-max);
   --space-4: 4px;
   --space-8: 8px;
   --space-12: 12px;
@@ -70,33 +77,30 @@
   --control-large: 52px;
   --list-thumb-size: 72px;
 
-  --font: var(--font-pretendard), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-  /* 13~16px에서 기본 자간까지 좁히고, 18px를 넘으면 제목 자간까지 더 좁힙니다. */
-  --tracking: calc(
-    clamp(-0.02em, (13px - 1em) * 0.14, 0px) +
-    clamp(-0.01em, (18px - 1em) * 0.05, 0px)
-  );
+  /* KRDS 타이포그래피: 서체 Pretendard GOV, 본문 17px, 줄 간격 150%, 두께 400·700, 자간 0(32px 이상 제목만 1px) */
+  --font: "Pretendard GOV Variable", var(--font-pretendard), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  --tracking: clamp(0px, (1em - 31px) * 100, 1px);
   --tracking-zero: 0px;
   --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
+  --weight-medium: 400;
+  --weight-semibold: 700;
   --weight-bold: 700;
-  --text-display: var(--weight-bold) 28px/1.35 var(--font);
-  --text-headline: var(--weight-bold) 26px/1.35 var(--font);
-  --text-lead: var(--weight-semibold) 20px/1.35 var(--font);
-  --text-title: var(--weight-semibold) 18px/1.4 var(--font);
-  --text-subtitle: var(--weight-semibold) 16px/1.5 var(--font);
-  --text-input: var(--weight-regular) 16px/1.5 var(--font);
-  --text-tab: var(--weight-medium) 16px/1.5 var(--font);
-  --text-body: var(--weight-regular) 16px/1.6 var(--font);
-  --text-table: var(--weight-regular) 14px/1.6 var(--font);
-  --text-number: var(--weight-semibold) 20px/1.35 var(--font);
-  --text-unit: var(--weight-medium) 14px/1.5 var(--font);
-  --text-label: var(--weight-medium) 14px/1.5 var(--font);
-  --text-body-bold: var(--weight-semibold) 16px/1.5 var(--font);
-  --text-caption: var(--weight-regular) 14px/1.5 var(--font);
-  --text-caption-bold: var(--weight-semibold) 14px/1.5 var(--font);
-  --text-small: var(--weight-regular) 13px/1.5 var(--font);
+  --text-display: 700 32px/1.5 var(--font);        /* heading-large */
+  --text-headline: 700 24px/1.5 var(--font);       /* heading-medium */
+  --text-lead: 700 19px/1.5 var(--font);           /* heading-small */
+  --text-title: 700 19px/1.5 var(--font);          /* heading-small */
+  --text-subtitle: 700 17px/1.5 var(--font);       /* heading-xsmall */
+  --text-input: 400 17px/1.5 var(--font);          /* label-medium */
+  --text-tab: 400 17px/1.5 var(--font);            /* navigation depth-medium */
+  --text-body: 400 17px/1.5 var(--font);           /* body-medium */
+  --text-table: 400 15px/1.5 var(--font);          /* body-small */
+  --text-number: 700 19px/1.5 var(--font);         /* body-large-bold */
+  --text-unit: 400 15px/1.5 var(--font);           /* body-small */
+  --text-label: 400 15px/1.5 var(--font);          /* label-small */
+  --text-body-bold: 700 17px/1.5 var(--font);      /* body-medium-bold */
+  --text-caption: 400 15px/1.5 var(--font);        /* body-small */
+  --text-caption-bold: 700 15px/1.5 var(--font);   /* body-small-bold */
+  --text-small: 400 13px/1.5 var(--font);          /* body-xsmall */
   --text-code: var(--weight-regular) 13px/1.5 ui-monospace, monospace;
 }
 
@@ -104,4 +108,12 @@
 body {
   --font-1: var(--label-title);
   --bg-2: var(--fill);
+}
+
+/* KRDS 휴대폰 글자: heading-large 24px, heading-medium 22px */
+@media (max-width: 767px) {
+  :root {
+    --text-display: 700 24px/1.5 var(--font);
+    --text-headline: 700 22px/1.5 var(--font);
+  }
 }

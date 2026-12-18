@@ -29,6 +29,6 @@
   .grid .card { gap: 8px; }
 }
 .demoButton {
-  width: 100%; min-height: 48px; border: 0; border-radius: var(--radius); cursor: pointer;
+  width: 100%; min-height: 48px; border: 0; border-radius: var(--radius-m); cursor: pointer;
   background: var(--sub-normal); color: var(--primary-deep); font: var(--text-title);
 }
