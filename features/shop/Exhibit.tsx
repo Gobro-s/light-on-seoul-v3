@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import type { CSSProperties } from "react";
 import { artistById, devicesOf, ROTATE_MIN, themeSlides, trackLabel, works, worksOf } from "@/entities/bonseon/data";
 import { slideText } from "@/shared/demo/live";
-import { Dropdown, ListRow, Person, Tag, look } from "@/shared/ui";
+import { ListRow, Person, Tag, look } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import s from "./shop.module.css";
 
@@ -16,16 +16,15 @@ export function Exhibit() {
 }
 
 function ExhibitBody({ shop, alley, live }: ShopCtx) {
-  const [picked, setPicked] = useState(shop.nearDeviceId);
   const list = devicesOf(alley.id);
   const scanOf = (id: string) => live?.scans[id] ?? 0;
   const perDevice = list.map((d) => ({ d, n: works.filter((w) => w.deviceId === d.id).reduce((sum, w) => sum + scanOf(w.id), 0) }));
   const max = Math.max(1, ...perDevice.map((x) => x.n));
   const total = worksOf(alley.id).reduce((sum, w) => sum + scanOf(w.id), 0);
   const ours = list.find((d) => d.id === shop.nearDeviceId)!;
-  const device = list.find((d) => d.id === picked)!;
-  const onDevice = works.filter((w) => w.deviceId === picked).sort((a, b) => a.slot - b.slot);
-  const guides = themeSlides.filter((t) => t.deviceId === picked);
+  // 가게는 자기 가게 앞 장비만 본다. 다른 장비 배치는 운영사 고보판(/admin/control)에서
+  const onDevice = works.filter((w) => w.deviceId === ours.id).sort((a, b) => a.slot - b.slot);
+  const guides = themeSlides.filter((t) => t.deviceId === ours.id);
   const crew = artistById(onDevice[0].artistId)!;
 
   return (
@@ -84,18 +83,12 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
       </div>
 
       <section className={look.card}>
-        <Dropdown
-          label="장비 고르기"
-          value={picked}
-          onChange={(e) => setPicked(e.target.value)}
-          options={list.map((d) => ({ value: d.id, label: `${d.no}번 장비 · ${d.positionM}m${d.id === ours.id ? " · 우리 가게 앞" : ""}` }))}
-        />
         <div className={look.cardHead}>
-          <h3 className={look.h3}>{device.no}번 장비</h3>
-          <div className={look.cardHead}>
-            {device.id === ours.id && <Tag tone="accent">우리 가게 앞</Tag>}
-            <Tag tone="inverse">{crew.track ? trackLabel[crew.track] : "작가"}</Tag>
+          <div className={look.titleBlock}>
+            <h3 className={look.h3}>우리 가게 앞 {ours.no}번 장비</h3>
+            <p className={look.sub}>골목 시작에서 {ours.positionM}m</p>
           </div>
+          <Tag tone="inverse">{crew.track ? trackLabel[crew.track] : "작가"}</Tag>
         </div>
         <Person name={crew.name} />
         <ul className={`${look.rows} ${s.catalog}`}>

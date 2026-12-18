@@ -31,7 +31,6 @@ const sampleImage = "/demo/art-1.jpg";
 const sampleArt = (k: number) => `/s/art/${String(k + 1).padStart(2, "0")}.jpg`;
 /** 심사위원이 칸을 채우지 않고 넘어가도록 "예시 그림 쓰기"가 함께 넣는 글 */
 const sampleTitles = ["방학천의 불빛", "귀갓길의 불빛", "골목 끝의 불빛", "정류장의 불빛"];
-const payNote = "시연용 결제입니다. 실제 결제나 카드 정보 입력은 없습니다.";
 
 const trackText: Record<Track, string> = {
   prep: "발표 이력이 없는 작가입니다. 전공생·졸업예정자도 됩니다. 첫 참여 분기 참가비는 면제입니다.",
@@ -171,7 +170,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
           {!goodsMode && <Row k="갈래" v={track ? trackLabel[track] : "고르기 전"} />}
           <Row k={goodsMode ? "상품" : "작품"} v={goodsMode ? title || "올리기 전" : `${pieces.filter((p) => p.image && p.title.trim()).length}/${SLOTS_PER_DEVICE}점`} />
           {priceN > 0 && <Row k="판매가" v={won(priceN)} />}
-          <Row k="참가비" v={goodsMode || track ? won(fee) : "갈래를 고르면 나옵니다"} />
+          <Row k="선정되면 낼 참가비" v={goodsMode || track ? won(fee) : "갈래를 고르면 나옵니다"} />
         </dl>
       </div>
       {mine.length > 0 && (
@@ -339,16 +338,15 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
         )}
 
         {step === steps.length - 1 && (
-          <Section title={fee ? "참가비를 냅니다" : "참가비를 확인합니다"}>
+          <Section title={fee ? "참가비는 선정되면 냅니다" : "참가비를 확인합니다"}>
             <dl className={look.facts}>
               <Row k={`${nextQuarter.label} · ${feeUnit[goodsMode ? "goods" : "exhibit"]}`} v={won(fee)} />
             </dl>
             <p className={look.body}>
               {fee === 0
                 ? `예비작가는 첫 참여 분기 참가비가 면제입니다. 다음 분기부터 ${feeUnit.exhibit}에 5만 원을 냅니다.`
-                : `${feeUnit[goodsMode ? "goods" : "exhibit"]}에 분기마다 5만 원입니다. 신청하고 오지 않는 일을 막기 위한 참여 약속입니다.`}
+                : `지금은 내지 않습니다. 공모에 선정되어 계약하면 ${feeUnit[goodsMode ? "goods" : "exhibit"]}에 분기마다 5만 원을 냅니다. 신청하고 오지 않는 일을 막기 위한 참여 약속입니다.`}
             </p>
-            {fee > 0 && <Notice icon="정산">{payNote}</Notice>}
             {!goodsMode && <p className={look.notice}>고보판은 서울시가 만들어 전시가 끝나면 작가에게 드립니다.</p>}
           </Section>
         )}
@@ -358,7 +356,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
           {step < steps.length - 1 ? (
             <Button size="large" full disabled={!canNext} onClick={() => setStep(step + 1)}>다음</Button>
           ) : (
-            <Button size="large" full disabled={busy} onClick={submit}>{fee ? `${won(fee)} 내고 접수하기` : "접수하기"}</Button>
+            <Button size="large" full disabled={busy} onClick={submit}>접수하기</Button>
           )}
         </div>
         {error && <Notice icon="신청"><b>{error}</b></Notice>}
@@ -384,7 +382,7 @@ function Done({ app, artist }: { app: LiveApplication; artist: Artist | null }) 
             {alley && <Row k="골목" v={alley.name} />}
             {app.claimedTrack && <Row k="갈래" v={trackLabel[app.claimedTrack]} />}
             <Row k={app.kind === "goods" ? "상품" : "작품"} v={app.works?.length ? app.works.map((w) => `"${w.title}"`).join(", ") : app.title} />
-            <Row k="낸 참가비" v={won(app.fee)} />
+            <Row k="선정되면 낼 참가비" v={won(app.fee)} />
             <Row k={app.kind === "goods" ? "판매 시작" : "전시 시작"} v={nextQuarter.start} />
           </dl>
         </div>

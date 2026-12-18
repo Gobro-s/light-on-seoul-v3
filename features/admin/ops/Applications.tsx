@@ -126,7 +126,7 @@ export function Applications() {
                 <dd>{app.works?.length ? app.works.map((w) => `"${w.title}"`).join(" · ") : app.title}{app.description && <span className={s.sub}>{app.description}</span>}</dd>
                 <dt>판매가</dt><dd>{app.price ? won(app.price) : "판매하지 않음"}</dd>
                 {app.kind === "goods" && (<><dt>수량</dt><dd>{app.qty}개</dd></>)}
-                <dt>참가비</dt><dd>{won(app.fee ?? 0)}</dd>
+                <dt>선정되면 낼 참가비</dt><dd>{won(app.fee ?? 0)}</dd>
                 {app.phone && (<><dt>연락처</dt><dd>{app.phone}</dd></>)}
                 <dt>접수</dt><dd>{app.at}</dd>
               </>
