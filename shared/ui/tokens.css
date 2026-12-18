@@ -32,6 +32,9 @@
   --line-2: #c2c4c8;
   --line-3: #70737c;
   --divider: #e6e6ea;
+  /* 불러오는 동안 자리 상자(snowglobe 방식): 바탕과 지나가는 빛 */
+  --skeleton: var(--divider);
+  --skeleton-shine: var(--bg-3);
   /* 우수작가 1~3등 메달: 동그라미, 안쪽 고리, 리본 */
   --medal-1: #edb55e;
   --medal-1-ring: #d69b45;
