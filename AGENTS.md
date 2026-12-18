@@ -32,6 +32,12 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 방문객은 로그인하지 않습니다. QR을 찍으면 송출 중인 작품, 작가 포트폴리오 링크, 걸어서 5분 안의 문 연 가게 할인권이 보입니다.
   기기 번호는 localStorage `los-device-id`이고, 찍을 때마다 `record_visit`으로 방문이 쌓여 관리자가 `alley_flows()`로 골목 사이 동선을 봅니다.
 
+## 화면과 로그인 (2026-12-19)
+- 화면은 본선 시연 화면(PR #5)을 그대로 실제 화면으로 쓴다. 기능은 그 화면에 붙인다(시연 데이터 `entities/bonseon` 자리를 Supabase로 바꾸고, 단추에 저장을 붙임). 디자이너는 같은 화면의 CSS와 `shared/ui`를 다듬는다.
+- 서울시 `/city`, 운영사 `/ops`, 시민 `/citizen`(로그인 없음), 상인 `/shop`, 작가 `/artist`.
+- 로그인 역할 4개: admin → `/city`·`/ops`, shop → `/shop`, artist·maker → `/artist`. 규칙은 `features/auth/model/roles.ts` 한 곳.
+- 문지기 `proxy.ts`는 `.env.local`의 `AUTH_GUARD=on`일 때만 막는다. 디자인 단계에는 꺼 두어 목업 입장 화면(`/shop/login` 등)이 그대로 열린다. 진짜 데이터는 스위치와 상관없이 DB 권한(RLS)이 지킨다.
+
 ## 작업 규칙
 
 - 할 일과 순서, 진행도는 `작업목록.md`. 끝낸 항목은 `[x]`와 PR 번호로 고칩니다.

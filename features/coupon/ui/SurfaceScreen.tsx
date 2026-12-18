@@ -13,7 +13,7 @@ export async function SurfaceScreen({ id }: { id: Promise<string> }) {
     <Page header={<Header title={view.surface.alley} />}>
       <VisitBeacon surfaceId={view.surface.id} />
       <ArtworkCard surface={view.surface} />
-      <ShopCoupons surfaceId={view.surface.id} shops={view.shops} />
+      <ShopCoupons surface={view.surface} shops={view.shops} />
     </Page>
   );
 }

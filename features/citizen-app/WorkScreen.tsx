@@ -1,0 +1,216 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import {
+  COMMISSION,
+  alleyById,
+  artistById,
+  devices,
+  goods,
+  trackLabel,
+  won,
+  workById,
+  worksOf,
+} from "@/entities/bonseon/data";
+import { deviceKey, sendLive, themeOf, useLive } from "@/shared/demo/live";
+import { Button, Tag } from "@/shared/ui";
+import { CitizenPage, Thumb } from "./parts";
+import { addToCart, editionSize, maxQty } from "./store";
+import s from "./citizen.module.css";
+
+const artistShare = `${Math.round((1 - COMMISSION) * 100)}%`;
+
+/** 바닥 작품 QR이 여는 페이지: 작가 포트폴리오 → 작품 설명 → 구매 */
+export function WorkScreen({ workId }: { workId: string }) {
+  const router = useRouter();
+  const live = useLive();
+  const work = workById(workId)!;
+  const artist = artistById(work.artistId)!;
+  const alley = alleyById(work.alleyId)!;
+  const device = devices.find((d) => d.id === work.deviceId)!;
+  const neighbors = worksOf(alley.id).filter((w) => w.id !== work.id && w.deviceId === work.deviceId);
+  const more = worksOf(alley.id).filter((w) => w.id !== work.id && w.deviceId !== work.deviceId).slice(0, 6 - neighbors.length);
+  const size = editionSize(work);
+  const left = live ? maxQty(work.id, live.orders) : null;
+  const scans = live?.scans[work.id] ?? work.scans;
+
+  function buy() {
+    addToCart(work.id, 1, left ?? 1);
+    router.push("/citizen/cart");
+  }
+
+  return (
+    <CitizenPage title="바닥 작품" tab="작품">
+      <div className={s.workLayout}>
+        <div className={s.workArt}>
+          <figure className={s.gobo}>
+            <span className={s.goboStage}>
+              <span className={s.goboLight}>
+                <Thumb src={work.image} alt={`${work.title}, ${artist.name}`} round />
+              </span>
+            </span>
+            <figcaption>
+              {alley.name} {device.no}번 장비 · 10초마다 바뀌는 그림 4장 중 {work.slot}번째
+            </figcaption>
+          </figure>
+          <Suspense fallback={null}>
+            <ScanNote workId={work.id} />
+          </Suspense>
+        </div>
+
+        <div className={s.workInfo}>
+          <section className={s.titleBlock}>
+            <h2 className={s.h2}>{work.title}</h2>
+            <p className={s.sub}>
+              {artist.name} · {artist.field}
+            </p>
+          </section>
+
+          <section className={s.card} aria-labelledby="artist">
+            <div className={s.cardHead}>
+              <h3 id="artist" className={s.h3}>
+                작가
+              </h3>
+              <Tag tone="accent">{trackLabel[artist.track!]}</Tag>
+            </div>
+            <div className={s.artist}>
+              <span className={s.initial} aria-hidden="true">
+                {artist.name.slice(-2)}
+              </span>
+              <div>
+                <b>{artist.name}</b>
+                <p className={s.caption}>
+                  {artist.field}
+                  {artist.school ? ` · ${artist.school}` : ""} · {artist.quarters === 1 ? "이번 분기 첫 참여" : `${artist.quarters}분기째 참여`}
+                </p>
+              </div>
+            </div>
+            <dl className={s.facts}>
+              <div>
+                <dt>이번 분기 QR</dt>
+                <dd>{scans.toLocaleString("ko-KR")}회</dd>
+              </div>
+              <div>
+                <dt>전시 골목</dt>
+                <dd>{alley.name}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <section className={s.card} aria-labelledby="about">
+            <h3 id="about" className={s.h3}>
+              작품 설명
+            </h3>
+            <p className={`${s.body} ${s.lines}`}>{(live?.workEdits[work.id] ?? work.description).replaceAll(". ", ".\n")}</p>
+            <p className={s.caption}>
+              {work.medium} · {work.edition}
+            </p>
+          </section>
+
+          <section className={s.card} aria-labelledby="buy">
+            <h3 id="buy" className={s.h3}>
+              작품 구매
+            </h3>
+            {work.price === 0 ? (
+              <>
+                <Tag tone="muted">판매하지 않는 작품</Tag>
+                <p className={`${s.caption} ${s.lines}`}>{"작가가 전시만 하기로 한 작품입니다.\n아래 골목 굿즈는 살 수 있습니다."}</p>
+              </>
+            ) : (
+              <>
+                <div className={s.priceRow}>
+                  <b className={s.price}>{won(work.price)}</b>
+                  <span className={s.caption}>
+                    {left === null ? work.edition : left > 0 ? (size > 1 ? `${size}점 중 ${left}점 남음` : "원화 1점 남음") : "판매 완료"}
+                  </span>
+                </div>
+                <Button size="large" full disabled={left === 0} onClick={buy}>
+                  {left === 0 ? "판매 완료" : "구매하기"}
+                </Button>
+                <p className={`${s.caption} ${s.lines}`}>{`결제 금액의 ${artistShare}는 작가에게 갑니다.\n비회원도 살 수 있습니다.`}</p>
+              </>
+            )}
+          </section>
+
+          <section className={s.card} aria-labelledby="place">
+            <div className={s.cardHead}>
+              <h3 id="place" className={s.h3}>
+                전시 자리
+              </h3>
+              <Link className={s.more} href={`/citizen#${alley.id}`}>
+                지도에서 보기
+              </Link>
+            </div>
+            <p className={s.body}>테마 「{themeOf(alley, live)}」</p>
+            <dl className={s.facts}>
+              <div>
+                <dt>{alley.dong}</dt>
+                <dd>{alley.name}</dd>
+              </div>
+              <div>
+                <dt>여성안심귀갓길</dt>
+                <dd>{alley.route}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </div>
+
+      <section aria-labelledby="same">
+        <div className={s.cardHead}>
+          <h3 id="same" className={s.h3}>
+            같은 골목 작품
+          </h3>
+          <Link className={s.more} href={`/citizen/works#${alley.id}`}>
+            {worksOf(alley.id).length}점 모두 보기
+          </Link>
+        </div>
+        <div className={s.strip}>
+          {[...neighbors, ...more].map((w) => (
+            <Link key={w.id} href={`/citizen/q/${w.id}?from=app`} className={s.tile}>
+              <Thumb src={w.image} />
+              <b>{w.title}</b>
+              <span>{artistById(w.artistId)?.name}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="goods">
+        <div className={s.cardHead}>
+          <h3 id="goods" className={s.h3}>
+            골목 굿즈
+          </h3>
+          <Link className={s.more} href="/citizen/market">
+            굿즈 {goods.length}종 보기
+          </Link>
+        </div>
+        <div className={s.strip}>
+          {goods.slice(0, 6).map((g) => (
+            <Link key={g.id} href={`/citizen/market/${g.id}`} className={s.tile}>
+              <Thumb src={g.image} />
+              <b>{g.name}</b>
+              <span>{won(g.price)}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+    </CitizenPage>
+  );
+}
+
+/** 바닥 QR로 들어왔을 때만 스캔을 센다(앱 안 링크는 ?from=app). 같은 폰 하루 1회는 서버가 거른다 */
+function ScanNote({ workId }: { workId: string }) {
+  const fromApp = useSearchParams().get("from") === "app";
+  const [counted, setCounted] = useState(false);
+  useEffect(() => {
+    if (fromApp) return;
+    sendLive({ type: "scan", workId, deviceKey: deviceKey() })
+      .then(() => setCounted(true))
+      .catch(() => {});
+  }, [fromApp, workId]);
+  if (!counted) return null;
+  return <p className={s.notice}>QR 스캔을 작가 기록에 더했습니다. 같은 폰은 작품마다 하루 한 번만 셉니다.</p>;
+}

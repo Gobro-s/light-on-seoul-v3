@@ -43,12 +43,3 @@ export function AuthLoading() {
   return <Page header={<Header title="Light On Seoul" />}><p>불러오고 있습니다.</p></Page>;
 }
 
-/** 역할별 첫 화면 자리. 그 역할의 기능을 만들면 이 자리를 그 기능 화면으로 바꾼다. */
-export function RoleHome({ title, next }: { title: string; next: string }) {
-  return (
-    <Page header={<Header title={title} />}>
-      <MeBar />
-      <p className={s.muted}>{next}</p>
-    </Page>
-  );
-}

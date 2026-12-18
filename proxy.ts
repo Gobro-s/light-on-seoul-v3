@@ -1,15 +1,18 @@
-// 요청마다 로그인 세션을 갱신하고, 역할 주소(/admin, /shop, /artist, /maker)는 그 역할만 들어가게 막는다.
+// 요청마다 로그인 세션을 갱신하고, 역할 주소(/city, /ops, /shop, /artist)는 그 역할만 들어가게 막는다. 규칙은 features/auth/model/roles.ts.
 import { NextResponse, type NextRequest } from "next/server";
-import { asRole, HOME, requiredRole } from "@/features/auth/model/roles";
+import { allowedRoles, asRole, HOME } from "@/features/auth/model/roles";
 import { updateSession } from "@/shared/supabase/proxy";
 
 export async function proxy(request: NextRequest) {
   const { response, user } = await updateSession(request);
-  const need = requiredRole(request.nextUrl.pathname);
-  if (!need) return response();
+  // shortcut: 디자인 단계에는 목업 화면이 비밀번호 없이 열려야 해서 기본은 막지 않는다.
+  // 기능을 연결해 진짜 로그인으로 시연할 때 .env.local에 AUTH_GUARD=on. 실제 데이터는 이 스위치와 상관없이 DB 권한(RLS)이 지킨다.
+  if (process.env.AUTH_GUARD !== "on") return response();
+  const allowed = allowedRoles(request.nextUrl.pathname);
+  if (!allowed) return response();
 
   const role = asRole(user?.app_metadata?.role);
-  if (role === need) return response();
+  if (role && allowed.includes(role)) return response();
 
   const url = request.nextUrl.clone();
   url.search = "";
