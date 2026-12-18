@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { devices, won } from "@/entities/bonseon/data";
 import { sendLive } from "@/shared/demo/live";
-import { Button, TextField } from "@/shared/ui";
+import { Button, TextField, look } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import { logout } from "@/shared/demo/login";
 import s from "./shop.module.css";
@@ -39,10 +39,10 @@ function MyBody({ shop, alley, threshold }: ShopCtx) {
   }
 
   return (
-    <>
-      <section className={s.section}>
-        <h2>가게 정보</h2>
-        <dl className={s.info}>
+    <div className={`${look.stack} ${s.cols}`}>
+      <section className={look.card}>
+        <h3 className={look.h3}>가게 정보</h3>
+        <dl className={look.facts}>
           <div>
             <dt>가게 이름</dt>
             <dd>{shop.name}</dd>
@@ -54,7 +54,7 @@ function MyBody({ shop, alley, threshold }: ShopCtx) {
           <div>
             <dt>골목</dt>
             <dd>
-              {alley.name} · {alley.dong}
+              {alley.name}&nbsp;· {alley.dong}
             </dd>
           </div>
           <div>
@@ -72,39 +72,42 @@ function MyBody({ shop, alley, threshold }: ShopCtx) {
         </dl>
       </section>
 
-      <form className={s.section} onSubmit={save}>
-        <h2>뽑기 기준 금액</h2>
-        <p className={s.muted}>
-          지금 {won(threshold)} · 처음 값 {won(shop.gachaThreshold)}
-        </p>
-        <TextField
-          label="새 기준 금액"
-          hint="예: 15,000"
-          inputMode="numeric"
-          autoComplete="off"
-          value={raw ? amount.toLocaleString("ko-KR") : ""}
-          onChange={(e) => {
-            setRaw(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 8));
-            setMessage(null);
-          }}
-        />
-        <Button type="submit" full disabled={!amount || busy}>
-          기준 금액 저장
-        </Button>
-        {message && (
-          <p className={message.ok ? s.done : s.error} role="status">
-            {message.text}
-          </p>
-        )}
-        <p className={s.source}>바꾼 값은 뽑기 화면과 시민 가게 화면에 바로 쓰입니다.</p>
-      </form>
+      <div className={look.stack}>
+        <form className={look.card} onSubmit={save}>
+          <h3 className={look.h3}>뽑기 기준 금액</h3>
+          <dl className={look.facts}>
+            <div><dt>지금</dt><dd>{won(threshold)}</dd></div>
+            <div><dt>처음 값</dt><dd>{won(shop.gachaThreshold)}</dd></div>
+          </dl>
+          <TextField
+            label="새 기준 금액"
+            hint="예: 15,000"
+            inputMode="numeric"
+            autoComplete="off"
+            value={raw ? amount.toLocaleString("ko-KR") : ""}
+            onChange={(e) => {
+              setRaw(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 8));
+              setMessage(null);
+            }}
+          />
+          <Button type="submit" full disabled={!amount || busy}>
+            기준 금액 저장
+          </Button>
+          {message && (
+            <p className={message.ok ? look.notice : `${look.notice} ${s.error}`} role="status">
+              {message.text}
+            </p>
+          )}
+          <p className={look.caption}>바꾼 값은 뽑기 화면과 시민 가게 화면에 바로 쓰입니다.</p>
+        </form>
 
-      <section className={s.section}>
-        <h2>계정</h2>
-        <Button mode="neutral" full onClick={logout}>
-          로그아웃
-        </Button>
-      </section>
-    </>
+        <section className={look.card}>
+          <h3 className={look.h3}>계정</h3>
+          <Button mode="neutral" full onClick={logout}>
+            로그아웃
+          </Button>
+        </section>
+      </div>
+    </div>
   );
 }

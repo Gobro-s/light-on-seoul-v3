@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { alleyById, shops, type Alley, type Shop } from "@/entities/bonseon/data";
 import { useLogin } from "@/shared/demo/login";
 import { themeOf, thresholdOf, useLive, type LiveState } from "@/shared/demo/live";
-import { BottomNav, Header, Page, type NavTab } from "@/shared/ui";
+import { BottomNav, Header, Page, look, type NavTab } from "@/shared/ui";
 import s from "./shop.module.css";
 
 export const shopTabs = [
@@ -42,7 +42,7 @@ export function ShopPage({ title, tab, back, children }: { title: string; tab: T
   const showPushed = pushed && (!polled || (polled.revision < pushed.state.revision && polled.revision >= pushed.before));
   const live = showPushed ? pushed.state : polled;
 
-  let body: ReactNode = <p className={s.muted}>가게 정보를 불러오는 중입니다.</p>;
+  let body: ReactNode = <p className={look.caption}>가게 정보를 불러오는 중입니다.</p>;
   if (shop) {
     const given = live ? (live.gachaGiven[shop.id] ?? shop.givenThisQuarter) : null;
     const alley = alleyById(shop.alleyId)!;
@@ -59,7 +59,7 @@ export function ShopPage({ title, tab, back, children }: { title: string; tab: T
 
   return (
     <Page header={<Header title={title} back={back} />} nav={<BottomNav tabs={shopTabs} active={tab} />}>
-      <div className={s.screen}>{body}</div>
+      <div className={`${look.stack} ${s.screen}`}>{body}</div>
     </Page>
   );
 }
