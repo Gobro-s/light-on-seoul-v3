@@ -268,6 +268,8 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
       s.soloPicks = event.artistIds.filter((id) => artistById(id)?.kind === "exhibit").slice(0, 10);
       return s;
   }
+  // 모르는 종류를 그냥 두면 undefined가 상태로 저장되어 모든 화면의 공유 상태가 초기값으로 돌아간다(12-19 운영에서 실제로 남)
+  throw new Error("입력 형식을 확인해 주세요.");
 }
 
 const db = process.env.SUPABASE_SECRET_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL ? createAdminClient() : null;
@@ -279,7 +281,7 @@ type Row = { id: number; event: LiveEvent };
 const replay = (s: LiveState, rows: Row[]) =>
   rows.reduce((acc, r) => {
     try {
-      return step(acc, r.event);
+      return step(acc, r.event) ?? acc;
     } catch {
       return acc;
     }
@@ -307,7 +309,7 @@ async function readDb(): Promise<LiveState | null> {
     return null;
   }
   const rows = (newer.data ?? []) as Row[];
-  const keep = c && (c.firstId === null || c.firstId === (head.data?.[0]?.id ?? null));
+  const keep = c?.state && (c.firstId === null || c.firstId === (head.data?.[0]?.id ?? null));
   // 초기화 뒤 남은 줄은 모두 지난번 lastId보다 뒤에 쓰였으므로 rows만으로 처음부터 계산할 수 있다
   const state = replay(keep ? c.state : initial("db"), rows);
   globalThis.losLiveDb = {
