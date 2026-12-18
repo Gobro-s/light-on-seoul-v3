@@ -3,6 +3,7 @@ import {
   alleys, alleySource, deviceRule, devicesOf, PREP_SHARE, ROTATE_MIN, SLOTS_PER_DEVICE, worksPerAlley,
 } from "@/entities/bonseon/data";
 import s from "@/features/admin/common/admin.module.css";
+import { getCrowd, getOpenData } from "./api/openData";
 import { DataMap } from "./DataMap";
 
 const pct = (a: number, b: number) => `${Math.round((a / b) * 100)}%`;
@@ -11,7 +12,7 @@ const pct = (a: number, b: number) => `${Math.round((a / b) * 100)}%`;
 export function AlleyTable() {
   return (
     <div className={s.screen}>
-      <DataMap />
+      <DataMap open={getOpenData()} crowd={getCrowd()} />
       <section className={s.section} aria-labelledby="t-head">
         <div className={s.sectionHead}>
           <h2 id="t-head">골목 5곳</h2>

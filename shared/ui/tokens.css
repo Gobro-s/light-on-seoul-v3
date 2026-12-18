@@ -51,6 +51,7 @@
   --map-alley: #3f6fd1;
   --map-market: #e0782f;
   --map-night: #f0b03a;
+  --map-light: #ffe14d;  /* 가로등 점(서울 열린데이터 가로등 위치) */
 
   /* v2: 둥근 네모는 10·12·16px, 필터는 알약 */
   --radius-xs: 2px;   /* 막대·점·선 */

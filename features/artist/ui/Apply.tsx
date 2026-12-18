@@ -167,10 +167,10 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
         <h3 className={look.h3}>신청 내용</h3>
         <dl className={look.facts}>
           {!goodsMode && <Row k="골목" v={alley ? alley.name : "고르기 전"} />}
-          {!goodsMode && <Row k="갈래" v={track ? trackLabel[track] : "고르기 전"} />}
+          {!goodsMode && <Row k="테마" v={alley ? themeOf(alley, live) : "고르기 전"} />}
           <Row k={goodsMode ? "상품" : "작품"} v={goodsMode ? title || "올리기 전" : `${pieces.filter((p) => p.image && p.title.trim()).length}/${SLOTS_PER_DEVICE}점`} />
           {priceN > 0 && <Row k="판매가" v={won(priceN)} />}
-          <Row k="선정되면 낼 참가비" v={goodsMode || track ? won(fee) : "갈래를 고르면 나옵니다"} />
+          <Row k="선정되면 낼 참가비" v={goodsMode || track ? won(fee) : "작가 유형을 고르면 나옵니다"} />
         </dl>
       </div>
       {mine.length > 0 && (
@@ -191,7 +191,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
   );
 
   return (
-    <div className={`${s.cols} ${artist ? "" : s.guest}`}>
+    <div className={`${s.cols} ${s.applyLayout} ${artist ? "" : s.guest}`}>
       <div className={look.stack}>
         <div className={look.titleBlock}>
           <h2 className={look.h2}>{nextQuarter.label} {goodsMode ? "굿즈 공모" : "공모"} {live?.callOpen && <Tag tone="inverse">공모 중</Tag>}</h2>
@@ -281,14 +281,14 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
         )}
 
         {((!goodsMode && step === 3) || (goodsMode && step === 0)) && (
-          <Section title={goodsMode ? "상품을 올립니다" : `작품 ${SLOTS_PER_DEVICE}점을 올립니다`}>
+          <Section title={goodsMode ? "상품을 올립니다" : `작품 ${SLOTS_PER_DEVICE}점을 올립니다`} compact={goodsMode}>
             {goodsMode ? (
               <>
                 <div className={s.media}>
                   {image ? (
                     <Thumb src={image} alt="고른 상품 사진" />
                   ) : (
-                    <div className={`${look.card} ${look.caption}`}>상품 사진을 고르면 미리보기가 나옵니다.</div>
+                    <p className={look.caption}>상품 사진을 고르면 미리보기가 나옵니다.</p>
                   )}
                   <div className={look.stack}>
                     <div className={s.pair}>
@@ -351,17 +351,17 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
           </Section>
         )}
 
-        <div className={s.actions}>
-          {step > 0 && <Button mode="tonal" size="large" onClick={() => setStep(step - 1)}>이전</Button>}
-          {step < steps.length - 1 ? (
-            <Button size="large" full disabled={!canNext} onClick={() => setStep(step + 1)}>다음</Button>
-          ) : (
-            <Button size="large" full disabled={busy} onClick={submit}>접수하기</Button>
-          )}
-        </div>
         {error && <Notice icon="신청"><b>{error}</b></Notice>}
       </div>
       {summary}
+      <div className={s.actions}>
+        {step > 0 && <Button mode="tonal" size="large" onClick={() => setStep(step - 1)}>이전</Button>}
+        {step < steps.length - 1 ? (
+          <Button size="large" full disabled={!canNext} onClick={() => setStep(step + 1)}>다음</Button>
+        ) : (
+          <Button size="large" full disabled={busy} onClick={submit}>접수하기</Button>
+        )}
+      </div>
     </div>
   );
 }
