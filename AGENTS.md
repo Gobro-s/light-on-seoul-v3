@@ -42,6 +42,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - 사용자에게 보이는 글은 한국어, -습니다체. 입력 예시는 칸 안이 아니라 칸 이름 옆에 "예: 홍길동".
 - 비밀 키(Supabase 서버 키, Claude API 키)는 커밋하지 않습니다. `.env.local`에만 둡니다.
 - DB를 고치면 `npm run db:check`.
+- 데이터는 병렬로 읽습니다. 서로 기다릴 필요 없는 요청은 `Promise.all`로 한꺼번에 보냅니다. 1.5초마다 다시 읽는 시연 공유 상태는 `useLive` 하나를 나눠 쓰고, 화면에서 `setInterval`·`fetch`로 따로 폴링하지 않습니다. `useSyncExternalStore`의 구독 함수는 컴포넌트 밖에 둡니다(안에 두면 다시 그릴 때마다 타이머·감시를 새로 답니다).
 - 폴더와 담당은 `README.md`. 기능끼리는 서로 가져오지 않습니다.
 
 ## DB를 고칠 때
