@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { artistById, goods, won } from "@/entities/bonseon/data";
-import { Dialog, Icon, useInfinite } from "@/shared/ui";
+import { Dialog, Icon, OptionList, useInfinite } from "@/shared/ui";
 import { CitizenPage, Thumb } from "./parts";
 import { WorkList } from "./WorkList";
 import s from "./s.module.css";
@@ -34,15 +34,7 @@ export function MarketScreen() {
         </button>
       </div>
       <Dialog sheet open={sorting} title="정렬" onClose={() => setSorting(false)}>
-        <ul className={s.sortList}>
-          {ORDERS.map((o) => (
-            <li key={o}>
-              <button type="button" aria-pressed={order === o} onClick={() => { setOrder(o); setSorting(false); }}>
-                {o}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <OptionList options={ORDERS} value={order} onPick={(o) => { setOrder(o); setSorting(false); }} />
       </Dialog>
       <ul className={s.goodsGrid}>
         {goodsList.slice(0, shownGoods).map((g) => (
