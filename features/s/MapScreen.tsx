@@ -10,7 +10,6 @@ import {
   alleySource,
   artistById,
   devicesOf,
-  isNatureOriginal,
   shopsOf,
   themeSlides,
   walkMinutes,
@@ -49,17 +48,6 @@ export function MapScreen() {
 
   const sec = useSeconds();
   const slot = (Math.floor(sec / ROTATE_SEC) % SLOTS_PER_DEVICE) + 1;
-
-  // 자연 원화는 작품 탭 순서로 고정한다. 같은 장비에 새로 송출한 작품은 뒤에 따로 보여 준다.
-  const featured = works.filter(isNatureOriginal);
-  const rotating = list.map((d) => {
-    const work = works.find((w) => w.deviceId === d.id && w.slot === slot);
-    return { d, work, fresh: work ? hungAt(d.id, slot, live) : null };
-  }).filter(({ work, fresh }) => fresh || !work || !isNatureOriginal(work));
-  const tiles = [
-    ...featured.map((work) => ({ d: list.find((d) => d.id === work.deviceId)!, work, fresh: null })),
-    ...rotating,
-  ];
 
   return (
     <CitizenPage title="테마길 지도" tab="지도" cart={false}>
@@ -114,12 +102,10 @@ export function MapScreen() {
                 지금 비추는 작품
               </h3>
             </div>
-            <p className={s.caption}>
-              {featured.length > 0 && `자연 테마 원화 ${featured.length}점을 먼저 보여 드립니다. `}
-              작품 하나를 {ROTATE_MIN}분씩 돌아가며 비춥니다.
-            </p>
-            <ArtworkPager key={id} columns={featured.length ? 3 : 2}>
-              {tiles.map(({ d, work, fresh }) => {
+            <p className={s.caption}>작품 하나를 {ROTATE_MIN}분씩 돌아가며 비춥니다.</p>
+            <ArtworkPager key={id}>
+              {list.map((d) => {
+                const work = works.find((w) => w.deviceId === d.id && w.slot === slot);
                 if (!work) {
                   const slide = themeSlides.find((t) => t.deviceId === d.id && t.slot === slot);
                   return (
@@ -131,6 +117,7 @@ export function MapScreen() {
                   );
                 }
                 // 운영사가 이 장비에 새로 건 작품(송출)이 있으면 그것을 비춘다. 아직 작품 상세 화면은 없어 누르지 않는 칸으로 둔다
+                const fresh = hungAt(d.id, slot, live);
                 if (fresh) {
                   return (
                     <div key={d.id} className={s.nowTile}>
@@ -143,7 +130,7 @@ export function MapScreen() {
                   );
                 }
                 return (
-                  <Link key={work.id} href={`/s/${work.id}?from=app`} className={s.nowTile}>
+                  <Link key={d.id} href={`/s/${work.id}?from=app`} className={s.nowTile}>
                     <Thumb src={projections[work.id] ? `/s/art/${projections[work.id]}-round.webp` : work.image} round />
                     <b>{work.title}</b>
                     <span>
@@ -184,12 +171,11 @@ export function MapScreen() {
   );
 }
 
-function ArtworkPager({ children, columns }: { children: ReactNode[]; columns: 2 | 3 }) {
+function ArtworkPager({ children }: { children: ReactNode[] }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const pageSize = columns * 2;
-  const pages = Array.from({ length: Math.ceil(children.length / pageSize) }, (_, i) =>
-    children.slice(i * pageSize, (i + 1) * pageSize),
+  const pages = Array.from({ length: Math.ceil(children.length / 4) }, (_, i) =>
+    children.slice(i * 4, i * 4 + 4),
   );
 
   function followScroll(element: HTMLDivElement) {
@@ -207,7 +193,7 @@ function ArtworkPager({ children, columns }: { children: ReactNode[]; columns: 2
 
   return (
     <>
-      <div ref={track} className={s.nowTrack} data-columns={columns} onScroll={(e) => followScroll(e.currentTarget)}>
+      <div ref={track} className={s.nowTrack} onScroll={(e) => followScroll(e.currentTarget)}>
         {pages.map((tiles, i) => (
           <div key={i} className={s.nowPage} role="group" aria-label={`${i + 1}쪽`}>
             {tiles}
