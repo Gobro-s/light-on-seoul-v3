@@ -2,9 +2,23 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
-import type { Map as MlMap, PositionAnchor } from "maplibre-gl";
+import type { Map as MlMap, PositionAnchor, RasterLayerSpecification, RasterSourceSpecification } from "maplibre-gl";
+import { NaverMap } from "@/shared/NaverMap";
 import { pointAlong } from "./geo";
 import s from "./admin.module.css";
+
+/** 바탕 지도: OpenStreetMap 타일을 흑백으로 흐리게. 서울시 지도 두 곳이 같이 쓴다 */
+export const osmSource: RasterSourceSpecification = {
+  type: "raster",
+  tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+  tileSize: 256,
+  maxzoom: 19,
+  attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> 기여자',
+};
+export const osmLayer: RasterLayerSpecification = {
+  id: "osm", type: "raster", source: "osm",
+  paint: { "raster-saturation": -1, "raster-opacity": 0.7, "raster-brightness-min": 0.3, "raster-contrast": -0.15 },
+};
 
 export type MapLine = { id: string; name: string; path: [number, number][] };
 export type MapPoint = { id: string; at: [number, number]; kind: "device" | "shop"; label: string };
@@ -14,7 +28,7 @@ export type MapPoint = { id: string; at: [number, number]; kind: "device" | "sho
  * 골목 이름은 선 옆 글자(동그라미 없음), 마우스를 올린 골목만 진한 알약으로 바뀌고 나머지는 흐려진다.
  * lines·points는 처음 그릴 때만 읽으므로 부모에서 모듈 상수나 useMemo로 고정해 넘긴다.
  */
-export function AlleyMap({ lines, points, active, onPick, label, names = true }: {
+type Props = {
   lines: MapLine[];
   points?: MapPoint[];
   /** 굵게 보일 골목 ID */
@@ -25,7 +39,13 @@ export function AlleyMap({ lines, points, active, onPick, label, names = true }:
   label: string;
   /** 선 옆에 골목 이름을 띄울지. 골목 하나만 보는 상세 화면은 제목이 이름이라 끈다 */
   names?: boolean;
-}) {
+};
+
+export function AlleyMap(props: Props) {
+  return <NaverMap {...props} className={s.map} names={props.names ?? true} fallback={<OpenMap {...props} />} />;
+}
+
+function OpenMap({ lines, points, active, onPick, label, names = true }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const pins = useRef(new Map<string, HTMLElement>());
@@ -58,13 +78,7 @@ export function AlleyMap({ lines, points, active, onPick, label, names = true }:
         style: {
           version: 8,
           sources: {
-            osm: {
-              type: "raster",
-              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-              tileSize: 256,
-              maxzoom: 19,
-              attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> 기여자',
-            },
+            osm: osmSource,
             lines: {
               type: "geojson",
               data: {
@@ -88,7 +102,7 @@ export function AlleyMap({ lines, points, active, onPick, label, names = true }:
           },
           layers: [
             { id: "bg", type: "background", paint: { "background-color": v("--bg-2") } },
-            { id: "osm", type: "raster", source: "osm", paint: { "raster-saturation": -1, "raster-opacity": 0.7, "raster-brightness-min": 0.3, "raster-contrast": -0.15 } },
+            osmLayer,
             { id: "halo", type: "line", source: "lines", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": v("--bg-1"), "line-width": 11 } },
             { id: "line", type: "line", source: "lines", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": v("--primary-3"), "line-width": 6 } },
             { id: "device", type: "circle", source: "points", paint: { "circle-radius": 5, "circle-color": v("--bg-1"), "circle-stroke-color": v("--primary-5"), "circle-stroke-width": 2.5 } },

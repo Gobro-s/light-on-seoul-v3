@@ -45,6 +45,10 @@
   --medal-ribbon: #c8423b;
   --map-shop: #252239;
   --map-base: #f5f4f7;
+  /* 서울시 「테마길 고르기」 공공데이터 지도 범주 */
+  --map-alley: #3f6fd1;
+  --map-market: #e0782f;
+  --map-night: #f0b03a;
 
   --radius: 12px;
   --pill: 999px;

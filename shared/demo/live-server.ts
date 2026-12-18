@@ -38,6 +38,8 @@ export type LiveState = {
   themes: Record<string, string>;
   /** 서울시가 다음 분기 공모를 열었는지 */
   callOpen: boolean;
+  /** 골목별 고보판 설치 단계(0~4, 4 = 설치 끝) */
+  gobo: Record<string, number>;
 };
 
 /** 시연 중 들어온 공모 접수. 운영사 심사 목록에 data.ts 접수와 함께 뜬다 */
@@ -70,6 +72,7 @@ export type LiveEvent = Stamp &
     | { type: "restock"; shopId: string }
     | { type: "theme"; alleyId: string; theme: string }
     | { type: "openCall" }
+    | { type: "gobo"; alleyId: string; step: number }
     | { type: "reset" }
   );
 
@@ -96,6 +99,7 @@ function initial(store: LiveState["store"]): LiveState {
     restocks: [],
     themes: Object.fromEntries(alleys.map((a) => [a.id, a.theme])),
     callOpen: false,
+    gobo: {},
   };
 }
 
@@ -203,6 +207,10 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
       s.themes = { ...s.themes, [event.alleyId]: theme };
       return s;
     }
+    case "gobo":
+      if (!alleyById(event.alleyId)) throw new Error("없는 골목입니다.");
+      s.gobo = { ...s.gobo, [event.alleyId]: int(event.step, 4) };
+      return s;
     case "openCall":
       if (s.callOpen) return prev;
       s.callOpen = true;

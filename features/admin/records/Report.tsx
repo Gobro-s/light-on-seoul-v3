@@ -8,6 +8,7 @@ import { useLive } from "@/shared/demo/live";
 import { Chip, Tag } from "@/shared/ui";
 import { BarChart } from "@/features/admin/common/BarChart";
 import s from "@/features/admin/common/admin.module.css";
+import { VisitFlows } from "./VisitFlows";
 
 const QR_SOURCE = "Light On Seoul QR 집계(같은 폰은 작품당 하루 1회), 시연 데이터";
 const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
@@ -121,6 +122,8 @@ export function Report() {
           />
         </section>
       )}
+
+      <VisitFlows />
 
       <section className={s.section} aria-labelledby="rank-head">
         <div className={s.sectionHead}>
