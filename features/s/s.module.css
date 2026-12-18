@@ -120,10 +120,13 @@
 .nowTrack::-webkit-scrollbar { display: none; }
 /* 마지막 쪽도 첫 쪽과 같은 왼쪽 위치에 멈춥니다. */
 .nowTrack::after { content: ""; flex: 0 0 var(--column-width); }
+/* 자연 테마는 첫 여섯 점을 스크롤 없이 한 쪽에 보여 줍니다. */
+.nowTrack[data-columns="3"] { --page-width: 100%; --columns: 3; margin-inline: 0; }
+.nowTrack[data-columns="3"]::after { content: none; }
 .nowPage {
   flex: 0 0 var(--page-width);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
   align-content: start;
   gap: 12px var(--column-gap);
   scroll-snap-align: start;
