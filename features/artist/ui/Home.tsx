@@ -9,7 +9,7 @@ import {
   devicesOf,
   nextQuarter,
   quarter,
-  ROTATE_SEC,
+  ROTATE_MIN,
   SLOTS_PER_DEVICE,
   trackLabel,
   won,
@@ -67,7 +67,7 @@ function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null 
             <Row k="골목 시작에서" v={`${device.positionM}m`} />
             <Row k="작품" v={`「${work.title}」`} />
           </dl>
-          <p className={s.muted}>장비 1대에 고보판 {SLOTS_PER_DEVICE}장이 {ROTATE_SEC}초마다 바뀌며 비춥니다.</p>
+          <p className={s.muted}>장비 1대에 고보판 {SLOTS_PER_DEVICE}장이 {ROTATE_MIN}분마다 바뀌며 비춥니다.</p>
         </section>
 
         <section className={s.card} aria-label="QR 스캔">

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  alleys, alleySource, deviceRule, devicesOf, PREP_SHARE, ROTATE_SEC, SLOTS_PER_DEVICE, worksPerAlley,
+  alleys, alleySource, deviceRule, devicesOf, PREP_SHARE, ROTATE_MIN, SLOTS_PER_DEVICE, worksPerAlley,
 } from "@/entities/bonseon/data";
 import s from "@/features/admin/common/admin.module.css";
 
@@ -84,7 +84,7 @@ export function AlleyTable() {
           <li>
             <b>고보판</b>
             <span>
-              장비 1대에 {SLOTS_PER_DEVICE}장, {ROTATE_SEC}초마다 바뀝니다
+              장비 1대에 {SLOTS_PER_DEVICE}장, {ROTATE_MIN}분마다 바뀝니다
             </span>
           </li>
           <li>

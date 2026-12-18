@@ -55,7 +55,7 @@ export function AlleyChips({ value, onChange, all = true }: { value: string; onC
       )}
       {alleys.map((a) => (
         <Chip key={a.id} selected={value === a.id} onClick={() => onChange(a.id)}>
-          {a.name}
+          {a.tag} 테마
         </Chip>
       ))}
     </div>

@@ -86,11 +86,53 @@
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; font: var(--text-caption); color: var(--font-2); }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .keyLine { display: inline-block; width: 18px; height: 5px; border-radius: var(--pill); background: var(--primary-3); }
-.keyDevice { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--primary-4); background: var(--bg-1); }
 .keyShop { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--map-shop); }
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); gap: 8px; margin: 0; padding: 16px 0 4px; }
+.stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; margin: 0; padding: 16px 0 4px; }
 .stats dt { font: var(--text-caption); color: var(--font-3); }
 .stats dd { margin: 2px 0 0; font: var(--text-subtitle); color: var(--font-1); white-space: nowrap; }
+.panel .row > svg { flex: none; color: var(--primary-4); }
+
+/* 두 열이 한 쪽이고, 오른쪽에는 다음 쪽의 첫 열이 보입니다. */
+.nowTrack {
+  --column-gap: 8px;
+  --page-gap: 12px;
+  --column-width: calc((100% - var(--column-gap) - var(--page-gap)) / 3);
+  --page-width: calc(2 * var(--column-width) + var(--column-gap));
+  position: relative;
+  display: flex;
+  gap: var(--page-gap);
+  margin: 16px -12px 0 -8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.nowTrack::-webkit-scrollbar { display: none; }
+/* 마지막 쪽도 첫 쪽과 같은 왼쪽 위치에 멈춥니다. */
+.nowTrack::after { content: ""; flex: 0 0 var(--column-width); }
+.nowPage {
+  flex: 0 0 var(--page-width);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 12px var(--column-gap);
+  scroll-snap-align: start;
+}
+.nowTile {
+  display: flex; flex-direction: column; min-width: 0;
+  color: var(--font-1); text-decoration: none; text-align: center;
+}
+.nowTile b { margin-top: 6px; font: var(--text-small); font-weight: var(--weight-bold); }
+.nowTile > span:last-child { font: var(--text-small); color: var(--font-3); }
+.nowTile:focus-visible { outline-offset: -2px; border-radius: var(--radius); }
+.pageDots { display: flex; justify-content: center; margin-top: 16px; }
+.pageDots button {
+  display: grid; place-items: center; height: 24px; padding: 0 3px;
+  border: 0; background: none; cursor: pointer;
+}
+.pageDots button::before {
+  content: ""; width: 6px; height: 6px; border-radius: var(--pill); background: var(--sub-muted);
+}
+.pageDots button[aria-current]::before { width: 18px; background: var(--primary-normal); }
 .slide {
   display: grid; place-items: center; aspect-ratio: 1; padding: 16px; border-radius: 50%;
   background: var(--primary-1); color: var(--primary-4); font: var(--text-caption-bold); text-align: center;
@@ -157,7 +199,6 @@
 @media (max-width: 359px) {
   .workGrid .row { flex-wrap: wrap; }
   .workGrid .rowText { flex-basis: 128px; }
-  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 900px) {
   .root { gap: var(--section-gap); }
@@ -176,5 +217,4 @@
   .mapLayout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: start; }
   .mapCol { position: sticky; top: 72px; }
   .map { height: calc(100dvh - 160px); min-height: 480px; }
-  .panel .strip { grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); }
 }

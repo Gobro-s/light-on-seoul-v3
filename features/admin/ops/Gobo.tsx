@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import {
-  alleys, artistById, deviceRule, devicesOf, ROTATE_SEC, SLOTS_PER_DEVICE, themeSlides, works, worksOf,
+  alleys, artistById, deviceRule, devicesOf, ROTATE_MIN, SLOTS_PER_DEVICE, themeSlides, works, worksOf,
 } from "@/entities/bonseon/data";
 import { slideText, themeOf } from "@/shared/demo/live";
 import { Button, Chip, Icon, Stepper } from "@/shared/ui";
@@ -17,7 +17,7 @@ function stepText(step: number, plates: number, devices: number) {
     "작가가 낸 작품 시안과 안내 시안이 고보판 크기에 맞는지 확인합니다.",
     `서울시가 마련하는 고보판 ${plates}장을 제작처에 발주합니다.`,
     `들어온 고보판 ${plates}장을 장비 번호와 자리별로 나눕니다.`,
-    `장비 ${devices}대에 ${SLOTS_PER_DEVICE}장씩 넣고 ${ROTATE_SEC}초마다 바뀌는지 확인합니다.`,
+    `장비 ${devices}대에 ${SLOTS_PER_DEVICE}장씩 넣고 ${ROTATE_MIN}분마다 바뀌는지 확인합니다.`,
     "설치를 마쳤습니다. 전시가 끝나면 고보판을 작가에게 줍니다.",
   ][step];
 }
@@ -54,7 +54,7 @@ export function Gobo() {
             <dt>길이</dt><dd>{alley.lengthM}m</dd>
             <dt>장비</dt><dd>{list.length}대<span className={s.sub}>{deviceRule.replace(" + ", "\u00a0+\u00a0")}</span></dd>
             <dt>고보판</dt><dd>{plates}장<span className={s.sub}>작품 {worksOf(alleyId).length}점, 테마·QR 안내 2장</span></dd>
-            <dt>바뀌는 간격</dt><dd>장비 1대에 {SLOTS_PER_DEVICE}장, {ROTATE_SEC}초마다</dd>
+            <dt>바뀌는 간격</dt><dd>장비 1대에 {SLOTS_PER_DEVICE}장, {ROTATE_MIN}분마다</dd>
           </dl>
         </section>
 
