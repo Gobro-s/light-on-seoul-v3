@@ -29,6 +29,8 @@ const goodsSteps = ["상품", "참가비"] as const;
 const sampleImage = "/demo/art-1.jpg";
 /** 작품 칸마다 다른 예시 그림(public/s/art) */
 const sampleArt = (k: number) => `/s/art/${String(k + 1).padStart(2, "0")}.jpg`;
+/** 심사위원이 칸을 채우지 않고 넘어가도록 "예시 그림 쓰기"가 함께 넣는 글 */
+const sampleTitles = ["방학천의 불빛", "귀갓길의 불빛", "골목 끝의 불빛", "정류장의 불빛"];
 const payNote = "시연용 결제입니다. 실제 결제나 카드 정보 입력은 없습니다.";
 
 const trackText: Record<Track, string> = {
@@ -295,7 +297,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
                         <Button mode="outlined" full tabIndex={-1} aria-hidden><Icon name="더하기" size={20} />파일 고르기</Button>
                         <input type="file" accept="image/*" aria-label="상품 사진 고르기" onChange={(e) => pickFile(e, "image")} />
                       </label>
-                      <Button mode="tonal" full onClick={() => setImage(sampleImage)}>예시 그림 쓰기</Button>
+                      <Button mode="tonal" full onClick={() => { setImage(sampleImage); setTitle((v) => v || "골목 불빛 아크릴 키링"); setDesc((v) => v || "골목 가로등 불빛을 담은 키링입니다."); setPrice((v) => v || "9000"); setQty((v) => v || "50"); }}>예시 그림 쓰기</Button>
                     </div>
                     <p className={look.caption}>사진 1장, 정면이 보이게 올립니다.</p>
                   </div>
@@ -319,7 +321,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
                     </li>
                   ))}
                 </ol>
-                <Button mode="tonal" onClick={() => setPieces((ps) => ps.map((p, k) => ({ ...p, image: p.image || sampleArt(k) })))}>예시 그림 쓰기</Button>
+                <Button mode="tonal" onClick={() => { setPieces((ps) => ps.map((p, k) => ({ image: p.image || sampleArt(k), title: p.title || sampleTitles[k % sampleTitles.length] }))); setDesc((v) => v || "귀갓길 가로등 아래 밤 장면을 그렸습니다."); setPrice((v) => v || "120000"); }}>예시 그림 쓰기</Button>
               </>
             )}
             <div className={s.fieldset}>
