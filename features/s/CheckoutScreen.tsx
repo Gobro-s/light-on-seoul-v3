@@ -229,7 +229,7 @@ function OrderDone({ order }: { order: GuestOrder }) {
         <p className={`${s.caption} ${s.lines}`}>{DEMO_PAY}</p>
       </section>
       <div className={s.actions}>
-        <Button mode="outlined" size="large" full href="/s/my">
+        <Button mode="outlined" size="large" full href={`/s/my?code=${encodeURIComponent(order.code)}`}>
           마이에서 보기
         </Button>
         <Link className={s.more} href="/s">

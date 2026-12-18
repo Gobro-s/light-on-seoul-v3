@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { won } from "@/entities/bonseon/data";
 import { Button, TextField } from "@/shared/ui";
 import { lookupOrder, type OrderLookup } from "./api/orders";
@@ -16,13 +16,12 @@ export function MyScreen() {
   const [found, setFound] = useState<OrderLookup | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function find(e: FormEvent) {
-    e.preventDefault();
+  async function look(value: string) {
     setBusy(true);
     setError("");
     setFound(null);
     try {
-      const r = await lookupOrder(code);
+      const r = await lookupOrder(value);
       if (r.ok) setFound(r.value);
       else setError(r.error);
     } catch {
@@ -30,6 +29,20 @@ export function MyScreen() {
     } finally {
       setBusy(false);
     }
+  }
+
+  // 주문 완료 화면의 "마이에서 보기"는 주문번호를 주소에 실어 보낸다: 다시 입력하지 않고 바로 보이게
+  useEffect(() => {
+    const given = new URLSearchParams(location.search).get("code");
+    if (given) {
+      setCode(given); // eslint-disable-line react-hooks/set-state-in-effect -- 주소의 주문번호는 첫 그리기 뒤에만 읽을 수 있다
+      void look(given);
+    }
+  }, []);
+
+  function find(e: FormEvent) {
+    e.preventDefault();
+    void look(code);
   }
 
   return (
