@@ -179,7 +179,7 @@ function Applications({ artist, live }: { artist: Artist; live: LiveState | null
           {list.map((p) => (
             <ListRow key={p.id}
               title={p.title ?? (p.alleyId ? alleyById(p.alleyId)?.name : "상품")}
-              sub={p.status === "통과" && p.fee > 0 ? `선정되었습니다. 참가비 ${won(p.fee)}을 내면 계약이 끝납니다.` : <>{p.track ? trackLabel[p.track] : "굿즈"} · 심사 <span className={s.nowrap}>{nextQuarter.review}</span></>}
+              sub={p.status === "통과" && p.fee > 0 ? (p.paid ? "참가비를 냈습니다. 계약이 끝났습니다." : <>선정되었습니다. 참가비 {won(p.fee)}을 내면 계약이 끝납니다. <Link href={`/artist/fee?app=${p.id}`}>참가비 내기</Link></>) : <>{p.track ? trackLabel[p.track] : "굿즈"} · 심사 <span className={s.nowrap}>{nextQuarter.review}</span></>}
               end={<Tag tone={p.status === "통과" ? "inverse" : "accent"}>{p.status}</Tag>}
             />
           ))}

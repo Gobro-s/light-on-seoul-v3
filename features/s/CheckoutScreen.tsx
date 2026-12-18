@@ -1,18 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { won } from "@/entities/bonseon/data";
 import { useLive } from "@/shared/demo/live";
 import { Button, Stepper, TextField } from "@/shared/ui";
 import { CitizenPage, Qty, Thumb } from "./parts";
-import { placeGuestOrder, type GuestOrder } from "./api/orders";
+import { finishGuestPayment, prepareGuestPayment, type PaidOrder } from "./api/orders";
+import { TossWidget, type TossWidgetHandle } from "@/features/payment/ui/TossWidget";
+import { savePayToken, useTossReturn } from "@/features/payment/lib/token";
 import { ShipSteps } from "./ShipSteps";
 import { cartLines, clearCart, maxQty, setCartQty, useCart } from "./store";
 import s from "./s.module.css";
 
 const STEPS = ["장바구니", "주문 정보", "주문 완료"] as const;
-const DEMO_PAY = "시연용 결제입니다.\n실제 결제나 카드 정보 입력은 없습니다.";
+const TEST_PAY = "토스페이먼츠 테스트 결제입니다.\n카드 정보를 넣어도 실제로 돈이 빠지지 않습니다.";
 const kindLabel = { work: "작품", goods: "굿즈" } as const;
 
 /** 장바구니(이 기기에 저장) */
@@ -67,7 +69,7 @@ export function CartScreen() {
   );
 }
 
-/** 결제: 가입 없이 이름·연락처·주소만. 카드 번호 칸 없음. 서버가 DB orders에 저장 → 주문 완료 */
+/** 결제: 가입 없이 이름·연락처·주소 → 토스 결제창(테스트) → /s/checkout/success에서 승인·저장 → 주문 완료 */
 export function CheckoutScreen() {
   const cart = useCart();
   const [name, setName] = useState("");
@@ -75,7 +77,7 @@ export function CheckoutScreen() {
   const [address, setAddress] = useState("");
   const [errors, setErrors] = useState<{ name?: string; phone?: string; address?: string; form?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<GuestOrder | null>(null);
+  const toss = useRef<TossWidgetHandle>(null);
   const lines = cartLines(cart ?? []);
   const total = lines.reduce((n, l) => n + l.price * l.qty, 0);
 
@@ -92,21 +94,20 @@ export function CheckoutScreen() {
     setErrors({});
     setBusy(true);
     try {
-      const r = await placeGuestOrder({ name, phone, address, items: lines.map((l) => ({ id: l.id, qty: l.qty })) });
+      const r = await prepareGuestPayment({ name, phone, address, items: lines.map((l) => ({ id: l.id, qty: l.qty })) });
       if (!r.ok) {
         setErrors({ [r.field ?? "form"]: r.error });
         return;
       }
-      clearCart();
-      setDone(r.value);
-    } catch {
-      setErrors({ form: "결제하지 못했습니다. 다시 눌러 주십시오." });
+      savePayToken(r.value.orderId, r.value.token);
+      // 토스 결제창으로 넘어간다. 장바구니는 승인되면 완료 화면에서 비운다
+      await toss.current?.pay({ ...r.value, successPath: "/s/checkout/success", failPath: "/s/checkout/fail" });
+    } catch (e) {
+      setErrors({ form: e instanceof Error ? e.message : "결제하지 못했습니다. 다시 눌러 주십시오." });
     } finally {
       setBusy(false);
     }
   }
-
-  if (done) return <OrderDone order={done} />;
 
   return (
     <CitizenPage title="주문 정보" tab="구매" back>
@@ -156,7 +157,8 @@ export function CheckoutScreen() {
               <h2 id="payway" className={s.h3}>
                 결제 수단
               </h2>
-              <p className={`${s.notice} ${s.lines}`}>{DEMO_PAY}</p>
+              <p className={`${s.notice} ${s.lines}`}>{TEST_PAY}</p>
+              <TossWidget ref={toss} amount={total} />
             </section>
           </div>
 
@@ -190,7 +192,8 @@ export function CheckoutScreen() {
   );
 }
 
-function OrderDone({ order }: { order: GuestOrder }) {
+/** 주문 완료. 결제 승인 화면(/s/checkout/success)이 부른다 */
+export function OrderDone({ order }: { order: PaidOrder }) {
   const lines = cartLines(order.items);
   return (
     <CitizenPage title="주문 완료" tab="구매">
@@ -214,6 +217,12 @@ function OrderDone({ order }: { order: GuestOrder }) {
             <dt>받을 주소</dt>
             <dd>{order.address}</dd>
           </div>
+          {order.paid && (
+            <div>
+              <dt>결제 수단</dt>
+              <dd>{order.paid.method} (토스페이먼츠 테스트)</dd>
+            </div>
+          )}
         </dl>
         <ShipSteps status={order.status} tracking={order.tracking} />
         <ul className={s.rows}>
@@ -226,7 +235,13 @@ function OrderDone({ order }: { order: GuestOrder }) {
             </li>
           ))}
         </ul>
-        <p className={`${s.caption} ${s.lines}`}>{DEMO_PAY}</p>
+        {order.paid?.receiptUrl ? (
+          <a className={s.more} href={order.paid.receiptUrl} target="_blank" rel="noopener">
+            결제 영수증 보기
+          </a>
+        ) : (
+          <p className={`${s.caption} ${s.lines}`}>{TEST_PAY}</p>
+        )}
       </section>
       <div className={s.actions}>
         <Button mode="outlined" size="large" full href={`/s/my?code=${encodeURIComponent(order.code)}`}>
@@ -236,6 +251,33 @@ function OrderDone({ order }: { order: GuestOrder }) {
           지도로 돌아가기
         </Link>
       </div>
+    </CitizenPage>
+  );
+}
+
+/** 토스 결제창에서 돌아온 뒤: 승인하고 저장하는 동안 기다림 → 주문 완료, 실패면 이유와 다시 하기 */
+export function CheckoutReturn({ failed = false }: { failed?: boolean }) {
+  const result = useTossReturn(failed ? null : finishGuestPayment);
+  useEffect(() => {
+    if (result?.ok) clearCart();
+  }, [result]);
+  if (result?.ok) return <OrderDone order={result.value} />;
+  return (
+    <CitizenPage title="결제" tab="구매" back>
+      <Stepper steps={STEPS} current={1} />
+      <section className={s.card} aria-live="polite">
+        {result ? (
+          <>
+            <h2 className={s.h3}>결제하지 못했습니다</h2>
+            <p className={s.body} role="alert">{result.error}</p>
+            <Button size="large" full href="/s/checkout">
+              주문 정보로 돌아가기
+            </Button>
+          </>
+        ) : (
+          <p className={s.body}>결제를 확인하고 있습니다.</p>
+        )}
+      </section>
     </CitizenPage>
   );
 }
