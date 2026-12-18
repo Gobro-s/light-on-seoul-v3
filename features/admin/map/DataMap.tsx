@@ -12,6 +12,7 @@ import { osmLayer, osmSource } from "@/features/admin/common/AlleyMap";
 import { pointAlong } from "@/features/admin/common/geo";
 import { authError, clientId, loadMaps, type MapView, type Overlay } from "@/shared/NaverMap";
 import s from "@/features/admin/common/admin.module.css";
+import type { OpenData } from "./api/openData";
 
 /** 켜고 끄는 공공데이터 범주. ids는 그 범주가 켜고 끄는 지도 층 */
 const LAYERS = [
@@ -19,6 +20,7 @@ const LAYERS = [
   { key: "market", label: "전통시장", icon: "시장", ids: ["market-fill", "market-line"] },
   { key: "route", label: "안심귀갓길", icon: "귀갓길", ids: ["route-halo", "route-line"] },
   { key: "night", label: "야간 점포", icon: "야간", ids: ["night"] },
+  { key: "light", label: "가로등", icon: "조명", ids: ["light"] },
   { key: "safety", label: "CCTV·안심벨", icon: "CCTV", ids: [] },
   { key: "rank", label: "우선순위", icon: "순위", ids: [] },
 ] as const satisfies readonly { key: string; label: string; icon: IconName; ids: readonly string[] }[];
@@ -70,8 +72,9 @@ const flip = (street: string) => (p?: string) => (p === street ? undefined : str
 
 const swatch = (color: string) => ({ "--c": `var(${color})` }) as CSSProperties;
 
-/** 1-2 테마길 고르기: 공공데이터 범주를 지도에 켜고 끄며 후보 골목 우선순위를 본다 */
-export function DataMap() {
+/** 1-2 테마길 고르기: 공공데이터 범주를 지도에 켜고 끄며 후보 골목 우선순위를 본다.
+ *  open: 서울 열린데이터 OpenAPI(가로등·보안등·점포 수). 늦게 오거나 실패(null)해도 지도는 조사 자료로 먼저 그린다 */
+export function DataMap({ open }: { open: Promise<OpenData | null> }) {
   const box = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDetailsElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -83,7 +86,11 @@ export function DataMap() {
   // 네이버 지도가 기본, 키가 없거나 인증·연결이 안 되면 OpenStreetMap
   const [engine, setEngine] = useState<"naver" | "osm">(clientId ? "naver" : "osm");
   const [ready, setReady] = useState(false);
-  const [on, setOn] = useState<Record<LayerKey, boolean>>({ alley: true, market: true, route: true, night: false, safety: false, rank: true });
+  const [on, setOn] = useState<Record<LayerKey, boolean>>({ alley: true, market: true, route: true, night: false, light: true, safety: false, rank: true });
+  const [api, setApi] = useState<OpenData | null>(null);
+  useEffect(() => {
+    open.then(setApi, () => {});
+  }, [open]);
   const [by, setBy] = useState<Criterion>("total");
   const [pick, setPick] = useState<string>();
   const ranked = useMemo(() => rankCandidates(by), [by]);
@@ -151,7 +158,7 @@ export function DataMap() {
         view: map,
         layers: {
           alley: zone("골목상권", v("--map-alley"), 0.16), market: zone("전통시장", v("--map-market"), 0.18),
-          route: [...halos, ...routes.map((r) => r.line)], night, safety: badgesOn, rank: pinsOn,
+          route: [...halos, ...routes.map((r) => r.line)], night, light: [], safety: badgesOn, rank: pinsOn,
         },
         routes,
         fit,
@@ -294,10 +301,40 @@ export function DataMap() {
     }
     const m = map.current;
     if (!m) return;
-    for (const l of LAYERS) for (const id of l.ids) m.setLayoutProperty(id, "visibility", on[l.key] ? "visible" : "none");
+    for (const l of LAYERS) for (const id of l.ids) if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", on[l.key] ? "visible" : "none");
     for (const el of pins.current.values()) el.style.display = on.rank ? "" : "none";
     for (const el of badges.current.values()) el.style.display = on.safety ? "" : "none";
   }, [ready, on]);
+
+  // 가로등 점: API가 오면 한 번 올린다(지도를 다시 만들지 않음). 켜짐은 위 범주 효과가 맞춘다
+  useEffect(() => {
+    if (!ready || !api) return;
+    const nv = naver.current;
+    if (nv) {
+      loadMaps().then((maps) => {
+        if (naver.current !== nv || nv.layers.light.length) return;
+        nv.layers.light = api.lights.map(([lat, lng]) => {
+          const dot = document.createElement("span");
+          dot.style.cssText = "display:block;width:6px;height:6px;border-radius:50%;background:var(--map-light);border:1px solid var(--map-shop)";
+          return new maps.Marker({ map: on.light ? nv.view : null, position: new maps.LatLng(lat, lng), clickable: false, icon: { content: dot, anchor: new maps.Point(3, 3) } });
+        });
+      });
+      return;
+    }
+    const m = map.current;
+    if (!m || m.getSource("light")) return;
+    const v = getComputedStyle(document.documentElement).getPropertyValue("--map-light").trim();
+    const edge = getComputedStyle(document.documentElement).getPropertyValue("--map-shop").trim();
+    m.addSource("light", {
+      type: "geojson",
+      data: { type: "FeatureCollection", features: api.lights.map((p) => ({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: ll(p) } })) },
+    });
+    m.addLayer(
+      { id: "light", type: "circle", source: "light", layout: { visibility: on.light ? "visible" : "none" },
+        paint: { "circle-radius": 3, "circle-color": v, "circle-stroke-color": edge, "circle-stroke-width": 1 } },
+      "route-halo",
+    );
+  }, [ready, api]); // eslint-disable-line react-hooks/exhaustive-deps -- 켜짐(on)이 바뀔 때는 범주 효과가 맡는다
 
   // 우선순위 번호·선 색, 고른 골목 강조
   useEffect(() => {
@@ -393,6 +430,7 @@ export function DataMap() {
               </>
             )}
             {on.night && <li><i className={s.swatch} data-dot style={swatch("--map-night")} />원 크기 = 상권의 야간 관련 점포 수</li>}
+            {on.light && api && <li><i className={s.swatch} data-dot style={swatch("--map-light")} />가로등 {api.lights.length.toLocaleString("ko-KR")}개(도로사업소·시설공단 관리)</li>}
             {on.safety && <li><span className={s.safetyTag}>8·3</span>CCTV·안심벨 수(귀갓길 경로 전체)</li>}
           </ul>
         </div>
@@ -418,6 +456,9 @@ export function DataMap() {
                       <span>귀갓길 {c.lengthM}m</span>
                       <span>CCTV {c.cctv}</span>
                       <span>안심벨 {c.bells ?? "-"}</span>
+                      {api && <span>점포 {Math.max(...c.zones.map((z) => api.stores[z.code] ?? 0))}</span>}
+                      {api && <span>가로등 {api.lightsNear[c.street] ?? 0}</span>}
+                      {api && <span>보안등 {c.routes.reduce((n, r) => n + (api.routes[r]?.lamps ?? 0), 0)}</span>}
                     </span>
                   </span>
                   <span className={`${s.rankScore} ${s.num}`}>{valueOf(c, by)}</span>
@@ -430,6 +471,9 @@ export function DataMap() {
       <p className={s.source}>
         출처: {alleySource}. 종합은 야간 관련 점포 수와 귀갓길 길이(가장 큰 골목 대비), CCTV·안심벨이 적은 정도를 0~100으로 맞춰 평균한 값입니다.
         CCTV·안심벨은 귀갓길 경로 전체 수이고, 안심벨 자료가 없는 경로는 0으로 셌습니다.
+        {api
+          ? ` 가로등(위치), 보안등(귀갓길 경로 전체), 도봉구 상권 ${api.dobongZones}곳, 점포 수(${api.quarter.slice(0, 4)}년 ${api.quarter.slice(4)}분기)는 서울 열린데이터광장 OpenAPI에서 하루 한 번 새로 받습니다. 목록의 가로등은 귀갓길 선에서 25m 안의 수로, 적을수록 어두운 골목입니다.`
+          : " 서울 열린데이터광장 OpenAPI(가로등·보안등·점포 수)를 불러오는 중이거나 받지 못했습니다."}
       </p>
     </section>
   );
