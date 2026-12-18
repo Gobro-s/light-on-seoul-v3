@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { artistById, catalogItem, COMMISSION, split, won } from "@/entities/bonseon/data";
-import { Button, Chip, Tag } from "@/shared/ui";
+import type { ShipStatus } from "@/features/citizen-app/api/orders";
+import { Button, Chip, Dropdown, Tag } from "@/shared/ui";
+import { listShipping, setShipping, type Shipping } from "./api/shipping";
 import { mask, newestFirst, salesOf, settlement, useOpsLive } from "./model";
 import s from "./ops.module.css";
 
@@ -14,6 +16,19 @@ export function Orders() {
   const { live } = useOpsLive();
   const [buyer, setBuyer] = useState<(typeof buyers)[number]>("전체");
   const [limit, setLimit] = useState(PAGE);
+  const [ship, setShip] = useState<Record<string, Shipping> | null>(null);
+  const [shipError, setShipError] = useState("");
+  useEffect(() => {
+    listShipping().then(setShip).catch(() => setShipError("배송 현황을 불러오지 못했습니다."));
+  }, [live.revision]);
+  async function changeShip(code: string, next: Shipping) {
+    setShip((m) => ({ ...m, [code]: next }));
+    try {
+      await setShipping(code, next.status, next.tracking ?? "");
+    } catch {
+      setShipError(`${code} 배송 현황을 바꾸지 못했습니다. 새로 고쳐 주십시오.`);
+    }
+  }
   const all = newestFirst(live.orders);
   const match = (mode: "member" | "guest", b: (typeof buyers)[number]) => b === "전체" || (b === "회원") === (mode === "member");
   const shown = all.filter((o) => match(o.buyer.mode, buyer));
@@ -61,10 +76,11 @@ export function Orders() {
             </Chip>
           ))}
         </div>
+        {shipError && <p role="alert">{shipError}</p>}
         <div className={`${s.tableWrap} ${s.gap}`}>
           <table className={s.table}>
             <thead>
-              <tr><th>주문</th><th>구매자</th><th>품목</th><th className={s.num}>금액</th><th className={s.num}>작가 {pct(1 - COMMISSION)}</th><th className={s.num}>수수료 {pct(COMMISSION)}</th></tr>
+              <tr><th>주문</th><th>구매자</th><th>품목</th><th className={s.num}>금액</th><th className={s.num}>작가 {pct(1 - COMMISSION)}</th><th className={s.num}>수수료 {pct(COMMISSION)}</th><th>배송</th></tr>
             </thead>
             <tbody>
               {shown.slice(0, limit).map((o) => {
@@ -87,6 +103,21 @@ export function Orders() {
                     <td className={s.num}>{won(o.total)}</td>
                     <td className={s.num}>{won(part.artist)}</td>
                     <td className={s.num}>{won(part.ops)}</td>
+                    <td>
+                      {ship?.[o.id] ? (
+                        <>
+                          <Dropdown
+                            aria-label={`${o.id} 배송 단계`}
+                            options={["결제완료", "배송준비", "배송중", "배송완료"]}
+                            value={ship[o.id].status}
+                            onChange={(e) => changeShip(o.id, { ...ship[o.id], status: e.target.value as ShipStatus })}
+                          />
+                          {ship[o.id].address && <span className={s.sub}>{ship[o.id].address} · {ship[o.id].phone}</span>}
+                        </>
+                      ) : (
+                        <span className={s.sub}>{ship ? "시연 주문" : "…"}</span>
+                      )}
+                    </td>
                   </tr>
                 );
               })}

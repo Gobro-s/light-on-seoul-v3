@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { COMMISSION, goods, trackLabel, won } from "@/entities/bonseon/data";
 import { getDeviceId, recordVisit } from "@/entities/visit";
 import { deviceKey, sendLive, themeOf, useLive } from "@/shared/demo/live";
@@ -230,8 +230,10 @@ function VisitCoupon({ qrKey, where }: { qrKey: string; where: string }) {
 function ScanNote({ workId, surfaceId }: { workId: string; surfaceId: number | null }) {
   const fromApp = useSearchParams().get("from") === "app";
   const [counted, setCounted] = useState(false);
+  const sent = useRef(false); // 개발 모드(StrictMode)는 effect를 두 번 돌린다. 방문이 두 줄 쌓이지 않게 막는다
   useEffect(() => {
-    if (fromApp) return;
+    if (fromApp || sent.current) return;
+    sent.current = true;
     // 방문 기록은 DB visits(관리자 동선 alley_flows가 읽음). 시연 데이터로 열린 작품은 DB 장비 번호가 없어 기록하지 않는다.
     if (surfaceId) recordVisit(surfaceId, getDeviceId()).catch((err) => console.warn("방문 기록 실패", err));
     // 작가 QR 순위·운영사 집계 시연 화면은 아직 공유 상태(/api/live)를 읽어서 그쪽에도 센다.

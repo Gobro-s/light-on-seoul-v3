@@ -221,4 +221,12 @@ await ok("본선 데이터: 골목 5·장비 81·작품 314·가게 15·굿즈 1
   for (const t of ["artists", "orders", "order_items", "artist_applications"]) await denied("anon", `select * from ${t}`);
   assert.equal((await as("anon", "select * from surface_slots")).length, 314);
 });
+await ok("비회원 주문: 연락처·주소·배송 현황은 서버만 보고, 배송 단계는 네 가지뿐이다", async () => {
+  assert.equal((await db.query("select status from orders where code = 'LOS-1201'")).rows[0].status, "결제완료");
+  await db.query("insert into orders (code, at, buyer_mode, buyer_name, total, phone, address) values ('LOS-T1', now(), '비회원', '홍*동', 1000, '01012345678', '서울 도봉구')");
+  await assert.rejects(db.query("update orders set status = '취소' where code = 'LOS-T1'"));
+  await db.query("update orders set status = '배송중', tracking = 'CJ 1' where code = 'LOS-T1'");
+  for (const r of ["anon", "authenticated"]) await denied(r, "select phone, address from orders");
+  await db.query("delete from orders where code = 'LOS-T1'");
+});
 console.log(`${n}건 모두 통과`);
