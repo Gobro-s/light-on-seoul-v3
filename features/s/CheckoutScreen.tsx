@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { won } from "@/entities/bonseon/data";
 import { useLive } from "@/shared/demo/live";
 import { Button, Stepper, TextField } from "@/shared/ui";
@@ -17,18 +17,6 @@ const STEPS = ["장바구니", "주문 정보", "주문 완료"] as const;
 const TEST_PAY = "토스페이먼츠 테스트 결제입니다.\n카드 정보를 넣어도 실제로 돈이 빠지지 않습니다.";
 const kindLabel = { work: "작품", goods: "굿즈" } as const;
 
-/** 장바구니·주문 정보·주문 완료가 같이 쓰는 틀: PC에서 가운데 1080px 단, 단계 표시는 560px */
-function Flow({ current, children }: { current: number; children: ReactNode }) {
-  return (
-    <div className={s.flow}>
-      <div className={s.flowSteps}>
-        <Stepper steps={STEPS} current={current} />
-      </div>
-      {children}
-    </div>
-  );
-}
-
 /** 장바구니(이 기기에 저장) */
 export function CartScreen() {
   const cart = useCart();
@@ -38,7 +26,7 @@ export function CartScreen() {
 
   return (
     <CitizenPage title="장바구니" tab="구매" back>
-      <Flow current={0}>
+      <Stepper steps={STEPS} current={0} />
       {cart && lines.length === 0 ? (
         <div className={s.card}>
           <p className={s.body}>장바구니가 비어 있습니다.</p>
@@ -51,28 +39,22 @@ export function CartScreen() {
           <ul className={s.cartList}>
             {lines.map((l) => (
               <li key={l.id} className={s.cartLine}>
-                <Thumb src={l.image} size="list" />
+                <Thumb src={l.kind === "work" ? l.image : l.image} size="list" />
                 <div className={s.rowText}>
                   <span>{kindLabel[l.kind]}</span>
                   <b>{l.name}</b>
-                  <span className={s.unitPrice}>개당 {won(l.price)}</span>
+                  <span className={s.rowPrice}>{won(l.price * l.qty)}</span>
                 </div>
-                <Qty value={l.qty} max={live ? maxQty(l.id, live.orders) : l.qty} onChange={(n) => setCartQty(l.id, n)} />
-                <b className={s.lineTotal}>{won(l.price * l.qty)}</b>
-                <Button mode="text" size="small" onClick={() => setCartQty(l.id, 0)} aria-label={`${l.name} 삭제`}>
-                  삭제
-                </Button>
+                <div className={s.cartTools}>
+                  <Qty value={l.qty} max={live ? maxQty(l.id, live.orders) : l.qty} onChange={(n) => setCartQty(l.id, n)} />
+                  <Button mode="text" size="small" onClick={() => setCartQty(l.id, 0)}>
+                    삭제
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
-          <aside className={s.summary} aria-labelledby="sum">
-            <h2 id="sum" className={s.h3}>
-              주문 금액
-            </h2>
-            <div className={s.summaryLine}>
-              <span>상품 {lines.reduce((n, l) => n + l.qty, 0)}개</span>
-              <b>{won(total)}</b>
-            </div>
+          <aside className={s.card} aria-label="결제 금액">
             <div className={s.priceRow}>
               <span className={s.body}>합계</span>
               <b className={s.price}>{won(total)}</b>
@@ -83,7 +65,6 @@ export function CartScreen() {
           </aside>
         </div>
       )}
-      </Flow>
     </CitizenPage>
   );
 }
@@ -130,7 +111,7 @@ export function CheckoutScreen() {
 
   return (
     <CitizenPage title="주문 정보" tab="구매" back>
-      <Flow current={1}>
+      <Stepper steps={STEPS} current={1} />
       {cart && lines.length === 0 ? (
         <div className={s.card}>
           <p className={s.body}>주문할 상품이 없습니다.</p>
@@ -144,13 +125,12 @@ export function CheckoutScreen() {
             <section className={s.card} aria-labelledby="buyer">
               <div className={s.cardHead}>
                 <h2 id="buyer" className={s.h3}>
-                  배송 정보
+                  주문자
                 </h2>
-                <Button type="button" mode="outlined" size="small" onClick={fillDemo}>
-                  시연용 정보 넣기
-                </Button>
               </div>
-              <div className={s.fields}>
+                  <Button type="button" mode="outlined" size="small" onClick={fillDemo}>
+                    시연용 정보 넣기
+                  </Button>
                   <TextField label="받는 분" hint="예: 홍길동" autoComplete="name" maxLength={20} value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
                   <TextField
                     label="연락처"
@@ -172,7 +152,6 @@ export function CheckoutScreen() {
                     error={errors.address}
                     onChange={(e) => setAddress(e.target.value)}
                   />
-              </div>
             </section>
             <section className={s.card} aria-labelledby="payway">
               <h2 id="payway" className={s.h3}>
@@ -183,10 +162,7 @@ export function CheckoutScreen() {
             </section>
           </div>
 
-          <aside className={s.summary} aria-labelledby="sum">
-            <h2 id="sum" className={s.h3}>
-              주문 내역
-            </h2>
+          <aside className={s.card} aria-label="주문 내역">
             <ul className={s.rows}>
               {lines.map((l) => (
                 <li key={l.id} className={s.summaryLine}>
@@ -212,7 +188,6 @@ export function CheckoutScreen() {
           </aside>
         </form>
       )}
-      </Flow>
     </CitizenPage>
   );
 }
@@ -222,7 +197,7 @@ export function OrderDone({ order }: { order: PaidOrder }) {
   const lines = cartLines(order.items);
   return (
     <CitizenPage title="주문 완료" tab="구매">
-      <Flow current={2}>
+      <Stepper steps={STEPS} current={2} />
       <section className={s.card} aria-labelledby="done">
         <div className={s.titleBlock}>
           <h2 id="done" className={s.h2}>
@@ -276,7 +251,6 @@ export function OrderDone({ order }: { order: PaidOrder }) {
           지도로 돌아가기
         </Link>
       </div>
-      </Flow>
     </CitizenPage>
   );
 }
@@ -290,7 +264,7 @@ export function CheckoutReturn({ failed = false }: { failed?: boolean }) {
   if (result?.ok) return <OrderDone order={result.value} />;
   return (
     <CitizenPage title="결제" tab="구매" back>
-      <Flow current={1}>
+      <Stepper steps={STEPS} current={1} />
       <section className={s.card} aria-live="polite">
         {result ? (
           <>
@@ -304,7 +278,6 @@ export function CheckoutReturn({ failed = false }: { failed?: boolean }) {
           <p className={s.body}>결제를 확인하고 있습니다.</p>
         )}
       </section>
-      </Flow>
     </CitizenPage>
   );
 }
