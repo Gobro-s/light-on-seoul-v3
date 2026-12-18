@@ -6,7 +6,6 @@ import { alleyById, artistById, devices, trackLabel, won, works } from "@/entiti
 import { Button, TextField } from "@/shared/ui";
 import { AlleyChips, Thumb } from "./parts";
 import { useHash } from "./store";
-import { workImage } from "./images";
 import s from "./citizen.module.css";
 
 const PAGE = 30;
@@ -60,7 +59,7 @@ export function WorkList({ saleOnly = false }: { saleOnly?: boolean }) {
             return (
               <li key={w.id}>
                 <Link href={`/citizen/q/${w.id}?from=app`} className={s.row}>
-                  <Thumb src={workImage(w.id)} size={72} />
+                  <Thumb src={w.image} size={72} />
                   <span className={s.rowText}>
                     <b>{w.title}</b>
                     <span>

@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { devices, won } from "@/entities/bonseon/data";
+import { sendLive } from "@/shared/demo/live";
 import { Button, TextField } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import { keys, setStored } from "./store";
@@ -17,16 +18,24 @@ export function My() {
 
 function MyBody({ shop, alley, threshold }: ShopCtx) {
   const [raw, setRaw] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   const device = devices.find((d) => d.id === shop.nearDeviceId)!;
   const amount = Number(raw);
 
-  function save(e: FormEvent) {
+  async function save(e: FormEvent) {
     e.preventDefault();
-    if (!amount) return;
-    setStored(keys.threshold(shop.id), String(amount));
-    setMessage(`기준 금액을 ${won(amount)}으로 바꿨습니다.`);
-    setRaw("");
+    if (!amount || busy) return;
+    setBusy(true);
+    try {
+      await sendLive({ type: "threshold", shopId: shop.id, amount });
+      setMessage({ ok: true, text: `기준 금액을 ${won(amount)}으로 바꿨습니다.` });
+      setRaw("");
+    } catch (error) {
+      setMessage({ ok: false, text: error instanceof Error ? error.message : "저장하지 못했습니다." });
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -76,18 +85,18 @@ function MyBody({ shop, alley, threshold }: ShopCtx) {
           value={raw ? amount.toLocaleString("ko-KR") : ""}
           onChange={(e) => {
             setRaw(e.target.value.replace(/\D/g, "").replace(/^0+/, "").slice(0, 8));
-            setMessage("");
+            setMessage(null);
           }}
         />
-        <Button type="submit" full disabled={!amount}>
+        <Button type="submit" full disabled={!amount || busy}>
           기준 금액 저장
         </Button>
         {message && (
-          <p className={s.done} role="status">
-            {message}
+          <p className={message.ok ? s.done : s.error} role="status">
+            {message.text}
           </p>
         )}
-        <p className={s.source}>시연에서는 바꾼 값을 이 기기에만 저장합니다.</p>
+        <p className={s.source}>바꾼 값은 뽑기 화면과 시민 가게 화면에 바로 쓰입니다.</p>
       </form>
 
       <section className={s.section}>

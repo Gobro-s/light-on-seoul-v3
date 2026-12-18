@@ -2,12 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 
-/** 이 기기에 기억하는 값(시연용, 로그인 없음). DB로 옮길 때 이 키들이 표가 된다 */
+/** 이 기기에 기억하는 값(시연용, 로그인 없음). 기준 금액·지급 기록·재고 요청은 공유 상태(/api/live)에 둔다 */
 export const keys = {
   shop: "los-shop",
-  threshold: (shopId: string) => `los-shop-threshold:${shopId}`,
-  log: (shopId: string) => `los-shop-log:${shopId}`,
-  restock: (shopId: string) => `los-shop-restock:${shopId}`,
 };
 
 const listeners = new Set<() => void>();
@@ -56,15 +53,4 @@ export function useNowSec() {
     () => Math.floor(Date.now() / 1000),
     () => 0,
   );
-}
-
-export type GachaLog = { at: string; amount: number };
-
-export function readLog(raw: string | null): GachaLog[] {
-  try {
-    const list = JSON.parse(raw ?? "[]");
-    return Array.isArray(list) ? list : [];
-  } catch {
-    return [];
-  }
 }

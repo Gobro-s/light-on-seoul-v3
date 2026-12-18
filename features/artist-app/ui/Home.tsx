@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Tag } from "@/shared/ui";
-import type { LiveState } from "@/shared/demo/live";
+import { themeOf, type LiveState } from "@/shared/demo/live";
 import {
   alleyById,
   devicesOf,
@@ -16,7 +16,7 @@ import {
   devices,
   type Artist,
 } from "@/entities/bonseon/data";
-import { APPS_KEY, applicationsOf, myGoods, myWorks, rankOf, readJson, salesOf, useStored, type MyApplication } from "../model";
+import { applicationsOf, myGoods, myWorks, rankOf, salesOf } from "../model";
 import { ArtistShell } from "./Shell";
 import { Row, Stat } from "./parts";
 import s from "../artist.module.css";
@@ -55,7 +55,7 @@ function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null 
             <h3>{alley.name}</h3>
             <Tag tone="accent">{alley.route}</Tag>
           </div>
-          <p className={s.body}>테마 「{alley.theme}」</p>
+          <p className={s.body}>테마 「{themeOf(alley, live)}」</p>
           <div className={s.alleyLine} role="img" aria-label={`장비 ${line.length}대 중 ${device.no}번`}>
             {line.map((d) => (
               <span key={d.id} className={`${s.dev} ${d.id === device.id ? s.devMine : ""}`} style={{ left: `${(d.positionM / alley.lengthM) * 100}%` }} />
@@ -164,8 +164,7 @@ function GoodsHome({ artist, live }: { artist: Artist; live: LiveState | null })
 }
 
 function Applications({ artist, live }: { artist: Artist; live: LiveState | null }) {
-  const local = readJson<MyApplication[]>(useStored(APPS_KEY), []).filter((p) => p.id.startsWith(artist.id));
-  const list = applicationsOf(artist, local, live);
+  const list = applicationsOf(artist, artist.id, live);
   return (
     <section className={s.card} aria-label="다음 분기 신청">
       <div className={s.cardHead}>

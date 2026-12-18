@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { workById } from "@/entities/bonseon/data";
 import { Button, Header, Page } from "@/shared/ui";
-import { workImage } from "./images";
 import { setSession, type Session } from "./store";
 import s from "./citizen.module.css";
 
@@ -20,7 +20,7 @@ export function LoginScreen() {
         <span className={s.loginArt}>
           <Image src="/demo/floor.jpg" alt="밤 골목 바닥에 비춘 작품" fill sizes="(min-width: 900px) 50vw, 100vw" priority />
           <span className={s.loginGobo}>
-            <Image src={workImage("w005")} alt="" fill sizes="(min-width: 900px) 35vw, 70vw" />
+            <Image src={workById("w005")!.image} alt="" fill sizes="(min-width: 900px) 35vw, 70vw" />
           </span>
         </span>
         <div className={s.loginBox}>

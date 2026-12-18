@@ -5,7 +5,7 @@ import { useState } from "react";
 import {
   alleys, applications, COMMISSION, devicesOf, FEE, nextQuarter, PREP_SHARE, won, worksPerAlley,
 } from "@/entities/bonseon/data";
-import { useLive } from "@/shared/demo/live";
+import { sendLive, themeOf, useLive } from "@/shared/demo/live";
 import { Button, Tag, TextField } from "@/shared/ui";
 import s from "@/features/city-common/city.module.css";
 
@@ -16,14 +16,51 @@ const quota = alleys.map((a) => {
 });
 const sum = (key: "total" | "prep" | "youth") => quota.reduce((n, q) => n + q[key], 0);
 
-/** 1-3 테마와 공모: 골목 테마(화면 안 상태), 다음 분기 공모 열기, 자격·참가비 규칙 */
+const failed = (e: unknown) => (e instanceof Error ? e.message : "저장하지 못했습니다.");
+
+/** 1-3 테마와 공모: 골목 테마·공모 열기(공유 상태, 다른 화면에 바로 보임), 자격·참가비 규칙 */
 export function Calls() {
   const live = useLive();
-  const [themes, setThemes] = useState(() => Object.fromEntries(alleys.map((a) => [a.id, a.theme])));
-  const [open, setOpen] = useState(false);
+  /** 고치는 중인 테마(칸을 나가면 저장) */
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [error, setError] = useState<{ alleyId: string; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const open = !!live?.callOpen;
 
+  const received = [...applications, ...(live?.applications ?? [])];
   const decided = live ? Object.values(live.decisions) : [];
-  const exhibitApps = applications.filter((a) => a.kind === "exhibit").length;
+  const exhibitApps = received.filter((a) => a.kind === "exhibit").length;
+
+  async function saveTheme(alleyId: string) {
+    const theme = drafts[alleyId]?.trim();
+    if (theme === undefined) return;
+    if (theme && theme !== live?.themes[alleyId]) {
+      try {
+        await sendLive({ type: "theme", alleyId, theme });
+      } catch (e) {
+        setError({ alleyId, text: failed(e) });
+        return;
+      }
+    }
+    setError(null);
+    setDrafts((d) => {
+      const next = { ...d };
+      delete next[alleyId];
+      return next;
+    });
+  }
+
+  async function openCall() {
+    setBusy(true);
+    setError(null);
+    try {
+      await sendLive({ type: "openCall" });
+    } catch (e) {
+      setError({ alleyId: "", text: failed(e) });
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className={s.screen}>
@@ -35,7 +72,7 @@ export function Calls() {
             </h2>
             <p>골목 테마와 뽑는 인원을 정한 뒤 공모를 엽니다. 접수와 심사는 운영사가 맡습니다.</p>
           </div>
-          <Button size="medium" onClick={() => setOpen(true)} disabled={open}>
+          <Button size="medium" onClick={openCall} disabled={!live || open || busy}>
             {open ? "공모를 열었습니다" : "공모 열기"}
           </Button>
         </div>
@@ -53,11 +90,12 @@ export function Calls() {
             <b>{nextQuarter.start}</b>
           </li>
         </ol>
+        {error && !error.alleyId && <p className={s.note} role="alert">{error.text}</p>}
         {open && (
           <p className={s.ruleLine} role="status">
-            접수 {applications.length}건(전시 {exhibitApps} · 굿즈 {applications.length - exhibitApps}). 운영사 판정 통과{" "}
+            접수 {received.length}건(전시 {exhibitApps} · 굿즈 {received.length - exhibitApps}). 운영사 판정 통과{" "}
             {decided.filter((d) => d === "pass").length} · 보완 {decided.filter((d) => d === "fix").length} · 탈락{" "}
-            {decided.filter((d) => d === "reject").length} · 남음 {applications.length - decided.length}건.{" "}
+            {decided.filter((d) => d === "reject").length} · 남음 {received.length - decided.length}건.{" "}
             <Link href="/ops">운영사 화면</Link>
           </p>
         )}
@@ -81,9 +119,12 @@ export function Calls() {
               </div>
               <TextField
                 label="테마"
-                hint="30자 이내"
-                value={themes[a.id]}
-                onChange={(e) => setThemes({ ...themes, [a.id]: e.target.value })}
+                hint="30자 이내, 칸을 나가면 저장합니다"
+                value={drafts[a.id] ?? themeOf(a, live)}
+                onChange={(e) => setDrafts({ ...drafts, [a.id]: e.target.value })}
+                onBlur={() => saveTheme(a.id)}
+                onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()}
+                error={error?.alleyId === a.id ? error.text : undefined}
                 maxLength={30}
               />
               <dl className={s.quota}>

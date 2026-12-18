@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import type { NavTab } from "@/shared/ui";
-import type { LiveState } from "@/shared/demo/live";
+import { deviceKey, type LiveState } from "@/shared/demo/live";
 import {
   applications,
   artists,
@@ -44,16 +44,6 @@ export function store(key: string, value: string | null) {
 }
 
 export const ACCOUNT_KEY = "los-artist";
-export const APPS_KEY = "los-artist-apps";
-export const EDITS_KEY = "los-artist-edits";
-
-export function readJson<T>(raw: string | null | undefined, fallback: T): T {
-  try {
-    return raw ? (JSON.parse(raw) as T) : fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 // ───────── 하단 메뉴
 // ponytail: 「상품」 아이콘이 shared/ui에 없어 굿즈 작가 탭은 「재고」 아이콘·이름을 씀. 아이콘이 생기면 여기만 바꿈
@@ -119,26 +109,24 @@ export function rankOf(work: Work, scans: Record<string, number>) {
 }
 
 // ───────── 공모 신청
-export type MyApplication = {
-  id: string;
-  kind: "exhibit" | "goods";
-  alleyId?: string;
-  track?: "prep" | "youth";
-  title: string;
-  fee: number;
-};
-
 export const decisionLabel = { pass: "통과", fix: "보완 요청", reject: "탈락" } as const;
 
-/** 다음 분기 신청 현황: 운영사가 받은 접수(data.ts, 이름으로 잇는 시연용)와 이 기기에서 낸 것 */
-export function applicationsOf(a: Artist | null, local: MyApplication[], live: LiveState | null) {
+/** 공유 상태에 낸 접수의 주인: 작가 계정 ID, 계정이 없으면 이 기기 표시(브라우저에서만 부름) */
+export const ownerOf = (a: Artist | null) => a?.id ?? deviceKey();
+
+/** 다음 분기 신청 현황: 운영사가 받은 접수(data.ts, 이름으로 잇는 시연용)와 공유 상태에 낸 것. 판정은 운영사 decide */
+export function applicationsOf(a: Artist | null, owner: string, live: LiveState | null) {
+  const status = (id: string) => {
+    const d = live?.decisions[id];
+    return d ? decisionLabel[d] : "심사 중";
+  };
   const fromData = a
     ? applications
         .filter((p) => p.name === a.name)
-        .map((p) => {
-          const d = live?.decisions[p.id];
-          return { id: p.id, kind: p.kind, alleyId: p.alleyId, track: p.claimedTrack, title: undefined as string | undefined, status: d ? decisionLabel[d] : "심사 중" };
-        })
+        .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId, track: p.claimedTrack, title: undefined as string | undefined, status: status(p.id) }))
     : [];
-  return [...fromData, ...local.map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId, track: p.track, title: p.title as string | undefined, status: "심사 중" }))];
+  const sent = (live?.applications ?? [])
+    .filter((p) => p.owner === owner)
+    .map((p) => ({ id: p.id, kind: p.kind, alleyId: p.alleyId || undefined, track: p.claimedTrack, title: p.title as string | undefined, status: status(p.id) }));
+  return [...fromData, ...sent];
 }

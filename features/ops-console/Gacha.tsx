@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { alleyById, alleys, artistById, goods, shops, won } from "@/entities/bonseon/data";
-import { Chip } from "@/shared/ui";
+import { alleyById, alleys, artistById, goods, shopById, shops, won } from "@/entities/bonseon/data";
+import { thresholdOf } from "@/shared/demo/live";
+import { Chip, Tag } from "@/shared/ui";
 import { useOpsLive } from "./model";
 import s from "./ops.module.css";
 
@@ -29,6 +30,7 @@ export function Gacha() {
     return { shop, given, demo, left: Math.max(0, shop.gachaStock - demo) };
   });
   const shown = rows.filter((r) => alleyId === "all" || r.shop.alleyId === alleyId);
+  const recent = [...live.gachaLog].reverse().slice(0, 10);
 
   return (
     <div className={s.page}>
@@ -79,7 +81,7 @@ export function Gacha() {
                 <tr key={shop.id}>
                   <td className={s.nowrap}><b className={s.strong}>{shop.name}</b><span className={s.sub}>{shop.category}</span></td>
                   <td className={s.nowrap}>{alleyById(shop.alleyId)?.name}</td>
-                  <td className={s.num}>{won(shop.gachaThreshold)}</td>
+                  <td className={s.num}>{won(thresholdOf(shop, live))}</td>
                   <td className={s.num}>{shop.gachaStock}개</td>
                   <td className={s.num}>{demo}회</td>
                   <td>
@@ -95,6 +97,51 @@ export function Gacha() {
           </table>
         </div>
       </section>
+
+      <div className={s.two}>
+        <section className={s.card}>
+          <div className={s.cardHead}>
+            <h2>시연 중 지급 기록</h2>
+            <p>상인 화면에서 지급한 뽑기, 최근 {recent.length}건</p>
+          </div>
+          {recent.length ? (
+            <ul className={s.rows}>
+              {recent.map((l, i) => (
+                <li key={`${l.at}-${i}`} className={s.row}>
+                  <span className={s.grow}>
+                    <b className={s.strong}>{shopById(l.shopId)?.name}</b>
+                    <span className={s.sub}>{alleyById(shopById(l.shopId)?.alleyId ?? "")?.name} · {l.at}</span>
+                  </span>
+                  <span>결제 {won(l.amount)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={s.note}>아직 시연 중 지급한 뽑기가 없습니다.</p>
+          )}
+        </section>
+        <section className={s.card}>
+          <div className={s.cardHead}>
+            <h2>재고 요청</h2>
+            <p>상인 화면에서 보낸 요청 {live.restocks.length}건</p>
+          </div>
+          {live.restocks.length ? (
+            <ul className={s.rows}>
+              {live.restocks.map((r) => (
+                <li key={r.shopId} className={s.row}>
+                  <span className={s.grow}>
+                    <b className={s.strong}>{shopById(r.shopId)?.name}</b>
+                    <span className={s.sub}>{alleyById(shopById(r.shopId)?.alleyId ?? "")?.name} · {r.at}</span>
+                  </span>
+                  <Tag tone="accent">확인 전</Tag>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className={s.note}>들어온 재고 요청이 없습니다.</p>
+          )}
+        </section>
+      </div>
 
       <section className={s.card}>
         <div className={s.cardHead}>

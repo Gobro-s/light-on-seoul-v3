@@ -15,8 +15,8 @@ import {
   type Artist,
   type Track,
 } from "@/entities/bonseon/data";
-import type { LiveState } from "@/shared/demo/live";
-import { APPS_KEY, applicationsOf, readJson, store, useStored, type MyApplication } from "../model";
+import { maskName, maskPhone, sendLive, themeOf, type LiveApplication, type LiveState } from "@/shared/demo/live";
+import { applicationsOf, ownerOf } from "../model";
 import { Choice, Notice, Row, Section } from "./parts";
 import { ArtistShell } from "./Shell";
 import s from "../artist.module.css";
@@ -46,8 +46,8 @@ export function Apply() {
 }
 
 function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | null }) {
-  const local = readJson<MyApplication[]>(useStored(APPS_KEY), []);
-  const mine = applicationsOf(artist, local.filter((p) => p.id.startsWith(artist?.id ?? "guest")), live);
+  const owner = ownerOf(artist);
+  const mine = applicationsOf(artist, owner, live);
   const goodsMode = artist?.kind === "goods";
   // 예비작가가 우리 골목에서 한 번 전시하면 그게 첫 발표(본선 설계 4장). 청년작가는 이미 첫 발표가 있음
   const shownHere = artist?.track === "prep";
@@ -57,7 +57,9 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
     setStepRaw(n);
     window.scrollTo(0, 0);
   };
-  const [done, setDone] = useState<MyApplication | null>(null);
+  const [done, setDone] = useState<LiveApplication | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [alleyId, setAlleyId] = useState(artist?.alleyId ?? "");
   const [track, setTrack] = useState<Track | "">("");
   const [age, setAge] = useState(artist ? String(artist.age) : "");
@@ -111,17 +113,37 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
     e.target.value = "";
   }
 
-  function submit() {
-    const app: MyApplication = {
-      id: `${artist?.id ?? "guest"}-${local.length + 1}`,
-      kind: goodsMode ? "goods" : "exhibit",
-      alleyId: goodsMode ? undefined : alleyId,
-      track: goodsMode ? undefined : (track as Track),
-      title,
-      fee,
-    };
-    store(APPS_KEY, JSON.stringify([...local, app]));
-    setDone(app);
+  // 운영사 심사 목록으로 보낸다. 그림·증빙 파일은 보내지 않고 글자만, 계정 없는 사람의 이름·연락처는 가린 값
+  async function submit() {
+    setBusy(true);
+    setError("");
+    try {
+      const next = await sendLive({
+        type: "apply",
+        application: {
+          owner,
+          kind: goodsMode ? "goods" : "exhibit",
+          alleyId: goodsMode ? "" : alleyId,
+          claimedTrack: goodsMode ? undefined : (track as Track),
+          name: artist ? artist.name : maskName(name),
+          phone: artist ? undefined : maskPhone(phone),
+          age: ageN,
+          firstShow: shown ? firstShow : undefined,
+          soloShows: solo === "2+" ? 2 : Number(solo),
+          proof: proofs.length ? `파일 ${proofs.length}개(시연에서는 보내지 않음)` : "",
+          title,
+          description: desc,
+          price: priceN,
+          fee,
+          qty: Number(qty) || 0,
+        },
+      });
+      setDone(next.applications.filter((p) => p.owner === owner).at(-1) ?? null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "접수하지 못했습니다.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (done) return <Done app={done} artist={artist} />;
@@ -161,7 +183,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
     <div className={`${s.cols} ${artist ? "" : s.guest}`}>
       <div className={s.col}>
         <div className={s.intro}>
-          <h2>{nextQuarter.label} {goodsMode ? "굿즈 공모" : "공모"}</h2>
+          <h2>{nextQuarter.label} {goodsMode ? "굿즈 공모" : "공모"} {live?.callOpen && <Tag tone="inverse">공모 중</Tag>}</h2>
           <p>
             {goodsMode
               ? "골목 테마와 한국적 느낌의 창작 상품을 받습니다. 서울시가 사서 가게 뽑기에 넣고, 온라인에서도 팝니다."
@@ -175,7 +197,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
             <div className={s.choices}>
               {alleys.map((a) => (
                 <Choice key={a.id} on={alleyId === a.id} onClick={() => setAlleyId(a.id)} title={a.name}
-                  lines={[`테마 「${a.theme}」`, `${a.dong} · ${a.route} · ${a.lengthM}m · 작품 ${worksPerAlley(a.id)}점`]} />
+                  lines={[`테마 「${themeOf(a, live)}」`, `${a.dong} · ${a.route} · ${a.lengthM}m · 작품 ${worksPerAlley(a.id)}점`]} />
               ))}
             </div>
           </Section>
@@ -310,16 +332,17 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
           {step < steps.length - 1 ? (
             <Button size="large" full disabled={!canNext} onClick={() => setStep(step + 1)}>다음</Button>
           ) : (
-            <Button size="large" full onClick={submit}>{fee ? `${won(fee)} 내고 접수하기` : "접수하기"}</Button>
+            <Button size="large" full disabled={busy} onClick={submit}>{fee ? `${won(fee)} 내고 접수하기` : "접수하기"}</Button>
           )}
         </div>
+        {error && <Notice icon="신청"><b>{error}</b></Notice>}
       </div>
       {summary}
     </div>
   );
 }
 
-function Done({ app, artist }: { app: MyApplication; artist: Artist | null }) {
+function Done({ app, artist }: { app: LiveApplication; artist: Artist | null }) {
   const alley = app.alleyId ? alleyById(app.alleyId) : undefined;
   return (
     <div className={`${s.cols} ${s.colsEven}`}>
@@ -332,7 +355,7 @@ function Done({ app, artist }: { app: MyApplication; artist: Artist | null }) {
         <div className={s.card}>
           <dl className={s.rows}>
             {alley && <Row k="골목" v={alley.name} />}
-            {app.track && <Row k="갈래" v={trackLabel[app.track]} />}
+            {app.claimedTrack && <Row k="갈래" v={trackLabel[app.claimedTrack]} />}
             <Row k={app.kind === "goods" ? "상품" : "작품"} v={app.title} />
             <Row k="낸 참가비" v={won(app.fee)} />
             <Row k={app.kind === "goods" ? "판매 시작" : "전시 시작"} v={nextQuarter.start} />

@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import {
   alleyById, alleys, applications, artistById, COMMISSION, devicesOf, FEE, quarter, shopsOf, trackLabel, won, worksOf,
 } from "@/entities/bonseon/data";
+import { themeOf } from "@/shared/demo/live";
 import { Button, Dialog, Tag } from "@/shared/ui";
 import {
   commissionOf, feePayers, feeTotal, itemsText, mask, newestFirst, ranked, salesOf, useOpsLive,
@@ -13,7 +14,8 @@ import s from "./ops.module.css";
 
 export function Today() {
   const { live } = useOpsLive();
-  const waiting = applications.filter((a) => !live.decisions[a.id]).length;
+  const received = [...applications, ...live.applications];
+  const waiting = received.filter((a) => !live.decisions[a.id]).length;
   const sales = salesOf(live.orders);
   const recent = newestFirst(live.orders).slice(0, 5);
   const top = useMemo(() => ranked(live.scans).slice(0, 3), [live.scans]);
@@ -24,7 +26,7 @@ export function Today() {
         <Link href="/ops/applications" className={s.kpi}>
           <span>심사 대기</span>
           <b>{waiting}건</b>
-          <small>다음 분기 접수 {applications.length}건 중</small>
+          <small>다음 분기 접수 {received.length}건 중</small>
         </Link>
         <Link href="/ops/orders" className={s.kpi}>
           <span>수수료 수입</span>
@@ -105,7 +107,7 @@ export function Today() {
             return (
               <div key={a.id} className={s.tile}>
                 <b>{a.name}</b>
-                <span className={s.sub}>{a.theme}</span>
+                <span className={s.sub}>{themeOf(a, live)}</span>
                 <dl className={s.mini}>
                   <dt>QR 스캔</dt><dd>{scans.toLocaleString("ko-KR")}회</dd>
                   <dt>뽑기 지급</dt><dd>{given}회</dd>

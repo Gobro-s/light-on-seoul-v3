@@ -6,7 +6,6 @@ import { artistById, goods, won } from "@/entities/bonseon/data";
 import { Chip } from "@/shared/ui";
 import { CitizenPage, Thumb } from "./parts";
 import { WorkList } from "./WorkList";
-import { goodsImage } from "./images";
 import s from "./citizen.module.css";
 
 /** 작품 탭: 바닥 작품 314점 */
@@ -38,7 +37,7 @@ export function MarketScreen() {
             {goods.map((g) => (
               <li key={g.id}>
                 <Link href={`/citizen/market/${g.id}`} className={s.goodsCard}>
-                  <Thumb src={goodsImage(g.id)} alt="" />
+                  <Thumb src={g.image} alt="" />
                   <b>{g.name}</b>
                   <span>{artistById(g.artistId)?.name} · {g.type}</span>
                   <strong>{won(g.price)}</strong>

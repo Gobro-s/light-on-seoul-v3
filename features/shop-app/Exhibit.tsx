@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 import { artistById, devicesOf, ROTATE_SEC, themeSlides, trackLabel, works, worksOf } from "@/entities/bonseon/data";
+import { slideText } from "@/shared/demo/live";
 import { Dropdown, Tag } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import s from "./shop.module.css";
@@ -119,7 +120,7 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
               <span className={s.pickText}>
                 <span>{t.slot}번 칸</span>
                 <strong>{t.title}</strong>
-                <span>{t.text}</span>
+                <span>{slideText(t, live)}</span>
               </span>
             </li>
           ))}

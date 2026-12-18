@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { COMMISSION, artistById, goods, goodsById, shops, won } from "@/entities/bonseon/data";
+import { thresholdOf, useLive } from "@/shared/demo/live";
 import { Button } from "@/shared/ui";
 import { CitizenPage, Qty, Thumb } from "./parts";
 import { addToCart, maxQty, useCart } from "./store";
-import { goodsImage } from "./images";
 import s from "./citizen.module.css";
 
 /** 굿즈 상세: 온라인 일반 판매, 가게 뽑기 안내 */
@@ -17,13 +17,14 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
   const max = maxQty(item.id) - inCart;
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
-  const minThreshold = Math.min(...shops.map((sh) => sh.gachaThreshold));
+  const live = useLive();
+  const minThreshold = Math.min(...shops.map((sh) => thresholdOf(sh, live)));
 
   return (
     <CitizenPage title="굿즈" tab="구매" back>
       <div className={s.workLayout}>
         <div className={s.workArt}>
-          <Thumb src={goodsImage(item.id)} alt={item.name} />
+          <Thumb src={item.image} alt={item.name} />
         </div>
         <div className={s.workInfo}>
           <section className={s.titleBlock}>
@@ -116,7 +117,7 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
             .slice(0, 6)
             .map((g) => (
               <Link key={g.id} href={`/citizen/market/${g.id}`} className={s.tile}>
-                <Thumb src={goodsImage(g.id)} />
+                <Thumb src={g.image} />
                 <b>{g.name}</b>
                 <span>{won(g.price)}</span>
               </Link>

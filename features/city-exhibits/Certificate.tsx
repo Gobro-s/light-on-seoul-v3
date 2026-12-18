@@ -1,7 +1,7 @@
 "use client";
 
 import { alleyById, artistById, devices, district, quarter, trackLabel, works } from "@/entities/bonseon/data";
-import { useLive } from "@/shared/demo/live";
+import { themeOf, useLive } from "@/shared/demo/live";
 import { Button } from "@/shared/ui";
 import s from "@/features/city-common/city.module.css";
 
@@ -47,7 +47,7 @@ export function Certificate({ artistId }: { artistId: string }) {
           <dd>
             {district} {alley.name}
             <small>
-              {alley.route} 구간 바닥 · 장비 {device.no}번 {work.slot}번 칸 · 테마 「{alley.theme}」
+              {alley.route} 구간 바닥 · 장비 {device.no}번 {work.slot}번 칸 · 테마 「{themeOf(alley, live)}」
             </small>
           </dd>
         </div>

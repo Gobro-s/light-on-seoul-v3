@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { alleys, artists, devices, goods, openData, quarter, shops, won, worksPerAlley } from "@/entities/bonseon/data";
-import { useLive } from "@/shared/demo/live";
+import { themeOf, useLive } from "@/shared/demo/live";
 import { AlleyMap, type MapLine } from "@/features/city-common/AlleyMap";
 import s from "@/features/city-common/city.module.css";
 
@@ -115,7 +115,7 @@ export function Overview() {
                   <span className={`${s.alleyMeta} ${s.num}`}>
                     {a.lengthM}m · 장비 {devices.filter((d) => d.alleyId === a.id).length}대 · 작품 {worksPerAlley(a.id)}점
                   </span>
-                  <span className={s.alleyTheme}>테마 「{a.theme}」</span>
+                  <span className={s.alleyTheme}>테마 「{themeOf(a, live)}」</span>
                 </Link>
               </li>
             ))}

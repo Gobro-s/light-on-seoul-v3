@@ -6,7 +6,7 @@ import {
   alleyById, artistById, DEVICE_SPACING_M, devicesOf, ROTATE_SEC, shopsOf, SLOTS_PER_DEVICE,
   themeSlides, trackLabel, won, worksOf, worksPerAlley,
 } from "@/entities/bonseon/data";
-import { useLive } from "@/shared/demo/live";
+import { slideText, themeOf, thresholdOf, useLive } from "@/shared/demo/live";
 import { Icon } from "@/shared/ui";
 import { AlleyMap, type MapPoint } from "@/features/city-common/AlleyMap";
 import { pointAlong } from "@/features/city-common/geo";
@@ -79,7 +79,7 @@ export function AlleyDetail({ id }: { id: string }) {
         <section className={s.section} aria-labelledby="shop-head">
           <div className={s.sectionHead}>
             <h2 id="shop-head">참여 가게 {shops.length}곳</h2>
-            <p>테마 「{alley.theme}」</p>
+            <p>테마 「{themeOf(alley, live)}」</p>
           </div>
           <ul className={s.shopList}>
             {shops.map((sh) => {
@@ -92,7 +92,7 @@ export function AlleyDetail({ id }: { id: string }) {
                     <small>
                       {sh.category} · 가게 앞 장비 {d.no}번({d.positionM}m)
                     </small>
-                    <small>{won(sh.gachaThreshold)} 이상 사면 뽑기 1회</small>
+                    <small>{won(thresholdOf(sh, live))} 이상 사면 뽑기 1회</small>
                   </span>
                   <span className={s.shopCount}>
                     <small>뽑기 지급</small>
@@ -144,7 +144,7 @@ export function AlleyDetail({ id }: { id: string }) {
                       </span>
                       <span>
                         <b>{guide?.title ?? "빈 칸"}</b>
-                        <small>{guide?.text}</small>
+                        <small>{guide && slideText(guide, live)}</small>
                       </span>
                     </li>
                   );

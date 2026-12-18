@@ -5,7 +5,9 @@ import { useState } from "react";
 import {
   alleys, artistById, deviceRule, devicesOf, ROTATE_SEC, SLOTS_PER_DEVICE, themeSlides, works, worksOf,
 } from "@/entities/bonseon/data";
+import { slideText, themeOf } from "@/shared/demo/live";
 import { Button, Chip, Icon, Stepper } from "@/shared/ui";
+import { useOpsLive } from "./model";
 import s from "./ops.module.css";
 
 const steps = ["시안 확인", "발주", "입고", "설치"] as const;
@@ -21,6 +23,7 @@ function stepText(step: number, plates: number, devices: number) {
 }
 
 export function Gobo() {
+  const { live } = useOpsLive();
   const [alleyId, setAlleyId] = useState(alleys[0].id);
   /** 화면 안 상태: 골목별 발주 단계(0~4, 4 = 설치 끝) */
   const [progress, setProgress] = useState<Record<string, number>>({});
@@ -47,7 +50,7 @@ export function Gobo() {
             <p>{alley.route} · {alley.dong}</p>
           </div>
           <dl className={s.facts}>
-            <dt>테마</dt><dd>{alley.theme}</dd>
+            <dt>테마</dt><dd>{themeOf(alley, live)}</dd>
             <dt>길이</dt><dd>{alley.lengthM}m</dd>
             <dt>장비</dt><dd>{list.length}대<span className={s.sub}>{deviceRule.replace(" + ", "\u00a0+\u00a0")}</span></dd>
             <dt>고보판</dt><dd>{plates}장<span className={s.sub}>작품 {worksOf(alleyId).length}점, 테마·QR 안내 2장</span></dd>
@@ -99,7 +102,7 @@ export function Gobo() {
                       )}
                       <span className={s.grow}>
                         <span className={s.ellipsis}>{work?.title ?? guide?.title ?? "빈 칸"}</span>
-                        <span className={`${s.sub} ${s.ellipsis}`}>{work ? artistById(work.artistId)?.name : guide?.text}</span>
+                        <span className={`${s.sub} ${s.ellipsis}`}>{work ? artistById(work.artistId)?.name : guide && slideText(guide, live)}</span>
                       </span>
                     </li>
                   );
