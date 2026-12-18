@@ -11,8 +11,8 @@
 .kpis { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px; }
 .kpi { display: grid; align-content: start; gap: 4px; min-width: 0; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); color: inherit; text-decoration: none; }
 a.kpi:hover { background: var(--primary-1); }
-.kpi > span { font: var(--text-body); color: var(--font-3); }
-.kpi > b { font: var(--text-headline); color: var(--font-1); font-variant-numeric: tabular-nums; }
+.kpi > span { font: var(--text-table); color: var(--font-3); }
+.kpi > b { font: var(--text-headline); color: var(--font-1); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .kpi > small { text-wrap: balance; font: var(--text-caption); color: var(--font-4); }
 
 .two { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
@@ -20,18 +20,19 @@ a.kpi:hover { background: var(--primary-1); }
 
 /* 표: 숫자 비교에만 */
 .tableWrap { container-type: inline-size; }
-.table { width: 100%; border-collapse: collapse; font: var(--text-body); }
+.table { width: 100%; border-collapse: collapse; font: var(--text-table); }
 .table th { padding: 10px 8px; background: var(--bg-2); color: var(--font-3); font: var(--text-caption-bold); text-align: left; white-space: nowrap; }
 .table th:first-child { border-radius: 8px 0 0 8px; }
 .table th:last-child { border-radius: 0 8px 8px 0; }
 .table td { padding: 14px 8px; vertical-align: middle; text-wrap: balance; }
 .table tbody tr:nth-child(even) { background: var(--fill); }
-.table tfoot td { background: var(--sub-normal); font: var(--text-body-bold); }
-.table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.table tfoot td { background: var(--sub-normal); font-weight: var(--weight-semibold); }
+.table .num { text-align: right; font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); white-space: nowrap; }
 .table .nowrap { white-space: nowrap; }
 .table .barCell { min-width: 0; }
 .sub { display: block; text-wrap: balance; font: var(--text-caption); color: var(--font-3); }
 .strong { font: var(--text-body-bold); }
+.table .strong, .table .link { font: var(--text-table); font-weight: var(--weight-semibold); }
 
 /* 머리와 각 행을 같은 격자로 접어 열 순서와 모든 값을 유지한다. */
 @container (max-width: 620px) {
@@ -78,7 +79,7 @@ a.kpi:hover { background: var(--primary-1); }
 .more { display: flex; justify-content: center; margin-top: 16px; }
 
 /* 정보 목록 */
-.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; margin: 0; }
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; margin: 0; font: var(--text-table); }
 .facts dt { color: var(--font-3); white-space: nowrap; }
 .facts dd { margin: 0; }
 .box { padding: var(--card-padding); border-radius: var(--radius); background: var(--primary-1); }
@@ -101,7 +102,7 @@ a.kpi:hover { background: var(--primary-1); }
 @media (max-width: 599px) {
   .kpis { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .kpi { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 8px; }
-  .kpi > b { font: var(--text-lead); }
+  .kpi > b { font: var(--text-number); font-variant-numeric: tabular-nums; }
   .kpi > small { grid-column: 1 / -1; }
   .row { flex-wrap: wrap; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
@@ -112,9 +113,9 @@ a.kpi:hover { background: var(--primary-1); }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
 .tile { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 16px; border-radius: var(--radius); background: var(--bg-2); }
 .tile > b { font: var(--text-subtitle); }
-.mini { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 10px 0 0; font: var(--text-body); }
+.mini { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 10px 0 0; font: var(--text-table); }
 .mini dt { color: var(--font-3); }
-.mini dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.mini dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
 .gap { margin-top: 12px; }
 .plain { margin: 0; }
 .end { justify-content: flex-end; }
@@ -137,7 +138,7 @@ a.kpi:hover { background: var(--primary-1); }
 
 .checkCell { display: grid; place-items: center; width: 44px; height: 44px; margin: -12px 0; cursor: pointer; }
 .checkCell input { width: 20px; height: 20px; accent-color: var(--primary-3); cursor: pointer; }
-.iconButton { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border: 0; border-radius: var(--pill); background: var(--bg-1); color: var(--font-2); cursor: pointer; }
+.iconButton { display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px; border: 0; border-radius: var(--radius); background: var(--bg-1); color: var(--font-2); cursor: pointer; }
 .iconButton:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
 a.sub { text-decoration: none; }
 a.sub:hover { color: var(--primary-3); text-decoration: underline; }

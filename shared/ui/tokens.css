@@ -1,4 +1,4 @@
-/* 디자인 값은 이 파일에만 둡니다. 디자인이 바뀌면 여기만 고칩니다. 이름은 Figma 변수와 같습니다. 규칙은 smartfarm-lab(바탕 #f7f7f8, 흰 면, 명도 차이로 면 구분, Pretendard, 자간 -0.02em)을 따르고 브랜드는 팀 보라색입니다. */
+/* 디자인 값은 이 파일에만 둡니다. 디자인이 바뀌면 여기만 고칩니다. 이름은 Figma 변수와 같습니다. 규칙은 smartfarm-lab(바탕 #f7f7f8, 흰 면, 명도 차이로 면 구분, Pretendard)을 따르고 브랜드는 팀 보라색입니다. 값의 근거는 12-19 디자인 감리 표(T1~T17). */
 :root {
   /* 팀 보라색. 번호는 기존 화면과 지도에서 함께 쓴다. */
   --primary-1: #f3effa;
@@ -16,7 +16,7 @@
   --font-1: var(--label-title);
   --font-2: #292a2d;
   --font-3: #5a5c63;
-  --font-4: #70737c;
+  --font-4: #656870;
   --font-disabled: #c2c4c8;
   --font-inverse: #ffffff;
   --error: #c4314b;
@@ -36,28 +36,51 @@
 
   --radius: 12px;
   --pill: 999px;
-  --card-padding: 20px;
-  --card-gap: 16px;
-  --section-gap: 32px;
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --card-padding: var(--space-20);
+  --card-gap: var(--space-16);
+  --section-gap: var(--space-32);
+  --row-padding: var(--space-12) var(--space-16);
+  --analysis-card-padding: var(--space-24);
+  --control-small: 44px;
+  --control-medium: 48px;
+  --control-large: 52px;
 
   --font: var(--font-pretendard), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-  --tracking: -0.02em;
+  /* 13~16px에서 기본 자간까지 좁히고, 18px를 넘으면 제목 자간까지 더 좁힙니다. */
+  --tracking: calc(
+    clamp(-0.02em, (13px - 1em) * 0.14, 0px) +
+    clamp(-0.01em, (18px - 1em) * 0.05, 0px)
+  );
+  --tracking-zero: 0px;
   --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
   --weight-bold: 700;
-  --text-display: 700 28px/1.4 var(--font);
-  --text-headline: 700 24px/1.4 var(--font);
-  --text-lead: 700 20px/1.4 var(--font);
-  --text-title: 700 18px/1.4 var(--font);
-  --text-subtitle: 700 16px/1.4 var(--font);
-  --text-input: 400 16px/1.5 var(--font);
-  --text-tab: 500 15px/1.4 var(--font);
-  --text-body: 400 14px/1.5 var(--font);
-  --text-label: 500 14px/1.5 var(--font);
-  --text-body-bold: 600 14px/1.5 var(--font);
-  --text-caption: 400 13px/1.5 var(--font);
-  --text-caption-bold: 600 13px/1.5 var(--font);
-  --text-small: 400 12px/1.5 var(--font);
-  --text-code: 400 12px/1.5 ui-monospace, monospace;
+  --text-display: var(--weight-bold) 28px/1.35 var(--font);
+  --text-headline: var(--weight-bold) 26px/1.35 var(--font);
+  --text-lead: var(--weight-semibold) 20px/1.35 var(--font);
+  --text-title: var(--weight-semibold) 18px/1.4 var(--font);
+  --text-subtitle: var(--weight-semibold) 16px/1.5 var(--font);
+  --text-input: var(--weight-regular) 16px/1.5 var(--font);
+  --text-tab: var(--weight-medium) 16px/1.5 var(--font);
+  --text-body: var(--weight-regular) 16px/1.6 var(--font);
+  --text-table: var(--weight-regular) 14px/1.6 var(--font);
+  --text-number: var(--weight-semibold) 20px/1.35 var(--font);
+  --text-unit: var(--weight-medium) 14px/1.5 var(--font);
+  --text-label: var(--weight-medium) 14px/1.5 var(--font);
+  --text-body-bold: var(--weight-semibold) 16px/1.5 var(--font);
+  --text-caption: var(--weight-regular) 14px/1.5 var(--font);
+  --text-caption-bold: var(--weight-semibold) 14px/1.5 var(--font);
+  --text-small: var(--weight-regular) 13px/1.5 var(--font);
+  --text-code: var(--weight-regular) 13px/1.5 ui-monospace, monospace;
 }
 
 /* 지도는 documentElement에서 색을 읽는다. 본문에는 항상 글자와 채움 색을 쓴다. */

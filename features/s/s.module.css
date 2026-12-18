@@ -121,9 +121,9 @@
 .goodsCard b { font: var(--text-body-bold); }
 .goodsCard > span:not(:first-child) { font: var(--text-caption); color: var(--font-3); }
 .goodsCard strong { margin-top: auto; padding-top: 4px; font: var(--text-body-bold); color: var(--primary-4); }
-.qty { display: inline-flex; align-items: center; gap: 4px; padding: 2px; border-radius: var(--pill); background: var(--fill); }
+.qty { --qty-padding: 2px; display: inline-flex; align-items: center; gap: 4px; padding: var(--qty-padding); border-radius: var(--radius); background: var(--fill); }
 .qty button {
-  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%;
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: calc(var(--radius) - var(--qty-padding));
   background: transparent; color: var(--font-1); font: var(--text-subtitle); cursor: pointer;
 }
 .qty button:disabled { color: var(--font-disabled); cursor: default; }
@@ -140,7 +140,7 @@
 .rowPrice { font: var(--text-body-bold); color: var(--font-1); }
 .rowText > .rowPrice { color: var(--font-1); font: var(--text-body-bold); }
 .cartTools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
-.summaryLine { display: flex; justify-content: space-between; gap: 12px; font: var(--text-body); color: var(--font-2); }
+.summaryLine { display: flex; justify-content: space-between; gap: 12px; font: var(--text-table); color: var(--font-2); }
 .summaryLine b { flex: none; color: var(--font-1); }
 .error { color: var(--error); font: var(--text-caption); }
 .orderList { display: flex; flex-direction: column; gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }

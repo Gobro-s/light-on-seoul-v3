@@ -17,7 +17,6 @@ export default function UiPage() {
           <div key={mode} className={s.row}>
             <code>{mode}</code>
             {SIZES.map((size) => <Button key={size} mode={mode} size={size}>{size}</Button>)}
-            <Button mode={mode} border="round">round</Button>
           </div>
         ))}
         <Button size="large" full>full · 할인 코드 받기</Button>

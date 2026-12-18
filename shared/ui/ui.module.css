@@ -6,10 +6,9 @@
   transition: background-color .15s, color .15s;
 }
 .button svg, .chip svg { flex: none; }
-.large  { min-height: 52px; padding: 10px 24px; font: var(--text-subtitle); }
-.medium { min-height: 48px; padding: 10px 20px; font: var(--text-body-bold); }
-.small  { min-height: 44px; padding: 8px 14px; font: var(--text-caption-bold); }
-.round, .chip { border-radius: var(--pill); }
+.large  { min-height: var(--control-large); padding: 10px 24px; font: var(--text-subtitle); }
+.medium { min-height: var(--control-medium); padding: 10px 20px; font: var(--text-body-bold); }
+.small  { min-height: var(--control-small); padding: 8px 14px; font: var(--text-caption-bold); }
 .full { display: flex; width: 100%; }
 .filled { background: var(--primary-normal); color: var(--font-inverse); }
 .filled:hover { background: var(--primary-strong); }
@@ -21,8 +20,11 @@
 .outlined:hover, .text:hover, .neutral:hover, .tonal:hover, .chip:hover { background: var(--sub-normal); color: var(--primary-deep); }
 
 /* 필터와 상태 */
-.chip { min-height: 44px; padding: 8px 16px; background: var(--fill); color: var(--font-2); font: var(--text-label); white-space: nowrap; }
-.chip[aria-pressed="true"] { background: var(--primary-normal); color: var(--font-inverse); }
+/* 선택 전에는 체크 자리(12px+간격 4px)를 좌우 여백에 반씩 나눠, 고를 때 너비는 그대로이고 글자는 가운데에 둔다 */
+.chip { min-height: var(--control-small); gap: var(--space-4); padding: 8px calc(16px + (var(--space-12) + var(--space-4)) / 2); background: var(--fill); color: var(--font-2); font: var(--text-label); white-space: nowrap; }
+.chipCheck { flex: none; width: var(--space-12); display: none; }
+.chip[aria-pressed="true"] { padding-inline: 16px; background: var(--primary-1); color: var(--primary-4); }
+.chip[aria-pressed="true"] .chipCheck { display: inline-block; }
 .button:disabled, .chip:disabled, .chip:disabled[aria-pressed] {
   background: var(--fill); color: var(--font-disabled); border-color: transparent; cursor: default;
 }
@@ -42,7 +44,7 @@
   padding: 4px 12px 4px 20px; background: var(--bg-1);
 }
 .header h1 { flex: 1; margin: 0; font: var(--text-lead); }
-.back { display: grid; place-items: center; margin-left: -12px; width: 44px; height: 44px; border: 0; border-radius: var(--radius); background: none; color: var(--font-1); cursor: pointer; }
+.back { display: grid; place-items: center; margin-left: -12px; width: var(--control-small); height: var(--control-small); border: 0; border-radius: var(--radius); background: none; color: var(--font-1); cursor: pointer; }
 .headerEnd { flex: none; }
 
 /* 휴대폰은 하단 메뉴, PC는 왼쪽 메뉴 */
@@ -52,7 +54,7 @@
 }
 .navItem {
   flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
-  min-height: 52px; border-radius: var(--radius); color: var(--font-3); font: var(--text-caption); text-decoration: none;
+  min-height: var(--control-large); border-radius: var(--radius); color: var(--font-3); font: var(--text-caption); text-decoration: none;
 }
 .navItem[aria-current="page"] { color: var(--primary-normal); font: var(--text-caption-bold); }
 @media (min-width: 900px) {
@@ -64,8 +66,8 @@
 
 /* 탭 */
 .tabs { display: flex; gap: 4px; padding: 4px; background: var(--fill); border-radius: var(--radius); }
-.tab { flex: 1; min-height: 44px; padding: 6px; border: 0; border-radius: 8px; background: none; color: var(--font-3); font: var(--text-tab); cursor: pointer; }
-.tab[aria-selected="true"] { background: var(--bg-1); color: var(--primary-strong); font-weight: var(--weight-bold); }
+.tab { flex: 1; min-height: var(--control-small); padding: 6px; border: 0; border-radius: 8px; background: none; color: var(--font-3); font: var(--text-tab); cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--bg-1); color: var(--primary-strong); font-weight: var(--weight-semibold); }
 
 /* 입력 */
 .field { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
@@ -73,7 +75,7 @@
 .fieldHint { font: var(--text-caption); color: var(--font-3); }
 .fieldError { font: var(--text-caption); color: var(--error); }
 .input, .select {
-  width: 100%; min-width: 0; height: 48px; padding: 0 14px; border: 1px solid transparent; border-radius: var(--radius);
+  width: 100%; min-width: 0; height: var(--control-medium); padding: 0 14px; border: 1px solid transparent; border-radius: var(--radius);
   background: var(--fill); color: var(--font-1); font: var(--text-input);
 }
 .input:focus, .select:focus { outline: 2px solid var(--primary-normal); outline-offset: -1px; }
@@ -86,7 +88,7 @@
 .dialog::backdrop { background: var(--backdrop); }
 .dialogHead { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
 .dialogHead h2 { flex: 1; margin: 0; font: var(--text-title); }
-.dialogClose { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--pill); background: var(--fill); color: var(--font-1); cursor: pointer; }
+.dialogClose { display: grid; place-items: center; width: var(--control-small); height: var(--control-small); border: 0; border-radius: var(--radius); background: var(--fill); color: var(--font-1); cursor: pointer; }
 .dialogBody { display: flex; flex-direction: column; gap: 12px; }
 .dialogBody p { margin: 0; }
 
