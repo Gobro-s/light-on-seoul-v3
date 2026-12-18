@@ -1,10 +1,28 @@
-.wrap { min-height: 100dvh; padding: 40px 20px; background: var(--bg-3); }
-.inner { display: grid; gap: 24px; max-width: 1040px; margin: 0 auto; }
-.inner h1 { margin: 0; font: var(--text-title); font-size: 24px; }
-.inner p { margin: 0; color: var(--font-3); }
-.grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.card { display: grid; gap: 8px; align-content: start; padding: 24px; border-radius: var(--radius); background: var(--bg-1); color: var(--font-1); text-decoration: none; }
-.card:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
-.card b { font: var(--text-subtitle); font-size: 18px; }
-.card small { margin-left: 6px; color: var(--font-3); font: var(--text-caption); }
-.card span { color: var(--font-3); }
+.wrap { min-height: 100dvh; padding: 48px 20px; }
+.inner { max-width: 1120px; margin: 0 auto; }
+.inner h1 { margin: 0; font: var(--text-display); color: var(--primary-deep); }
+.inner p { margin: 6px 0 var(--section-gap); color: var(--font-3); }
+.grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--card-gap); }
+.card {
+  display: grid; grid-column: span 2; align-content: start; gap: 12px;
+  padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1);
+  color: var(--font-1); text-decoration: none; transition: background-color .15s;
+}
+.card:nth-child(-n+2) { grid-column: span 3; }
+.card:is(:hover, :focus-visible) { background: var(--sub-normal); }
+.card b { display: flex; align-items: center; gap: 8px; font: var(--text-title); }
+.card b::after {
+  content: ""; width: 8px; height: 8px; margin: 0 4px 0 auto; transform: rotate(45deg);
+  border-top: 2px solid var(--primary-normal); border-right: 2px solid var(--primary-normal);
+}
+.card small { font: var(--text-caption); color: var(--font-4); }
+.card span { color: var(--font-3); text-wrap: balance; }
+@media (max-width: 899px) {
+  .card { grid-column: span 3; }
+  .card:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 599px) {
+  .wrap { padding-top: 32px; }
+  .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .grid .card { grid-column: auto; gap: 8px; }
+}
