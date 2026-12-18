@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   alleyById,
   goods,
@@ -17,6 +18,7 @@ import type { QrView } from "./api/qr";
 import { ArtistProfile, CitizenPage, Thumb } from "./parts";
 import { addToCart, distanceText, editionSize, maxQty, orderNote, useShopOrder } from "./store";
 import s from "./s.module.css";
+import { useMyPosition } from "./store"; // 쿠폰 연출이 위치 승인 창을 기다릴 때만 쓴다
 
 /** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
 // 데이터는 서버(api/qr.ts)가 팀 DB에서, 없으면 시연 데이터에서 만들어 넘긴다.
@@ -207,13 +209,105 @@ export function WorkScreen({ view }: { view: QrView }) {
 /** 방문 확인 쿠폰. QR로 열면 오늘 처음 찍은 시각을, 앱 안에서 열면 오늘 찍은 기록이 있을 때만 보인다 */
 function VisitCoupon({ qrKey, where }: { qrKey: string; where: string }) {
   const fromApp = useSearchParams().get("from") === "app";
+  return <VisitCouponContent key={`${qrKey}:${where}:${fromApp}`} qrKey={qrKey} where={where} fromApp={fromApp} />;
+}
+
+function VisitCouponContent({ qrKey, where, fromApp }: { qrKey: string; where: string; fromApp: boolean }) {
   const [at, setAt] = useState<Date | null | undefined>(undefined); // undefined = 아직 읽기 전
   useEffect(() => {
     setAt(fromApp ? lastScan(qrKey) : scanTime(qrKey)); // eslint-disable-line react-hooks/set-state-in-effect -- localStorage는 브라우저에서만 읽힌다
   }, [fromApp, qrKey]);
   if (at === undefined) return null;
   if (!at) return <p className={s.caption}>골목 바닥의 작품 QR을 찍으면 가게에서 쓰는 방문 확인 쿠폰이 나옵니다.</p>;
-  return <CouponTicket where={where} scanAt={at} />;
+  return fromApp ? <CouponTicket where={where} scanAt={at} /> : <CouponPop where={where} scanAt={at} />;
+}
+
+/** 브라우저에서 시각을 읽은 뒤에만 마운트한다. 재방문도 연출은 새로 시작한다. */
+function CouponPop({ where, scanAt }: { where: string; scanAt: Date }) {
+  const [phase, setPhase] = useState<"showing" | "leaving" | "done">("showing");
+  const [revealed, setRevealed] = useState(false);
+  const ticketRef = useRef<HTMLDivElement>(null);
+
+  // 위치 승인 창이 떠 있는 동안 연출이 그 뒤에서 끝나 버리지 않게, 창에 답한 뒤(허용·거절)에 시작한다.
+  // 권한 상태를 알 수 있으면 답하는 즉시, 모르면 위치 결과(useMyPosition: undefined = 묻는 중)가 나온 뒤
+  const me = useMyPosition();
+  const [asking, setAsking] = useState(true);
+  useEffect(() => {
+    let status: PermissionStatus | undefined;
+    const settle = () => {
+      if (status && status.state !== "prompt") setAsking(false);
+    };
+    navigator.permissions?.query({ name: "geolocation" }).then((st) => {
+      status = st;
+      settle();
+      st.onchange = settle;
+    }, () => {});
+    return () => {
+      if (status) status.onchange = null;
+    };
+  }, []);
+  const ready = !asking || me !== undefined;
+
+  useEffect(() => {
+    if (!ready || phase === "done") return;
+    // tokens.css의 ms 값을 CSS와 타이머가 함께 사용한다. animationend에는 의존하지 않는다.
+    const tokens = getComputedStyle(document.documentElement);
+    // CSS 압축이 400ms를 .4s로 바꿔 놓으므로 단위를 보고 ms로 맞춘다
+    const duration = (name: string) => {
+      const v = tokens.getPropertyValue(name).trim();
+      return Number.parseFloat(v) * (v.endsWith("ms") ? 1 : 1000);
+    };
+    const delay = phase === "showing"
+      ? duration("--coupon-pop-enter") + duration("--coupon-pop-hold")
+      : duration("--coupon-pop-exit");
+    const timer = window.setTimeout(() => setPhase(phase === "showing" ? "leaving" : "done"), delay);
+    if (phase === "leaving") return () => window.clearTimeout(timer);
+
+    const dismiss = () => setPhase("leaving");
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") dismiss();
+    };
+    document.addEventListener("pointerdown", dismiss, { passive: true });
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [phase, ready]);
+
+  useEffect(() => {
+    // 가운데 연출에 가려진 노출은 세지 않는다. 이미 보이는 쿠폰도 종료 직후 한 번 나타난다.
+    if (phase !== "done" || revealed || !ticketRef.current) return;
+    if (!("IntersectionObserver" in window)) return; // 미지원 환경에서도 쿠폰 자체는 그대로 보인다.
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        setRevealed(true);
+        observer.disconnect();
+      }
+    });
+    observer.observe(ticketRef.current);
+    return () => observer.disconnect();
+  }, [phase, revealed]);
+
+  return (
+    <>
+      <div ref={ticketRef} className={revealed ? s.couponPopInline : undefined}>
+        <CouponTicket where={where} scanAt={scanAt} />
+      </div>
+      {ready && phase !== "done" && createPortal(
+        <div className={s.couponPopOverlay} data-leaving={phase === "leaving"}>
+          <div className={s.couponPopContent}>
+            <p className={s.couponPopMessage} role="status" aria-live="polite">방문 확인 쿠폰이 나왔습니다</p>
+            <div aria-hidden="true">
+              <CouponTicket where={where} scanAt={scanAt} />
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
 }
 
 function ScanNote({ workId, surfaceId }: { workId: string; surfaceId: number | null }) {

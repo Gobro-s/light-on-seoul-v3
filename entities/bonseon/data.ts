@@ -289,6 +289,8 @@ export type Work = {
 /** 장비 1~4번 칸은 모두 그 장비 작가의 작품(마지막 장비는 2점 + 테마·QR 안내). k = 골목 안 작품 순서 */
 /** 원화를 받은 작품(자연 테마 w001~w006, 12-19 팀원 제공). 순서는 작품 번호 순 */
 const originals = ["01-fern", "02-stream", "03-bamboo", "04-cosmos", "05-ginkgo", "06-deer"];
+/** 원화를 받은 작품인지(지도 첫 화면에 먼저 보여 줄 때 씀) */
+export const isNatureOriginal = (w: { image: string }) => w.image.startsWith("/s/art/nature/");
 
 export const works: Work[] = alleys.flatMap((alley) => {
   const crew = exhibitArtists.filter((x) => x.alleyId === alley.id);

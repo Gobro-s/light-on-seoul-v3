@@ -119,3 +119,18 @@ body {
     --text-headline: 700 18px/1.5 var(--font);
   }
 }
+
+/* 방문 확인 쿠폰. 시간은 브라우저 타이머에서도 읽으므로 ms 단위로 둡니다. */
+:root {
+  --coupon-pop-enter: 400ms;
+  --coupon-pop-hold: 1600ms;
+  --coupon-pop-exit: 500ms;
+  --coupon-pop-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --coupon-pop-exit-ease: cubic-bezier(0.4, 0, 1, 1);
+  --coupon-pop-z: 100;
+  --coupon-pop-max-width: 400px;
+  --coupon-pop-start-scale: 0.82;
+  --coupon-pop-peak-scale: 1.025;
+  --coupon-pop-exit-scale: 0.72;
+  --coupon-pop-drop: 18dvh;
+}

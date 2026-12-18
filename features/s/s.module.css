@@ -120,10 +120,13 @@
 .nowTrack::-webkit-scrollbar { display: none; }
 /* 마지막 쪽도 첫 쪽과 같은 왼쪽 위치에 멈춥니다. */
 .nowTrack::after { content: ""; flex: 0 0 var(--column-width); }
+/* 자연 테마는 첫 여섯 점을 스크롤 없이 한 쪽에 보여 줍니다. */
+.nowTrack[data-columns="3"] { --page-width: 100%; --columns: 3; margin-inline: 0; }
+.nowTrack[data-columns="3"]::after { content: none; }
 .nowPage {
   flex: 0 0 var(--page-width);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns, 2), minmax(0, 1fr));
   align-content: start;
   gap: 12px var(--column-gap);
   scroll-snap-align: start;
@@ -167,7 +170,8 @@
 
 /* 구매 */
 /* 정렬: 오른쪽 위 글자 + 꺾쇠(상자 없음). 누르면 바텀시트 */
-.marketTools { display: flex; justify-content: flex-end; }
+/* 공통 본문 여백과 상품 목록 사이 간격을 정렬 버튼 주위에서만 8px로 줄입니다. */
+.marketTools { display: flex; justify-content: flex-end; margin-block: calc(var(--space-8) - var(--space-24)); }
 .sortButton { display: inline-flex; align-items: center; gap: 4px; min-height: var(--control-small); padding: 0 0 0 8px; border: 0; background: none; font: var(--text-body-bold); color: var(--font-1); cursor: pointer; }
 .sortButton:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius-m); }
 .goodsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
@@ -225,6 +229,7 @@
 }
 @media (min-width: 900px) {
   .root { gap: var(--section-gap); }
+  .marketTools { margin-bottom: calc(var(--space-8) - var(--section-gap)); }
   .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .workLayout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
   .workArt { position: sticky; top: 88px; }
@@ -245,3 +250,63 @@
 
 /* 지도 화면: 지금 비추는 작품 칸 아래를 넓혀 참여 가게 칸과 떨어뜨린다 */
 .nowSection { margin-bottom: 24px; }
+
+/* 방문 확인 쿠폰: 가운데 연출과 페이지 안 첫 노출에 같은 등장 동작을 쓴다. */
+.couponPopOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--coupon-pop-z);
+  display: grid;
+  place-items: center;
+  padding: var(--space-24);
+  background: var(--backdrop);
+  animation: couponPopFadeIn var(--coupon-pop-enter) var(--coupon-pop-ease) both;
+}
+.couponPopContent {
+  width: 100%;
+  max-width: var(--coupon-pop-max-width);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  animation: couponPopIn var(--coupon-pop-enter) var(--coupon-pop-ease) both;
+}
+.couponPopMessage {
+  align-self: center;
+  margin: 0;
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-m);
+  background: var(--bg-1);
+  color: var(--font-1);
+  font: var(--text-caption-bold);
+  text-align: center;
+}
+.couponPopInline {
+  min-width: 0;
+  animation: couponPopIn var(--coupon-pop-enter) var(--coupon-pop-ease) both;
+}
+.couponPopOverlay[data-leaving="true"] {
+  animation: couponPopFadeOut var(--coupon-pop-exit) var(--coupon-pop-exit-ease) both;
+}
+.couponPopOverlay[data-leaving="true"] .couponPopContent {
+  animation: couponPopOut var(--coupon-pop-exit) var(--coupon-pop-exit-ease) both;
+}
+@keyframes couponPopIn {
+  from { opacity: 0; transform: scale(var(--coupon-pop-start-scale)); }
+  70% { opacity: 1; transform: scale(var(--coupon-pop-peak-scale)); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes couponPopOut {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(var(--coupon-pop-drop)) scale(var(--coupon-pop-exit-scale)); }
+}
+@keyframes couponPopFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes couponPopFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .couponPopContent, .couponPopInline {
+    animation-name: couponPopFadeIn;
+  }
+  .couponPopOverlay[data-leaving="true"] .couponPopContent {
+    animation-name: couponPopFadeOut;
+  }
+}
