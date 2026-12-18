@@ -1,37 +1,39 @@
-/* 디자인 값은 이 파일에만 둡니다. 디자인이 바뀌면 여기만 고칩니다. 이름은 Figma 변수와 같습니다. 규칙은 smartfarm-lab(바탕 #f7f7f8, 흰 면, 명도 차이로 면 구분)을 따르고 브랜드는 팀 보라색입니다. 값의 근거는 12-19 디자인 감리 표(T1~T17). */
+/* 버전 2 기준: v2.css의 색·글자·모서리 값. 지도 범주·오류·메달 색은 유지합니다. */
 :root {
   /* 팀 보라색. 번호는 기존 화면과 지도에서 함께 쓴다. */
   --primary-1: #f3effa;
   --primary-2: #d9d1e4;
   --primary-3: #594181;
   --primary-4: #50317c;
-  --primary-5: #39215e;
+  --primary-5: #30285d;
   --primary-normal: var(--primary-3);
   --primary-strong: var(--primary-4);
   --primary-deep: var(--primary-5);
   --sub-normal: var(--primary-1);
   --sub-muted: var(--primary-2);
 
-  --label-title: #141415;
+  --label-title: #252354;
   --font-1: var(--label-title);
-  --font-2: #292a2d;
-  --font-3: #5a5c63;
-  --font-4: #656870;
-  --font-disabled: #c2c4c8;
+  --font-2: #252239;
+  --font-3: #565264;
+  --font-4: #514f59;
+  --font-disabled: #565264;
   --font-inverse: #ffffff;
   --error: #c4314b;
   --error-bg: #fef3f2;
 
   --bg-1: #ffffff;
-  --fill: rgb(112 115 124 / .08);
+  --fill: #f1eff6;
   --bg-2: var(--fill);
-  --bg-3: #f7f7f8;
+  --bg-3: #ffffff;
   --surface-dark: #252239;
-  --backdrop: rgb(20 20 21 / .4);
-  --line-1: rgb(112 115 124 / .12);
-  --line-2: #c2c4c8;
-  --line-3: #70737c;
-  --divider: #e6e6ea;
+  --backdrop: #25235466;
+  --line-1: #e0dfe8;
+  --line-2: #dddbe8;
+  --line-3: #838391;
+  --notice-line: #e8dfef;
+  --link: #493566;
+  --divider: #eeedf3;
   /* 불러오는 동안 자리 상자(snowglobe 방식): 바탕과 지나가는 빛 */
   --skeleton: var(--divider);
   --skeleton-shine: var(--bg-3);
@@ -50,12 +52,12 @@
   --map-market: #e0782f;
   --map-night: #f0b03a;
 
-  /* KRDS 형태: 컨테이너 높이 × 1/8을 짝수로 올림, 최대 12px */
+  /* v2: 둥근 네모는 10·12·16px, 필터는 알약 */
   --radius-xs: 2px;   /* 막대·점·선 */
   --radius-s: 4px;    /* 태그·라벨·체크(20~32px) */
-  --radius-m: 6px;    /* 버튼·입력·고르기·작은 그림(40~64px) */
-  --radius-l: 10px;   /* 카드·대화 상자(72px 이상) */
-  --radius-xl: 12px;  /* 큰 그림·배너 */
+  --radius-m: 10px;    /* 버튼·입력·고르기·작은 그림(40~64px) */
+  --radius-l: 12px;   /* 카드·대화 상자(72px 이상) */
+  --radius-xl: 16px;  /* 큰 그림·배너 */
   --radius-max: 999px; /* 완전한 원 */
   --radius: var(--radius-l);
   --pill: var(--radius-max);
@@ -75,31 +77,31 @@
   --control-small: 44px;
   --control-medium: 48px;
   --control-large: 52px;
-  --list-thumb-size: 72px;
+  --list-thumb-size: 66px;
 
-  /* KRDS 타이포그래피(서체만 Noto Sans KR): 본문 17px, 줄 간격 150%, 두께 400·700, 자간 0(32px 이상 제목만 1px) */
+  /* v2: 본문 14px, 이름 16px, 구역 제목 18px, 큰 제목 24px, 400·700 */
   --font: var(--font-noto), "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
-  --tracking: clamp(0px, (1em - 31px) * 100, 1px);
+  --tracking: -.035em;
   --tracking-zero: 0px;
   --weight-regular: 400;
   --weight-medium: 400;
   --weight-semibold: 700;
   --weight-bold: 700;
-  --text-display: 700 32px/1.5 var(--font);        /* heading-large */
-  --text-headline: 700 24px/1.5 var(--font);       /* heading-medium */
-  --text-lead: 700 19px/1.5 var(--font);           /* heading-small */
-  --text-title: 700 19px/1.5 var(--font);          /* heading-small */
-  --text-subtitle: 700 17px/1.5 var(--font);       /* heading-xsmall */
-  --text-input: 400 17px/1.5 var(--font);          /* label-medium */
-  --text-tab: 400 17px/1.5 var(--font);            /* navigation depth-medium */
-  --text-body: 400 17px/1.5 var(--font);           /* body-medium */
-  --text-table: 400 15px/1.5 var(--font);          /* body-small */
-  --text-number: 700 19px/1.5 var(--font);         /* body-large-bold */
-  --text-unit: 400 15px/1.5 var(--font);           /* body-small */
-  --text-label: 400 15px/1.5 var(--font);          /* label-small */
-  --text-body-bold: 700 17px/1.5 var(--font);      /* body-medium-bold */
-  --text-caption: 400 15px/1.5 var(--font);        /* body-small */
-  --text-caption-bold: 700 15px/1.5 var(--font);   /* body-small-bold */
+  --text-display: 700 24px/1.5 var(--font);
+  --text-headline: 700 24px/1.5 var(--font);
+  --text-lead: 700 18px/1.5 var(--font);
+  --text-title: 700 18px/1.5 var(--font);
+  --text-subtitle: 700 16px/1.5 var(--font);
+  --text-input: 400 16px/1.5 var(--font);
+  --text-tab: 400 14px/1.5 var(--font);
+  --text-body: 400 14px/1.5 var(--font);
+  --text-table: 400 14px/1.5 var(--font);
+  --text-number: 700 18px/1.5 var(--font);
+  --text-unit: 400 14px/1.5 var(--font);
+  --text-label: 400 14px/1.5 var(--font);
+  --text-body-bold: 700 16px/1.5 var(--font);
+  --text-caption: 400 14px/1.5 var(--font);
+  --text-caption-bold: 700 14px/1.5 var(--font);
   --text-small: 400 13px/1.5 var(--font);          /* body-xsmall */
   --text-code: var(--weight-regular) 13px/1.5 ui-monospace, monospace;
 }
@@ -110,10 +112,10 @@ body {
   --bg-2: var(--fill);
 }
 
-/* KRDS 휴대폰 글자: heading-large 24px, heading-medium 22px */
+/* v2 휴대폰 머리줄(.bar): 18px */
 @media (max-width: 767px) {
   :root {
     --text-display: 700 24px/1.5 var(--font);
-    --text-headline: 700 22px/1.5 var(--font);
+    --text-headline: 700 18px/1.5 var(--font);
   }
 }

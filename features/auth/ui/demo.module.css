@@ -7,7 +7,7 @@
 .cell:nth-child(-n+2) { grid-column: span 3; }
 .card {
   display: grid; width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; align-content: start; gap: 12px;
-  padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1);
+  padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1);
   color: var(--font-1); text-decoration: none; transition: background-color .15s;
 }
 .card:is(:hover, :focus-visible) { background: var(--sub-normal); }

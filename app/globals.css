@@ -7,10 +7,12 @@
 *, *::before, *::after { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
-  background: var(--bg-3);
+  background: var(--bg-1);
   color: var(--font-2);
   font: var(--text-body);
   -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  text-size-adjust: 100%;
 }
 :where(h1, h2, h3, h4, h5, h6) { color: var(--font-1); line-height: 1.5; }
 button, input, select, optgroup, textarea, ::file-selector-button { font: inherit; }

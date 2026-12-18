@@ -1,6 +1,6 @@
-/* 운영사 웹 화면. 값은 tokens.css 변수만. 면 구분은 흰 카드와 회색 바탕의 명도 차이, 그림자 없음 */
+/* 운영사 웹 화면. 값은 tokens.css 변수만. 면 구분은 흰 바탕 위 가는 선과 간격 */
 .page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); min-width: 0; }
-.card { min-width: 0; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
+.card { min-width: 0; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
 .cardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 16px; }
 .cardHead h2 { margin: 0; font: var(--text-title); }
 .cardHead p, .note { text-wrap: balance; margin: 0; font: var(--text-caption); color: var(--font-3); }
@@ -9,7 +9,7 @@
 
 /* 숫자 칸 */
 .kpis { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px; }
-.kpi { display: grid; align-content: start; gap: 4px; min-width: 0; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); color: inherit; text-decoration: none; }
+.kpi { display: grid; align-content: start; gap: 4px; min-width: 0; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); color: inherit; text-decoration: none; }
 a.kpi:hover { background: var(--primary-1); }
 .kpi > span { font: var(--text-table); color: var(--font-3); }
 .kpi > b { font: var(--text-headline); color: var(--font-1); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
@@ -72,12 +72,12 @@ a.kpi:hover { background: var(--primary-1); }
 
 /* 목록 줄 */
 .rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.row { display: flex; align-items: center; gap: 12px 16px; min-height: 56px; padding: 12px 16px; border-radius: var(--radius-m); background: var(--bg-2); }
+.row { display: flex; align-items: center; gap: 12px 16px; min-height: 56px; padding: 16px 0; border-bottom: 1px solid var(--divider); border-radius: 0; background: var(--bg-1); }
 .row > .grow { flex: 1 1 160px; min-width: 0; }
 .rank { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: var(--radius-s); background: var(--primary-1); color: var(--primary-3); font: var(--text-caption-bold); }
 
 /* 선으로 나누는 목록: 회색 상자 대신 8px 틈 가운데 1px 선. 줄 자체가 li인 목록(우수작가)은 카드 제목과 왼쪽을 맞춘다 */
-.lined .row { background: none; }
+.lined .row { background: none; border-bottom: 0; }
 .lined > li { position: relative; }
 .lined > li + li::before { content: ""; position: absolute; top: -5px; right: 0; left: 0; height: 1px; background: var(--divider); }
 .lined > .row { padding-inline: 0; }
