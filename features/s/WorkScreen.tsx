@@ -50,7 +50,7 @@ export function WorkScreen({ view }: { view: QrView }) {
               </span>
             </span>
             <figcaption>
-              {alley.name} {device.no}번 장비 · {ROTATE_MIN}분마다 바뀌는 그림 {SLOTS_PER_DEVICE}장 중 {work.slot}번째
+              {alley.name} · {ROTATE_MIN}분마다 바뀌는 그림 {SLOTS_PER_DEVICE}장 중 {work.slot}번째
             </figcaption>
           </figure>
           <Suspense fallback={null}>
@@ -111,7 +111,7 @@ export function WorkScreen({ view }: { view: QrView }) {
           </section>
 
           <Suspense fallback={null}>
-            <VisitCoupon qrKey={device.id} where={`${alley.name} ${device.no}번 장비 · ${work.title}`} />
+            <VisitCoupon qrKey={device.id} where={`${alley.name} · ${work.title}`} />
           </Suspense>
 
           <section className={s.card} aria-labelledby="coupon-shops">

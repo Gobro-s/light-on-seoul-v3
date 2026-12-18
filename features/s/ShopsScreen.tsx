@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { alleyById, devices, ROTATE_MIN, shops, SLOTS_PER_DEVICE, won, works } from "@/entities/bonseon/data";
+import { alleyById, ROTATE_MIN, shops, SLOTS_PER_DEVICE, won, works } from "@/entities/bonseon/data";
 import { thresholdOf, useLive } from "@/shared/demo/live";
 import { Tag } from "@/shared/ui";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
@@ -20,7 +20,6 @@ export function ShopsScreen() {
       <p className={`${s.notice} ${s.lines}`}>{`가게가 정한 금액을 채우면 뽑기 1회로 굿즈를 받습니다.\n가게 앞 바닥에는 장비 1대가 작품 ${SLOTS_PER_DEVICE}점을 ${ROTATE_MIN}분씩 비춥니다.`}</p>
       <ul className={s.shopGrid}>
         {list.map((sh) => {
-          const device = devices.find((d) => d.id === sh.nearDeviceId)!;
           const front = works.filter((w) => w.deviceId === sh.nearDeviceId);
           return (
             <li key={sh.id} id={sh.id} className={s.card}>
@@ -29,7 +28,7 @@ export function ShopsScreen() {
                 <div className={s.rowText}>
                   <b>{sh.name}</b>
                   <span>
-                    {alleyById(sh.alleyId)?.name} · {device.no}번 장비 앞
+                    {alleyById(sh.alleyId)?.name}
                   </span>
                   <span>
                     <Tag tone="default">{sh.category}</Tag>

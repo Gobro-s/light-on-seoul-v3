@@ -104,7 +104,7 @@ export function MapScreen() {
                     <div key={d.id} className={s.nowTile}>
                       <span className={s.slide}>{slide && slideText(slide, live)}</span>
                       <b>{slide?.title}</b>
-                      <span>{d.no}번 장비</span>
+                      <span>{alley.name}</span>
                     </div>
                   );
                 }
@@ -113,7 +113,7 @@ export function MapScreen() {
                     <Thumb src={work.image} round />
                     <b>{work.title}</b>
                     <span>
-                      {d.no}번 장비 · {artistById(work.artistId)?.name}
+                      {alley.name} · {artistById(work.artistId)?.name}
                     </span>
                   </Link>
                 );
