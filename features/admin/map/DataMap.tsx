@@ -12,7 +12,7 @@ import { osmLayer, osmSource } from "@/features/admin/common/AlleyMap";
 import { pointAlong } from "@/features/admin/common/geo";
 import { authError, clientId, loadMaps, type MapView, type Overlay } from "@/shared/NaverMap";
 import s from "@/features/admin/common/admin.module.css";
-import type { OpenData } from "./api/openData";
+import type { Crowd, OpenData } from "./api/openData";
 
 /** 켜고 끄는 공공데이터 범주. ids는 그 범주가 켜고 끄는 지도 층 */
 const LAYERS = [
@@ -21,6 +21,7 @@ const LAYERS = [
   { key: "route", label: "안심귀갓길", icon: "귀갓길", ids: ["route-halo", "route-line"] },
   { key: "night", label: "야간 점포", icon: "야간", ids: ["night"] },
   { key: "light", label: "가로등", icon: "조명", ids: ["light"] },
+  { key: "crowd", label: "혼잡도", icon: "마이", ids: [] },
   { key: "safety", label: "CCTV·안심벨", icon: "CCTV", ids: [] },
   { key: "rank", label: "우선순위", icon: "순위", ids: [] },
 ] as const satisfies readonly { key: string; label: string; icon: IconName; ids: readonly string[] }[];
@@ -74,7 +75,7 @@ const swatch = (color: string) => ({ "--c": `var(${color})` }) as CSSProperties;
 
 /** 1-2 테마길 고르기: 공공데이터 범주를 지도에 켜고 끄며 후보 골목 우선순위를 본다.
  *  open: 서울 열린데이터 OpenAPI(가로등·보안등·점포 수). 늦게 오거나 실패(null)해도 지도는 조사 자료로 먼저 그린다 */
-export function DataMap({ open }: { open: Promise<OpenData | null> }) {
+export function DataMap({ open, crowd }: { open: Promise<OpenData | null>; crowd: Promise<Crowd[] | null> }) {
   const box = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLDetailsElement>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -86,11 +87,14 @@ export function DataMap({ open }: { open: Promise<OpenData | null> }) {
   // 네이버 지도가 기본, 키가 없거나 인증·연결이 안 되면 OpenStreetMap
   const [engine, setEngine] = useState<"naver" | "osm">(clientId ? "naver" : "osm");
   const [ready, setReady] = useState(false);
-  const [on, setOn] = useState<Record<LayerKey, boolean>>({ alley: true, market: true, route: true, night: false, light: true, safety: false, rank: true });
+  const [on, setOn] = useState<Record<LayerKey, boolean>>({ alley: true, market: true, route: true, night: false, light: true, crowd: true, safety: false, rank: true });
   const [api, setApi] = useState<OpenData | null>(null);
+  const [now, setNow] = useState<Crowd[] | null>(null);
+  const crowdEls = useRef<HTMLElement[]>([]);
   useEffect(() => {
     open.then(setApi, () => {});
-  }, [open]);
+    crowd.then(setNow, () => {});
+  }, [open, crowd]);
   const [by, setBy] = useState<Criterion>("total");
   const [pick, setPick] = useState<string>();
   const ranked = useMemo(() => rankCandidates(by), [by]);
@@ -158,7 +162,7 @@ export function DataMap({ open }: { open: Promise<OpenData | null> }) {
         view: map,
         layers: {
           alley: zone("골목상권", v("--map-alley"), 0.16), market: zone("전통시장", v("--map-market"), 0.18),
-          route: [...halos, ...routes.map((r) => r.line)], night, light: [], safety: badgesOn, rank: pinsOn,
+          route: [...halos, ...routes.map((r) => r.line)], night, light: [], crowd: [], safety: badgesOn, rank: pinsOn,
         },
         routes,
         fit,
@@ -304,6 +308,7 @@ export function DataMap({ open }: { open: Promise<OpenData | null> }) {
     for (const l of LAYERS) for (const id of l.ids) if (m.getLayer(id)) m.setLayoutProperty(id, "visibility", on[l.key] ? "visible" : "none");
     for (const el of pins.current.values()) el.style.display = on.rank ? "" : "none";
     for (const el of badges.current.values()) el.style.display = on.safety ? "" : "none";
+    for (const el of crowdEls.current) el.style.display = on.crowd ? "" : "none";
   }, [ready, on]);
 
   // 가로등 점: API가 오면 한 번 올린다(지도를 다시 만들지 않음). 켜짐은 위 범주 효과가 맞춘다
@@ -335,6 +340,33 @@ export function DataMap({ open }: { open: Promise<OpenData | null> }) {
       "route-halo",
     );
   }, [ready, api]); // eslint-disable-line react-hooks/exhaustive-deps -- 켜짐(on)이 바뀔 때는 범주 효과가 맡는다
+
+  // 실시간 혼잡도 표시: 핫스팟 자리에 "쌍문역 여유" 딱지
+  useEffect(() => {
+    if (!ready || !now || crowdEls.current.length) return;
+    const tags = now.map((c) => {
+      const el = document.createElement("span");
+      el.className = s.safetyTag;
+      el.textContent = `${c.name} ${c.level}`;
+      el.setAttribute("aria-label", `${c.name} 실시간 혼잡도 ${c.level}, ${c.min.toLocaleString("ko-KR")}~${c.max.toLocaleString("ko-KR")}명`);
+      el.style.display = on.crowd ? "" : "none";
+      return { c, el };
+    });
+    crowdEls.current = tags.map((t) => t.el);
+    const nv = naver.current;
+    if (nv) {
+      loadMaps().then((maps) => {
+        nv.layers.crowd = tags.map(({ c, el }) =>
+          new maps.Marker({ map: nv.view, position: new maps.LatLng(c.at[0], c.at[1]), clickable: false, icon: { content: anchored(el, "translate(-50%, -50%)"), anchor: new maps.Point(0, 0) } }));
+      });
+      return;
+    }
+    const m = map.current;
+    if (!m) return;
+    import("maplibre-gl").then((ml) => {
+      for (const { c, el } of tags) new ml.Marker({ element: el, anchor: "center" }).setLngLat(ll(c.at)).addTo(m);
+    });
+  }, [ready, now]); // eslint-disable-line react-hooks/exhaustive-deps -- 켜짐(on)이 바뀔 때는 범주 효과가 맡는다
 
   // 우선순위 번호·선 색, 고른 골목 강조
   useEffect(() => {
@@ -431,6 +463,12 @@ export function DataMap({ open }: { open: Promise<OpenData | null> }) {
             )}
             {on.night && <li><i className={s.swatch} data-dot style={swatch("--map-night")} />원 크기 = 상권의 야간 관련 점포 수</li>}
             {on.light && api && <li><i className={s.swatch} data-dot style={swatch("--map-light")} />가로등 {api.lights.length.toLocaleString("ko-KR")}개(도로사업소·시설공단 관리)</li>}
+            {on.crowd && now && (
+              <li>
+                <span className={s.safetyTag}>쌍문역 {now[0].level}</span>
+                실시간 혼잡도({now[0].time} 기준, {now.map((c) => `${c.name} ${c.min.toLocaleString("ko-KR")}~${c.max.toLocaleString("ko-KR")}명`).join(" · ")})
+              </li>
+            )}
             {on.safety && <li><span className={s.safetyTag}>8·3</span>CCTV·안심벨 수(귀갓길 경로 전체)</li>}
           </ul>
         </div>
@@ -474,6 +512,7 @@ export function DataMap({ open }: { open: Promise<OpenData | null> }) {
         {api
           ? ` 가로등(위치), 보안등(귀갓길 경로 전체), 도봉구 상권 ${api.dobongZones}곳, 점포 수(${api.quarter.slice(0, 4)}년 ${api.quarter.slice(4)}분기)는 서울 열린데이터광장 OpenAPI에서 하루 한 번 새로 받습니다. 목록의 가로등은 귀갓길 선에서 25m 안의 수로, 적을수록 어두운 골목입니다.`
           : " 서울 열린데이터광장 OpenAPI(가로등·보안등·점포 수)를 불러오는 중이거나 받지 못했습니다."}
+        {now && " 혼잡도는 서울시 실시간 도시데이터(핫스팟 중 도봉구 근처 쌍문역·창동 신경제 중심지)를 몇 분마다 새로 받습니다."}
       </p>
     </section>
   );

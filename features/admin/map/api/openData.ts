@@ -124,3 +124,47 @@ export async function getOpenData(): Promise<OpenData | null> {
     return null;
   }
 }
+
+// ───────── 실시간 혼잡도(서울시 실시간 도시데이터 citydata_ppltn). 서울시가 정한 핫스팟만 준다: 도봉구 근처는 아래 두 곳
+export type Crowd = {
+  code: string;
+  name: string;
+  /** 표시 자리 [위도, 경도]: API에 좌표가 없어 역 자리로 둔다 */
+  at: [number, number];
+  /** 여유 · 보통 · 약간 붐빔 · 붐빔 */
+  level: string;
+  min: number;
+  max: number;
+  /** 기준 시각. 예: 2026-12-19 05:20 */
+  time: string;
+};
+
+const HOTSPOTS: Pick<Crowd, "code" | "name" | "at">[] = [
+  { code: "POI070", name: "쌍문역", at: [37.648514, 127.034706] },
+  { code: "POI079", name: "창동 신경제 중심지", at: [37.653166, 127.047731] },
+];
+
+/** 5분마다 바뀌는 값이라 몇 분만 캐시한다 */
+async function loadCrowd(): Promise<Crowd[]> {
+  "use cache";
+  cacheLife("minutes");
+  const key = (process.env.SEOUL_CITYDATA_KEY ?? process.env.SEOUL_OPENAPI_KEY)?.trim();
+  if (!key) throw new Error("SEOUL_CITYDATA_KEY가 없습니다.");
+  return Promise.all(
+    HOTSPOTS.map(async (h) => {
+      const res = await fetch(`${BASE}/${key}/json/citydata_ppltn/1/5/${h.code}`);
+      const row = (await res.json())["SeoulRtd.citydata_ppltn"]?.[0];
+      if (!row) throw new Error(`${h.name} 혼잡도 응답 없음`);
+      return { ...h, level: row.AREA_CONGEST_LVL, min: Number(row.AREA_PPLTN_MIN), max: Number(row.AREA_PPLTN_MAX), time: row.PPLTN_TIME };
+    }),
+  );
+}
+
+export async function getCrowd(): Promise<Crowd[] | null> {
+  try {
+    return await loadCrowd();
+  } catch (e) {
+    console.warn("실시간 혼잡도를 읽지 못했습니다.", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
