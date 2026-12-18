@@ -69,7 +69,6 @@
 .gobo { display: flex; flex-direction: column; gap: 8px; margin: 0; }
 .goboStage { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--surface-dark); }
 .goboLight { display: block; width: 66%; max-width: 320px; }
-.gobo figcaption { text-align: end; font: var(--text-caption); color: var(--font-3); }
 .artist .caption, .rowText > span, .rowText b { text-wrap: balance; }
 .artist { display: flex; align-items: center; gap: 12px; }
 .artist b { font: var(--text-subtitle); }

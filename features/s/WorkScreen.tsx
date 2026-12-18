@@ -6,9 +6,6 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import {
   alleyById,
   goods,
-  leftLabel,
-  ROTATE_SEC,
-  SLOTS_PER_DEVICE,
   trackLabel,
   won,
 } from "@/entities/bonseon/data";
@@ -18,7 +15,7 @@ import { lastScan, scanTime } from "@/shared/demo/scan";
 import { Button, CouponTicket, Icon, Tag } from "@/shared/ui";
 import type { QrView } from "./api/qr";
 import { ArtistProfile, CitizenPage, Thumb } from "./parts";
-import { addToCart, distanceText, editionSize, maxQty, orderNote, useSeconds, useShopOrder } from "./store";
+import { addToCart, distanceText, editionSize, maxQty, orderNote, useShopOrder } from "./store";
 import s from "./s.module.css";
 
 /** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
@@ -50,10 +47,6 @@ export function WorkScreen({ view }: { view: QrView }) {
                 <Thumb src={work.image} alt={`${work.title}, ${artist.name}`} round priority />
               </span>
             </span>
-            <figcaption>
-              {place.name}
-              <ShowTime slot={work.slot} />
-            </figcaption>
           </figure>
           <Suspense fallback={null}>
             <ScanNote workId={work.id} surfaceId={view.surfaceId} />
@@ -92,10 +85,8 @@ export function WorkScreen({ view }: { view: QrView }) {
             <h3 id="about" className={s.h3}>
               작품 설명
             </h3>
-            <p className={`${s.body} ${s.lines}`}>{(live?.workEdits[work.id] ?? work.description).replaceAll(". ", ".\n")}</p>
-            <p className={s.caption}>
-              {work.medium} · {work.edition}
-            </p>
+            {/* 팀 DB 설명 글에 「」가 남아 있어 줄 맨 앞 「의 빈칸만큼 제목과 열이 어긋난다. #43처럼 큰따옴표로 보여 준다 */}
+            <p className={`${s.body} ${s.lines}`}>{(live?.workEdits[work.id] ?? work.description).replace(/[「」]/g, '"').replaceAll(". ", ".\n")}</p>
           </section>
 
           <section className={s.card} aria-labelledby="place">
@@ -170,9 +161,6 @@ export function WorkScreen({ view }: { view: QrView }) {
               <h3 id="goods" className={s.h3}>
                 골목 굿즈
               </h3>
-              <Link className={s.more} href="/s/market">
-                굿즈 {goods.length}종 보기
-              </Link>
             </div>
             <div className={s.goodsPair}>
               {goods.slice(0, 2).map((g) => (
@@ -192,9 +180,6 @@ export function WorkScreen({ view }: { view: QrView }) {
           <h3 id="same" className={s.h3}>
             같은 골목 작품
           </h3>
-          <Link className={s.more} href={`/s/works#${alley.id}`}>
-            {view.sameAlley.length}점 모두 보기
-          </Link>
         </div>
         <div className={s.strip}>
           {[...neighbors, ...more].map((w) => (
@@ -237,10 +222,3 @@ function ScanNote({ workId, surfaceId }: { workId: string; surfaceId: number | n
   return null; // 스캔 수는 관리자·작가 화면에서만 본다(12-19 방문객 화면에서 뺌)
 }
 
-/** 이 그림이 장비에 언제 뜨는지. 장비는 벽시계로 ROTATE_SEC마다 다음 칸으로 넘어간다(지도 화면과 같은 계산) */
-function ShowTime({ slot }: { slot: number }) {
-  const sec = useSeconds();
-  if (!sec) return null; // 서버 그림에는 시각이 없다
-  const ahead = (slot - 1 - (Math.floor(sec / ROTATE_SEC) % SLOTS_PER_DEVICE) + SLOTS_PER_DEVICE) % SLOTS_PER_DEVICE;
-  return <> · {ahead ? `${leftLabel(ahead * ROTATE_SEC - (sec % ROTATE_SEC))} 뒤 상영 예정` : "지금 상영 중"}</>;
-}
