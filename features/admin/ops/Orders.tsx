@@ -3,18 +3,16 @@
 import { useEffect, useState } from "react";
 import { artistById, catalogItem, COMMISSION, split, won } from "@/entities/bonseon/data";
 import type { ShipStatus } from "@/features/s/api/orders";
-import { Button, Chip, Dropdown, Tag } from "@/shared/ui";
+import { Button, Dropdown, Tag } from "@/shared/ui";
 import { listShipping, setShipping, type Shipping } from "./api/shipping";
 import { mask, newestFirst, salesOf, settlement, useOpsLive } from "./model";
 import s from "./ops.module.css";
 
-const buyers = ["전체", "회원", "비회원"] as const;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
 const PAGE = 20;
 
 export function Orders() {
   const { live } = useOpsLive();
-  const [buyer, setBuyer] = useState<(typeof buyers)[number]>("전체");
   const [limit, setLimit] = useState(PAGE);
   const [ship, setShip] = useState<Record<string, Shipping> | null>(null);
   const [shipError, setShipError] = useState("");
@@ -30,8 +28,6 @@ export function Orders() {
     }
   }
   const all = newestFirst(live.orders);
-  const match = (mode: "member" | "guest", b: (typeof buyers)[number]) => b === "전체" || (b === "회원") === (mode === "member");
-  const shown = all.filter((o) => match(o.buyer.mode, buyer));
   const rows = settlement(live.orders);
   const sales = salesOf(live.orders);
   const total = rows.reduce(
@@ -41,7 +37,7 @@ export function Orders() {
 
   return (
     <div className={s.page}>
-      <div className={s.kpis} style={{ ["--n" as string]: 4 }}>
+      <div className={s.kpis} style={{ ["--n" as string]: 3 }}>
         <div className={s.kpi}>
           <span>온라인 판매</span>
           <b>{won(sales)}</b>
@@ -57,24 +53,12 @@ export function Orders() {
           <b>{won(total.ops)}</b>
           <small>판매액의 {pct(COMMISSION)}</small>
         </div>
-        <div className={s.kpi}>
-          <span>회원 · 비회원 주문</span>
-          <b>{all.filter((o) => o.buyer.mode === "member").length} · {all.filter((o) => o.buyer.mode === "guest").length}건</b>
-          <small>구매자 이름은 가려서 표시합니다</small>
-        </div>
       </div>
 
       <section className={s.card}>
         <div className={s.cardHead}>
           <h2>주문 목록</h2>
           <p>새 주문이 위에, 시민 화면에서 사면 바로 더해집니다</p>
-        </div>
-        <div className={s.chips}>
-          {buyers.map((b) => (
-            <Chip key={b} selected={buyer === b} onClick={() => { setBuyer(b); setLimit(PAGE); }}>
-              {b} <span className={s.count}>{all.filter((o) => match(o.buyer.mode, b)).length}</span>
-            </Chip>
-          ))}
         </div>
         {shipError && <p role="alert">{shipError}</p>}
         <div className={`${s.tableWrap} ${s.gap}`}>
@@ -83,12 +67,12 @@ export function Orders() {
               <tr><th>주문</th><th>구매자</th><th>품목</th><th className={s.num}>금액</th><th className={s.num}>작가 {pct(1 - COMMISSION)}</th><th className={s.num}>수수료 {pct(COMMISSION)}</th><th>배송</th></tr>
             </thead>
             <tbody>
-              {shown.slice(0, limit).map((o) => {
+              {all.slice(0, limit).map((o) => {
                 const part = split(o.total);
                 return (
                   <tr key={o.id}>
                     <td className={s.nowrap}>{o.id}<span className={s.sub}>{o.at}</span></td>
-                    <td className={s.nowrap}>{mask(o.buyer.name)}<span className={s.sub}>{o.buyer.mode === "member" ? "회원" : "비회원"}</span></td>
+                    <td className={s.nowrap}>{mask(o.buyer.name)}</td>
                     <td>
                       {o.items.map((l) => {
                         const item = catalogItem(l.id);
@@ -124,9 +108,9 @@ export function Orders() {
             </tbody>
           </table>
         </div>
-        {shown.length > limit && (
+        {all.length > limit && (
           <div className={s.more}>
-            <Button mode="neutral" onClick={() => setLimit(limit + PAGE)}>더 보기 · 남은 {shown.length - limit}건</Button>
+            <Button mode="neutral" onClick={() => setLimit(limit + PAGE)}>더 보기 · 남은 {all.length - limit}건</Button>
           </div>
         )}
       </section>

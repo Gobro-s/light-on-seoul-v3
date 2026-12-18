@@ -1,5 +1,5 @@
 "use server";
-// 비회원 주문의 배송 현황. 운영사(관리자 계정)만 읽고 바꾼다. 받는 분 연락처·주소가 있어 서버 키로 읽되 역할을 먼저 확인한다.
+// 주문의 배송 현황. 운영사(관리자 계정)만 읽고 바꾼다. 받는 분 연락처·주소가 있어 서버 키로 읽되 역할을 먼저 확인한다.
 import { getMe } from "@/features/auth/api/me";
 import type { ShipStatus } from "@/features/s/api/orders";
 import { createAdminClient } from "@/shared/supabase/admin";

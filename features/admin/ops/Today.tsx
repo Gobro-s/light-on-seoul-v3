@@ -55,7 +55,7 @@ export function Today() {
                 {recent.map((o) => (
                   <tr key={o.id}>
                     <td className={s.nowrap}>{o.at.slice(5)}</td>
-                    <td className={s.nowrap}>{mask(o.buyer.name)} <span className={s.sub}>{o.buyer.mode === "member" ? "회원" : "비회원"}</span></td>
+                    <td className={s.nowrap}>{mask(o.buyer.name)}</td>
                     <td>{itemsText(o)}</td>
                     <td className={s.num}>{won(o.total)}</td>
                     <td className={s.num}>{won(Math.round(o.total * COMMISSION))}</td>
