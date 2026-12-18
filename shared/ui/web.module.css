@@ -1,0 +1,25 @@
+/* 서울시·운영사 웹 틀. 값은 tokens.css 변수만. 면 구분은 명도 차이(흰 메뉴, 회색 본문 바탕), 그림자 없음 */
+.shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100dvh; background: var(--bg-3); }
+.side { position: sticky; top: 0; height: 100dvh; padding: 24px 16px; background: var(--bg-1); }
+.brand { display: grid; gap: 2px; padding: 4px 12px 24px; color: var(--font-1); text-decoration: none; }
+.brand b { font: var(--text-subtitle); }
+.brand small { font: var(--text-caption); color: var(--font-3); }
+.nav { display: grid; gap: 4px; }
+.navItem {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px;
+  border-radius: var(--radius); color: var(--font-2); font: var(--text-body); text-decoration: none; white-space: nowrap;
+}
+.navItem[aria-current="page"] { background: var(--primary-1); color: var(--primary-3); font: var(--text-body-bold); }
+.navItem:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
+.main { min-width: 0; padding: 32px 40px 64px; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; margin-bottom: 24px; }
+.head h1 { margin: 0; font: var(--text-title); font-size: 24px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+@media (max-width: 1023px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .side { z-index: 3; height: auto; padding: 12px 16px 8px; }
+  .brand { display: flex; align-items: baseline; gap: 8px; padding: 0 4px 8px; }
+  .nav { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .main { padding: 24px 20px 48px; }
+}
