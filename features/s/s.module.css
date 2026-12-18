@@ -170,7 +170,8 @@
 
 /* 구매 */
 /* 정렬: 오른쪽 위 글자 + 꺾쇠(상자 없음). 누르면 바텀시트 */
-.marketTools { display: flex; justify-content: flex-end; }
+/* 공통 본문 여백과 상품 목록 사이 간격을 정렬 버튼 주위에서만 8px로 줄입니다. */
+.marketTools { display: flex; justify-content: flex-end; margin-block: calc(var(--space-8) - var(--space-24)); }
 .sortButton { display: inline-flex; align-items: center; gap: 4px; min-height: var(--control-small); padding: 0 0 0 8px; border: 0; background: none; font: var(--text-body-bold); color: var(--font-1); cursor: pointer; }
 .sortButton:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius-m); }
 .goodsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
@@ -228,6 +229,7 @@
 }
 @media (min-width: 900px) {
   .root { gap: var(--section-gap); }
+  .marketTools { margin-bottom: calc(var(--space-8) - var(--section-gap)); }
   .strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .workLayout { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 32px; align-items: start; }
   .workArt { position: sticky; top: 88px; }
