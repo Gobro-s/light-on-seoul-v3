@@ -3,6 +3,7 @@ import {
   type Application, type Order, type OrderItem,
 } from "@/entities/bonseon/data";
 import { createAdminClient } from "@/shared/supabase/admin";
+import { mirrorLive } from "./mirror";
 
 /**
  * 다섯 화면이 함께 보는 시연 상태.
@@ -311,5 +312,6 @@ export async function applyLive(input: LiveEvent): Promise<LiveState> {
         ? { error: null }
         : await db!.from("live_events").insert({ event });
   if (error) throw new Error("저장하지 못했습니다. 잠시 뒤 다시 해 주세요.");
+  if (next !== current) await mirrorLive(db!, event, current, next); // 원래 DB 표에도 같은 결과를 남김(실패해도 시연은 계속)
   return next;
 }
