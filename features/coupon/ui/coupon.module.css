@@ -1,0 +1,23 @@
+/* 방문객 화면 모양. 값은 shared/ui/tokens.css의 변수만 쓴다. */
+.card { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line-1); border-radius: var(--radius); background: var(--bg-1); }
+.muted { margin: 0; color: var(--font-3); font: var(--text-caption); }
+.error { margin: 0; color: #b3261e; font: var(--text-caption-bold); }
+.sectionTitle { margin: 0; font: var(--text-subtitle); }
+
+.artImage { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radius); background: var(--bg-3); }
+.artMeta { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.artTitle { margin: 0; font: var(--text-title); }
+
+.shopList { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.shop { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line-1); }
+.shop:first-child { border-top: 0; }
+.shopInfo { flex: 1; min-width: 0; }
+.shopName { display: flex; align-items: center; gap: 6px; margin: 0; font: var(--text-body-bold); }
+
+.dialogBody { display: flex; flex-direction: column; gap: 8px; }
+.dialogBody p { margin: 0; }
+
+/* PC: 그림을 가로로 넓게 */
+@media (min-width: 900px) {
+  .artImage { aspect-ratio: 16 / 9; }
+}
