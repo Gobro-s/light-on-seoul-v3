@@ -12,7 +12,7 @@ const filters = ["전체", "대기", "통과", "보완", "탈락"] as const;
 
 /** 갈래별로 증빙에서 볼 것 */
 const checklist: Record<string, string[]> = {
-  예비작가: ["재학·졸업예정증명서 또는 「발표 이력 없음」 확약서", "학내 졸업전·학위청구전은 발표로 세지 않습니다"],
+  예비작가: ['재학·졸업예정증명서 또는 "발표 이력 없음" 확약서', "학내 졸업전·학위청구전은 발표로 세지 않습니다"],
   청년작가: ["신분증: 공고 마감일 기준 만 39세 이하", "약력: 개인전 2회 미만", "첫 발표 자료 1건: 도록·리플릿·안내·보도 링크"],
   "굿즈 작가": ["상품 사진: 모양과 마감", "골목 테마에 맞는지"],
   "대상 아님": ["신분증과 약력으로 나이·개인전 횟수를 다시 확인합니다"],
@@ -111,7 +111,7 @@ export function Applications() {
           </div>
           <dl className={s.facts}>
             <dt>지원</dt><dd>{app.kind === "goods" ? "굿즈 작가" : "전시 작가"}</dd>
-            {alley && (<><dt>골목</dt><dd>{alley.name} · 「{themeOf(alley, live)}」</dd></>)}
+            {alley && (<><dt>골목</dt><dd>{alley.name} · &quot;{themeOf(alley, live)}&quot;</dd></>)}
             {app.claimedTrack && (<><dt>신청 갈래</dt><dd>{trackLabel[app.claimedTrack]}</dd></>)}
             <dt>나이</dt><dd>만 {app.age}세</dd>
             {app.kind === "exhibit" && (
@@ -123,7 +123,7 @@ export function Applications() {
             {app.title !== undefined && (
               <>
                 <dt>{app.kind === "goods" ? "상품" : `작품${app.works?.length ? ` ${app.works.length}점` : ""}`}</dt>
-                <dd>{app.works?.length ? app.works.map((w) => `「${w.title}」`).join(" · ") : app.title}{app.description && <span className={s.sub}>{app.description}</span>}</dd>
+                <dd>{app.works?.length ? app.works.map((w) => `"${w.title}"`).join(" · ") : app.title}{app.description && <span className={s.sub}>{app.description}</span>}</dd>
                 <dt>판매가</dt><dd>{app.price ? won(app.price) : "판매하지 않음"}</dd>
                 {app.kind === "goods" && (<><dt>수량</dt><dd>{app.qty}개</dd></>)}
                 <dt>참가비</dt><dd>{won(app.fee ?? 0)}</dd>

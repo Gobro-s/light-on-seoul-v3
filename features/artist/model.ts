@@ -22,7 +22,7 @@ export const baseOf = (a: Artist | null) => (a?.kind === "goods" ? "/maker" : "/
 export const applyHref = (a: Artist | null) => `${baseOf(a)}/calls/${nextQuarter.id}`;
 
 // ───────── 하단 메뉴
-// ponytail: 「상품」 아이콘이 shared/ui에 없어 굿즈 작가 탭은 「재고」 아이콘·이름을 씀. 아이콘이 생기면 여기만 바꿈
+// ponytail: "상품" 아이콘이 shared/ui에 없어 굿즈 작가 탭은 "재고" 아이콘·이름을 씀. 아이콘이 생기면 여기만 바꿈
 export function artistTabs(a: Artist | null): NavTab[] {
   return [
     ["홈", baseOf(a)],

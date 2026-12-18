@@ -61,7 +61,7 @@ function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null 
             <h3 className={look.h3}>{alley.name}</h3>
             <Tag tone="accent">{alley.route}</Tag>
           </div>
-          <p className={look.body}>테마 「{themeOf(alley, live)}」</p>
+          <p className={look.body}>테마 &quot;{themeOf(alley, live)}&quot;</p>
           <div className={s.alleyLine} role="img" aria-label={`장비 ${line.length}대 중 ${device.no}번`}>
             {line.map((d) => (
               <span key={d.id} className={`${s.dev} ${d.id === device.id ? s.devMine : ""}`} style={{ left: `${(d.positionM / alley.lengthM) * 100}%` }} />

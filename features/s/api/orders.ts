@@ -69,7 +69,7 @@ export async function placeGuestOrder(input: { name: string; phone: string; addr
   return { ok: false, error: "주문 번호를 만들지 못했습니다. 다시 눌러 주십시오." };
 }
 
-/** 주문번호 「LOS-1219-7K4Q2M」: 서울 날짜 + 헷갈리는 글자(0·O·1·I)를 뺀 32자 중 6자. 하루 약 10억 가지라 짐작하기 어렵다 */
+/** 주문번호 "LOS-1219-7K4Q2M": 서울 날짜 + 헷갈리는 글자(0·O·1·I)를 뺀 32자 중 6자. 하루 약 10억 가지라 짐작하기 어렵다 */
 const CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const newCode = (at: Date) => `LOS-${seoul(at).slice(5, 10).replace("-", "")}-${Array.from({ length: 6 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("")}`;
 

@@ -83,7 +83,7 @@ export function AlleyDetail({ id }: { id: string }) {
         <section className={s.section} aria-labelledby="shop-head">
           <div className={s.sectionHead}>
             <h2 id="shop-head">참여 가게 {shops.length}곳</h2>
-            <p>테마 「{themeOf(alley, live)}」</p>
+            <p>테마 &quot;{themeOf(alley, live)}&quot;</p>
           </div>
           <ul className={s.shopList}>
             {shops.map((sh) => {

@@ -46,7 +46,7 @@ export function Settle() {
               </section>
               {items.map(({ id, item, sales }) => (
                 <section key={id} className={look.card} aria-label={item.name}>
-                  <h3 className={look.h3}>{item.kind === "work" ? `「${item.name}」` : item.name}</h3>
+                  <h3 className={look.h3}>{item.kind === "work" ? `"${item.name}"` : item.name}</h3>
                   <dl className={look.facts}>
                     <Row k="가격" v={item.price ? won(item.price) : "판매하지 않음"} />
                     <Row k="팔린 수" v={`${sales.qty}${item.kind === "work" ? "점" : "개"}`} />

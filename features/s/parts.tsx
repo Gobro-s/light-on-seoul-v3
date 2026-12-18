@@ -17,9 +17,10 @@ export const citizenTabs = [
 ] as const satisfies readonly NavTab[];
 
 /** 시민 앱 화면 틀: 머리줄(오른쪽 장바구니) + 아래 탭. PC에서는 Page가 넓혀 준다 */
-export function CitizenPage({ title, tab, back = false, children }: { title: string; tab?: IconName; back?: boolean; children: ReactNode }) {
+/** cart: 머리줄 오른쪽 장바구니(지도 화면은 끔) */
+export function CitizenPage({ title, tab, back = false, cart = true, children }: { title: string; tab?: IconName; back?: boolean; cart?: boolean; children: ReactNode }) {
   return (
-    <Page wide header={<Header title={title} back={back} end={<CartLink />} />} nav={<BottomNav tabs={citizenTabs} active={tab} />}>
+    <Page wide header={<Header title={title} back={back} end={cart ? <CartLink /> : undefined} />} nav={<BottomNav tabs={citizenTabs} active={tab} />}>
       <div className={s.root}>{children}</div>
     </Page>
   );
@@ -58,7 +59,7 @@ export function ArtistProfile({ name, children }: { name: string; children: Reac
   );
 }
 
-/** 골목 고르기 칩 줄. 위에 「테마」 라벨, 칩은 테마 이름만. value "all" = 전체 */
+/** 골목 고르기 칩 줄. 위에 "테마" 라벨, 칩은 테마 이름만. value "all" = 전체 */
 export function AlleyChips({ value, onChange, all = true }: { value: string; onChange: (id: string) => void; all?: boolean }) {
   return (
     <div className={s.chips} role="group" aria-label="테마">

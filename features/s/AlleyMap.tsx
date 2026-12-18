@@ -3,7 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
 import type { LngLatBoundsLike, Map as MapLibre } from "maplibre-gl";
-import { alleyById, alleys, shops, type Device } from "@/entities/bonseon/data";
+import { alleyById, alleys, devices, shops, type Device } from "@/entities/bonseon/data";
 import { NaverMap } from "@/shared/NaverMap";
 import s from "./s.module.css";
 
@@ -43,15 +43,17 @@ const geo = {
     type: "FeatureCollection" as const,
     features: alleys.map((a) => ({ type: "Feature" as const, properties: { id: a.id }, geometry: { type: "LineString" as const, coordinates: a.path.map(toLngLat) } })),
   },
-  // 가게는 실제 위치(카카오맵)
+  // 가게는 테마길 선 위(가게 앞 장비 자리)에 점으로 찍는다
   shops: {
     type: "FeatureCollection" as const,
-    features: shops.map((sh) => ({ type: "Feature" as const, properties: { id: sh.alleyId }, geometry: { type: "Point" as const, coordinates: [sh.lng, sh.lat] } })),
+    features: shops.map((sh) => {
+      const [lng, lat] = devicePoint(devices.find((d) => d.id === sh.nearDeviceId)!);
+      return { type: "Feature" as const, properties: { id: sh.alleyId }, geometry: { type: "Point" as const, coordinates: [lng, lat] } };
+    }),
   },
 };
-// 가게가 골목에서 250m까지 떨어져 있어 범위에 가게도 넣는다
-const withShops = (id: string) => [...alleyById(id)!.path, ...shops.filter((sh) => sh.alleyId === id).map((sh) => [sh.lat, sh.lng] as [number, number])];
-const allBounds = bounds(alleys.flatMap((a) => withShops(a.id)));
+// 가게 점을 선 위에 찍으므로 범위는 골목 선만으로 충분하다
+const allBounds = bounds(alleys.flatMap((a) => a.path));
 
 // 장비 점은 운영용이라 방문객 지도에는 가게만 찍는다
 const pins = [
@@ -131,7 +133,7 @@ function OpenMap({ selected, onSelect }: Props) {
         m.addSource("shops", { type: "geojson", data: geo.shops });
         m.addLayer({ id: "alley-line", type: "line", source: "alleys", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": main } });
         m.addLayer({ id: "alley-hit", type: "line", source: "alleys", paint: { "line-color": main, "line-width": 28, "line-opacity": 0 } });
-        m.addLayer({ id: "shop", type: "circle", source: "shops", paint: { "circle-radius": 7, "circle-color": color("--font-1"), "circle-stroke-color": color("--bg-1"), "circle-stroke-width": 2 } });
+        m.addLayer({ id: "shop", type: "circle", source: "shops", paint: { "circle-radius": 7, "circle-color": color("--map-shop"), "circle-stroke-width": 0 } });
         for (const layer of ["alley-hit", "shop"]) {
           m.on("click", layer, (e) => {
             const id = e.features?.[0]?.properties?.id;
@@ -165,5 +167,5 @@ function paint(m: MapLibre, id: string, move: boolean) {
   m.setPaintProperty("alley-line", "line-opacity", ["case", sel, 1, 0.45]);
   // 다른 골목의 가게 점은 감춘다(전체 보기에서 겹쳐 보이지 않게)
   m.setFilter("shop", sel);
-  if (move) m.fitBounds(bounds(withShops(id)), { padding: 56, maxZoom: 17.5, duration: 600 });
+  if (move) m.fitBounds(bounds(alleyById(id)!.path), { padding: 56, maxZoom: 17.5, duration: 600 });
 }

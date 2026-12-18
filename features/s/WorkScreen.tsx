@@ -71,7 +71,7 @@ export function WorkScreen({ view }: { view: QrView }) {
               {artist.track && <Tag tone="inverse">{trackLabel[artist.track]}</Tag>}
             </div>
             <ArtistProfile name={artist.name}>
-              <p className={s.caption}>「{work.title}」</p>
+              <p className={s.caption}>&quot;{work.title}&quot;</p>
             </ArtistProfile>
             <dl className={s.facts}>
               <div>
@@ -107,7 +107,7 @@ export function WorkScreen({ view }: { view: QrView }) {
                 지도에서 보기
               </Link>
             </div>
-            <p className={s.body}>테마 「{themeOf(place, live)}」</p>
+            <p className={s.body}>테마 &quot;{themeOf(place, live)}&quot;</p>
             <dl className={s.facts}>
               <div>
                 <dt>{place.dong}</dt>

@@ -53,7 +53,7 @@ function WorkItem({ work, live }: { work: Work; live: LiveState | null }) {
       <div className={look.stack}>
         <section className={look.card} aria-label="작품">
           <ul className={look.rows}>
-            <ListRow image={work.image} round title={`「${work.title}」`} sub={work.medium} end={<Tag tone="accent">전시 중</Tag>} />
+            <ListRow image={work.image} round title={`"${work.title}"`} sub={work.medium} end={<Tag tone="accent">전시 중</Tag>} />
           </ul>
           <GoboStage src={work.image} alt={work.title} caption="바닥에 비친 모습" />
           <dl className={look.facts}>

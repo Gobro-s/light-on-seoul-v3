@@ -115,7 +115,7 @@ export function Overview() {
                   <span className={`${s.alleyMeta} ${s.num}`}>
                     {a.lengthM}m · 장비 {devices.filter((d) => d.alleyId === a.id).length}대 · 작품 {worksPerAlley(a.id)}점
                   </span>
-                  <span className={s.alleyTheme}>테마 「{themeOf(a, live)}」</span>
+                  <span className={s.alleyTheme}>테마 &quot;{themeOf(a, live)}&quot;</span>
                 </Link>
               </li>
             ))}

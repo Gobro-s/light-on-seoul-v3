@@ -240,4 +240,7 @@
   .mapCol { position: sticky; top: 72px; }
   .map { height: calc(100dvh - 160px); min-height: 480px; }
 }
-.keep { white-space: nowrap; } /* 영업시간 「금·토 11:00~20:00」 같은 묶음은 한 줄에 */
+.keep { white-space: nowrap; } /* 영업시간 "금·토 11:00~20:00" 같은 묶음은 한 줄에 */
+
+/* 지도 화면: 지금 비추는 작품 칸 아래를 넓혀 참여 가게 칸과 떨어뜨린다 */
+.nowSection { margin-bottom: 24px; }
