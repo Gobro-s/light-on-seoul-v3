@@ -10,6 +10,7 @@ import {
   alleySource,
   artistById,
   devicesOf,
+  isNatureOriginal,
   shopsOf,
   themeSlides,
   walkMinutes,
@@ -19,7 +20,6 @@ import {
 import { hungAt, slideText, themeOf, thresholdOf, useLive } from "@/shared/demo/live";
 import { Icon } from "@/shared/ui";
 import { AlleyMap } from "./AlleyMap";
-import { isNatureOriginal, workImage } from "./model/workImage";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
 import { useHash, useSeconds, useShopOrder } from "./store";
 import s from "./s.module.css";
@@ -144,7 +144,7 @@ export function MapScreen() {
                 }
                 return (
                   <Link key={work.id} href={`/s/${work.id}?from=app`} className={s.nowTile}>
-                    <Thumb src={projections[work.id] ? `/s/art/${projections[work.id]}-round.webp` : workImage(work)} round />
+                    <Thumb src={projections[work.id] ? `/s/art/${projections[work.id]}-round.webp` : work.image} round />
                     <b>{work.title}</b>
                     <span>
                       {d.no}번 장비 · {artistById(work.artistId)?.name}

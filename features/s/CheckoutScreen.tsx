@@ -9,7 +9,6 @@ import { CitizenPage, Qty, Thumb } from "./parts";
 import { placeGuestOrder, type GuestOrder } from "./api/orders";
 import { ShipSteps } from "./ShipSteps";
 import { cartLines, clearCart, maxQty, setCartQty, useCart } from "./store";
-import { workImage } from "./model/workImage";
 import s from "./s.module.css";
 
 const STEPS = ["장바구니", "주문 정보", "주문 완료"] as const;
@@ -38,7 +37,7 @@ export function CartScreen() {
           <ul className={s.cartList}>
             {lines.map((l) => (
               <li key={l.id} className={s.cartLine}>
-                <Thumb src={l.kind === "work" ? workImage(l) : l.image} size="list" />
+                <Thumb src={l.kind === "work" ? l.image : l.image} size="list" />
                 <div className={s.rowText}>
                   <span>{kindLabel[l.kind]}</span>
                   <b>{l.name}</b>
