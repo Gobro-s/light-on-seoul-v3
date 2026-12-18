@@ -48,10 +48,11 @@ await ok("계정 역할이 이메일대로 붙고 가게 주인이 이어진다"
     { admin: "admin", artist1: "artist", artist2: "artist", maker1: "maker", shop1: "shop", shop3: "shop" });
   assert.equal((await db.query("select owner_id from shops where id = 3")).rows[0].owner_id, U.shop3);
 });
-await ok("빛 작품: 영상은 파일 주소가 있어야 하고, 한 골목에 같은 순서의 자리는 하나다", async () => {
-  assert.deepEqual((await as("anon", "select medium from artworks order by id")).map(r => r.medium), ["이미지", "영상", "조명"]);
+await ok("작품은 그림·영상뿐: 영상은 파일 주소가 있어야 하고, 한 골목에 같은 순서의 자리는 하나다", async () => {
+  assert.deepEqual((await as("anon", "select medium from artworks order by id")).map(r => r.medium), ["이미지", "영상", "이미지"]);
   assert.deepEqual((await as("anon", "select seq from surfaces where alley = '창동 골목 2' order by seq")).map(r => r.seq), [1, 2, 3]);
   await assert.rejects(db.query("insert into artworks (title, artist_name, medium, image_url, verdict) values ('a','a','영상','a','pass')"), /check/);
+  await assert.rejects(db.query("insert into artworks (title, artist_name, medium, image_url, verdict) values ('a','a','조명','a','pass')"), /check/);
   await assert.rejects(db.query(`insert into surfaces (id, alley, seq, reflectance, limit_cd, points) values (99, '창동 골목 1', 1, 0.4, 25, '[1,2,3,4]')`), /unique|duplicate/);
 });
 await ok("감광 배율은 휘도 상한을 넘지 않게 계산된다", async () => {
