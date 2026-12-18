@@ -8,7 +8,7 @@ export async function getSurfaceView(id: number): Promise<{ surface: Surface; sh
   const db = await createClient();
   const [surfaceRes, shopsRes] = await Promise.all([
     db.from("surfaces")
-      .select("id, kind, alley, stopped, artwork:artworks(id, title, artist_name, image_url, description)")
+      .select("id, alley, seq, stopped, artwork:artworks(id, title, artist_name, medium, image_url, video_url, description)")
       .eq("id", id)
       .maybeSingle(),
     db.from("shops").select("id, name, alley, discount, minutes, voucher, open").eq("open", true),
