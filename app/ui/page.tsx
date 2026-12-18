@@ -5,7 +5,7 @@ import s from "./page.module.css";
 // 컴포넌트 목록. Figma 라이브러리 페이지와 같은 순서입니다. 새 컴포넌트를 만들면 여기에도 놓습니다.
 const MODES = ["filled", "outlined", "neutral", "tonal", "text"] as const;
 const SIZES = ["large", "medium", "small"] as const;
-const ICONS = ["지도", "가게", "작품", "마이", "신청", "운영 리포트", "이전", "아래", "닫기", "완료"] as const;
+const ICONS = ["지도", "가게", "작품", "마이", "신청", "운영 리포트", "이전", "아래", "닫기"] as const;
 
 export default function UiPage() {
   return (

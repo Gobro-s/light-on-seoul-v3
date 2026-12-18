@@ -9,12 +9,10 @@ import { useOpsLive } from "./model";
 import s from "./ops.module.css";
 
 const bought = goods.reduce((sum, g) => sum + g.cityBought, 0);
-const perShop = bought / shops.length;
-
-// 종류마다 같은 수(kind)를 가게에 하나씩 돌려 넣으면 extra곳은 base+1개, 나머지는 base개
-const kind = goods[0].cityBought;
-const base = Math.floor(kind / shops.length);
-const extra = kind % shops.length;
+// 산 굿즈를 가게에 하나씩 돌려 넣으면 extra곳은 base+1개, 나머지는 base개(data.ts 재고와 같은 계산)
+const base = Math.floor(bought / shops.length);
+const extra = bought % shops.length;
+const perShop = extra ? base + 1 : base; // 재고 막대의 가득 찬 값
 
 export function Gacha() {
   const { live } = useOpsLive();
@@ -38,7 +36,7 @@ export function Gacha() {
         <div className={s.kpi}>
           <span>배분 가게</span>
           <b>{shops.length}곳</b>
-          <small>한 곳에 {perShop}개씩</small>
+          <small>한 곳에 {extra ? `${base}~${base + 1}` : base}개씩</small>
         </div>
         <div className={s.kpi}>
           <span>이번 분기 지급</span>
@@ -141,7 +139,7 @@ export function Gacha() {
       <section className={s.card}>
         <div className={s.cardHead}>
           <h2>굿즈 배분안</h2>
-          <p>종류마다 {kind}개를 가게 {extra}곳에 {base + 1}개, {shops.length - extra}곳에 {base}개씩 넣습니다</p>
+          <p>굿즈 {bought}개를 가게 {extra}곳에 {base + 1}개, {shops.length - extra}곳에 {base}개씩 넣습니다</p>
         </div>
         <div className={s.tableWrap}>
           <table className={s.table}>

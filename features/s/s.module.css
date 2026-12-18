@@ -146,13 +146,6 @@
   background: var(--primary-1); color: var(--primary-4); font: var(--text-caption-bold); text-align: center;
 }
 
-/* 입장 */
-.login { gap: 24px; }
-.loginArt { position: relative; display: block; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--radius); background: var(--bg-3); }
-.loginArt img { object-fit: cover; }
-/* 바닥 사진의 빈 원(왼쪽 44%, 위 70%)에 작품을 비춘 모습 */
-.loginGobo { position: absolute; left: 43.6%; top: 70%; width: 70%; aspect-ratio: 1; overflow: hidden; border-radius: 50%; transform: translate(-50%, -50%) scaleY(.92); opacity: .8; mix-blend-mode: screen; }
-.loginBox { display: flex; flex-direction: column; gap: 24px; }
 .actions { display: flex; flex-direction: column; gap: 12px; }
 
 /* 작품 목록 */
@@ -242,8 +235,8 @@
   .orderList { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .actions { flex-direction: row; max-width: 640px; }
   .filters { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; align-items: end; }
-  .login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; min-height: calc(100dvh - 120px); }
   .mapLayout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: start; }
   .mapCol { position: sticky; top: 72px; }
   .map { height: calc(100dvh - 160px); min-height: 480px; }
 }
+.keep { white-space: nowrap; } /* 영업시간 「금·토 11:00~20:00」 같은 묶음은 한 줄에 */
