@@ -1,49 +1,65 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import type { Alley, Shop } from "@/entities/bonseon/data";
 import type { LiveApplication, LiveEvent, LiveState } from "./live-server";
 
 export type { LiveApplication, LiveEvent, LiveState };
 
-/** 이 페이지의 useLive들. 보낸 직후 받은 상태를 2초 읽기를 기다리지 않고 바로 넣는다 */
-const pushes = new Set<(state: LiveState) => void>();
-let pushed = 0;
-
-/**
- * 다섯 화면이 함께 보는 시연 상태. 1.5초마다 서버에서 다시 읽는다(다른 기기에서 한 일이 2초 안에 보이게).
- * ponytail: 서버 메모리 하나라 Vercel 인스턴스가 여럿 뜨면 어긋날 수 있음. 실서비스는 DB로.
+/*
+ * 다섯 화면이 함께 보는 시연 상태. 페이지에 폴링 하나만 돌려 모든 useLive가 같은 상태를 나눠 쓴다.
+ * 1.5초마다 서버에서 다시 읽고(다른 기기에서 한 일이 2초 안에 보이게), 바뀐 게 없으면 다시 그리지 않는다. 탭이 가려져 있으면 쉰다.
+ * ponytail: 서버 메모리·DB 이벤트 기반이라 실서비스는 DB 구독(Realtime)으로.
  */
-export function useLive(intervalMs = 1500) {
-  const [state, setState] = useState<LiveState | null>(null);
-  useEffect(() => {
-    let alive = true;
-    const load = () => {
-      const seq = pushed; // 읽는 사이 보낸 것이 있으면 이 (더 오래된) 응답은 버린다
-      fetch("/api/live", { cache: "no-store" })
-        .then((r) => r.json())
-        .then((s: LiveState) => alive && seq === pushed && setState(s))
-        .catch(() => {});
-    };
+let shared: LiveState | null = null;
+let sharedText = "";
+let pushed = 0; // 읽는 사이 보낸 것이 있으면 그 (더 오래된) 응답은 버린다
+const listeners = new Set<() => void>();
+let timer: ReturnType<typeof setInterval> | undefined;
+
+function publish(text: string) {
+  if (text === sharedText) return;
+  sharedText = text;
+  shared = JSON.parse(text) as LiveState;
+  listeners.forEach((l) => l());
+}
+
+function load() {
+  if (document.hidden) return;
+  const seq = pushed;
+  fetch("/api/live", { cache: "no-store" })
+    .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+    .then((text) => seq === pushed && publish(text))
+    .catch(() => {});
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  if (listeners.size === 1) {
     load();
-    const id = setInterval(load, intervalMs);
-    pushes.add(setState);
-    return () => {
-      alive = false;
-      clearInterval(id);
-      pushes.delete(setState);
-    };
-  }, [intervalMs]);
-  return state;
+    timer = setInterval(load, 1500);
+    document.addEventListener("visibilitychange", load);
+  }
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size) return;
+    clearInterval(timer);
+    document.removeEventListener("visibilitychange", load);
+  };
+}
+
+export function useLive() {
+  return useSyncExternalStore(subscribe, () => shared, () => null);
 }
 
 export async function sendLive(event: LiveEvent): Promise<LiveState> {
   const r = await fetch("/api/live", { method: "POST", body: JSON.stringify(event) });
-  const body = await r.json();
+  const text = await r.text();
+  const body = JSON.parse(text);
   if (!r.ok) throw new Error(body.error ?? "처리하지 못했습니다.");
   pushed++;
-  pushes.forEach((set) => set(body));
-  return body;
+  publish(text);
+  return shared!;
 }
 
 /** 서울시가 정한 골목 테마. 공유 상태를 읽기 전이면 데이터 값 */

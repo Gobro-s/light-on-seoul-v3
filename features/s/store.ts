@@ -80,25 +80,30 @@ export function cartLines(cart: CartLine[]) {
 }
 
 
+function onHashChange(l: () => void) {
+  window.addEventListener("hashchange", l);
+  return () => window.removeEventListener("hashchange", l);
+}
+
 /** 주소 # 뒤 값(골목 ID 등). 서버에서는 빈 값 */
 export function useHash() {
   return useSyncExternalStore(
-    (l) => {
-      window.addEventListener("hashchange", l);
-      return () => window.removeEventListener("hashchange", l);
-    },
+    onHashChange,
     () => decodeURIComponent(location.hash.slice(1)),
     () => "",
   );
 }
 
+// 구독 함수를 밖에 둬야 다시 그릴 때마다 타이머를 새로 달지 않는다
+function everySecond(l: () => void) {
+  const id = setInterval(l, 1000);
+  return () => clearInterval(id);
+}
+
 /** 1초마다 바뀌는 지금 시각(초). 서버에서는 0 */
 export function useSeconds() {
   return useSyncExternalStore(
-    (l) => {
-      const id = setInterval(l, 1000);
-      return () => clearInterval(id);
-    },
+    everySecond,
     () => Math.floor(Date.now() / 1000),
     () => 0,
   );

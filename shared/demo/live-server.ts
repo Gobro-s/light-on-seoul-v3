@@ -73,6 +73,8 @@ export type LiveEvent = Stamp &
 
 declare global {
   var losLive: LiveState | undefined;
+  /** DB 이벤트로 계산해 둔 상태. 읽을 때 새 이벤트만 더한다 */
+  var losLiveDb: { state: LiveState; lastId: number; firstId: number | null } | undefined;
 }
 
 function initial(store: LiveState["store"]): LiveState {
@@ -211,25 +213,49 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
 const db = process.env.SUPABASE_SECRET_KEY && process.env.NEXT_PUBLIC_SUPABASE_URL ? createAdminClient() : null;
 let warned = false;
 
-/** 쌓인 이벤트를 다시 계산. 표가 아직 없으면 null */
-// ponytail: 읽을 때마다 전부 다시 계산. 이벤트가 수천 개를 넘으면 스냅숏 표를 둘 것
-async function fromDb(): Promise<LiveState | null> {
+type Row = { id: number; event: LiveEvent };
+
+// 저장 뒤 규칙이 바뀌어 맞지 않는 이벤트는 건너뛴다
+const replay = (s: LiveState, rows: Row[]) =>
+  rows.reduce((acc, r) => {
+    try {
+      return step(acc, r.event);
+    } catch {
+      return acc;
+    }
+  }, s);
+
+let reading: Promise<LiveState | null> | null = null;
+
+/** 쌓인 이벤트로 만든 상태. 표가 아직 없으면 null. 동시에 온 요청(화면마다 1.5초 폴링)은 DB 읽기 한 번을 같이 쓴다 */
+function fromDb(): Promise<LiveState | null> {
+  return (reading ??= readDb().finally(() => (reading = null)));
+}
+
+async function readDb(): Promise<LiveState | null> {
   if (!db) return null;
-  const { data, error } = await db.from("live_events").select("event").order("id");
+  const c = globalThis.losLiveDb;
+  // 지난번 뒤의 새 이벤트와 맨 앞 id를 병렬로 묻는다. 맨 앞 id가 바뀌었으면 초기화(reset)로 지워진 것이라 처음부터 계산
+  const [newer, head] = await Promise.all([
+    db.from("live_events").select("id, event").gt("id", c?.lastId ?? 0).order("id"),
+    db.from("live_events").select("id").order("id").limit(1),
+  ]);
+  const error = newer.error ?? head.error;
   if (error) {
     if (!warned) console.warn("[live] live_events를 읽지 못해 서버 메모리를 씁니다:", error.message);
     warned = true;
     return null;
   }
-  let s = initial("db");
-  for (const row of data) {
-    try {
-      s = step(s, row.event as LiveEvent);
-    } catch {
-      // 저장 뒤 규칙이 바뀌어 맞지 않는 이벤트는 건너뛴다
-    }
-  }
-  return s;
+  const rows = (newer.data ?? []) as Row[];
+  const keep = c && (c.firstId === null || c.firstId === (head.data?.[0]?.id ?? null));
+  // 초기화 뒤 남은 줄은 모두 지난번 lastId보다 뒤에 쓰였으므로 rows만으로 처음부터 계산할 수 있다
+  const state = replay(keep ? c.state : initial("db"), rows);
+  globalThis.losLiveDb = {
+    state,
+    lastId: rows.at(-1)?.id ?? (keep ? c.lastId : 0),
+    firstId: (keep ? c.firstId : null) ?? rows[0]?.id ?? null,
+  };
+  return state;
 }
 
 const memory = () => (globalThis.losLive ??= initial("memory"));
