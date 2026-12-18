@@ -16,7 +16,6 @@ import { Button, CouponTicket, Icon, Tag } from "@/shared/ui";
 import type { QrView } from "./api/qr";
 import { ArtistProfile, CitizenPage, Thumb } from "./parts";
 import { addToCart, distanceText, editionSize, maxQty, orderNote, useShopOrder } from "./store";
-import { workImage } from "./model/workImage";
 import s from "./s.module.css";
 
 /** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
@@ -26,7 +25,8 @@ export function WorkScreen({ view }: { view: QrView }) {
   const live = useLive();
   const { rows: nearShops, located } = useShopOrder(view.shops);
   const { work, artist, alley, device } = view;
-  const image = workImage(work);
+  const image = work.image;
+  const original = image.startsWith("/s/art/nature/"); // 원화는 네모 그림 그대로, 옛 고보 그림은 둥글게
   const place = alleyById(alley.id) ?? alley;
   const themeLabel = place.tag ? `${place.tag} 테마` : place.name;
   const neighbors = view.sameAlley.filter((w) => w.id !== work.id && w.deviceId === work.deviceId);
@@ -46,7 +46,7 @@ export function WorkScreen({ view }: { view: QrView }) {
           <figure className={s.gobo}>
             <span className={s.goboStage}>
               <span className={s.goboLight}>
-                <Thumb src={image} alt={`${work.title}, ${artist.name}`} round={image === work.image} priority />
+                <Thumb src={image} alt={`${work.title}, ${artist.name}`} round={!original} priority />
               </span>
             </span>
           </figure>
@@ -78,9 +78,15 @@ export function WorkScreen({ view }: { view: QrView }) {
                 <dd>{themeLabel}</dd>
               </div>
             </dl>
-            <Link className={s.more} href={`/s/artists/${artist.id}`}>
-              포트폴리오 보기 <Icon name="다음" size={18} />
-            </Link>
+            {view.portfolioUrl ? (
+              <a className={s.more} href={view.portfolioUrl} target="_blank" rel="noopener">
+                포트폴리오 보기 <Icon name="다음" size={18} />
+              </a>
+            ) : (
+              <Link className={s.more} href={`/s/artists/${artist.id}`}>
+                포트폴리오 보기 <Icon name="다음" size={18} />
+              </Link>
+            )}
           </section>
 
           <section className={s.card} aria-labelledby="about">
@@ -186,7 +192,7 @@ export function WorkScreen({ view }: { view: QrView }) {
         <div className={s.strip}>
           {[...neighbors, ...more].map((w) => (
             <Link key={w.id} href={`/s/${w.id}?from=app`} className={s.tile}>
-              <Thumb src={workImage(w)} />
+              <Thumb src={w.image} />
               <b>{w.title}</b>
               <span>{w.artistName}</span>
             </Link>

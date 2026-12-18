@@ -15,6 +15,8 @@ export type QrView = {
   device: Device;
   shops: Shop[];
   sameAlley: SameAlleyWork[];
+  /** 작가 포트폴리오 주소(DB artworks.portfolio_url: 작가가 배포한 웹 또는 관리자가 올린 PDF). 없으면 앱 안 작가 페이지 */
+  portfolioUrl: string | null;
 };
 
 export async function getQrView(code: string): Promise<QrView | null> {
@@ -35,6 +37,7 @@ function loadFromDemo(code: string): QrView | null {
   return {
     source: "demo",
     surfaceId: null,
+    portfolioUrl: null,
     work,
     artist,
     alley: alleyById(work.alleyId)!,
@@ -50,7 +53,7 @@ async function loadFromDb(code: string): Promise<QrView | null> {
   const db = createAdminClient();
   const { data: art, error } = await db
     .from("artworks")
-    .select("id, code, title, artist_code, image_url, description, technique, price, edition, scans, surface_slots(slot, surfaces(id, code, seq, position_m, alley))")
+    .select("id, code, title, artist_code, image_url, description, technique, price, edition, scans, portfolio_url, surface_slots(slot, surfaces(id, code, seq, position_m, alley))")
     .eq("code", code)
     .maybeSingle();
   if (error) throw error;
@@ -82,6 +85,7 @@ async function loadFromDb(code: string): Promise<QrView | null> {
   return {
     source: "db",
     surfaceId: surface.id,
+    portfolioUrl: art.portfolio_url,
     work: {
       id: art.code, title: art.title, artistId: art.artist_code, alleyId: a.code, deviceId: surface.code, slot: slot.slot,
       image: art.image_url, medium: art.technique ?? "", description: (art.description as { ko?: string })?.ko ?? "",

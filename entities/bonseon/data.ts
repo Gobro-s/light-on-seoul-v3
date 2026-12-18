@@ -287,6 +287,9 @@ export type Work = {
 };
 
 /** 장비 1~4번 칸은 모두 그 장비 작가의 작품(마지막 장비는 2점 + 테마·QR 안내). k = 골목 안 작품 순서 */
+/** 원화를 받은 작품(자연 테마 w001~w006, 12-19 팀원 제공). 순서는 작품 번호 순 */
+const originals = ["01-fern", "02-stream", "03-bamboo", "04-cosmos", "05-ginkgo", "06-deer"];
+
 export const works: Work[] = alleys.flatMap((alley) => {
   const crew = exhibitArtists.filter((x) => x.alleyId === alley.id);
   return Array.from({ length: worksPerAlley(alley.id) }, (_, k) => ({ alley, k, artist: crew[Math.floor(k / SLOTS_PER_DEVICE)] }));
@@ -299,8 +302,8 @@ export const works: Work[] = alleys.flatMap((alley) => {
     alleyId: alley.id,
     deviceId: device.id,
     slot: (k % SLOTS_PER_DEVICE) + 1,
-    // 작품 그림은 제목 앞말 18종에 하나씩(public/s/art)
-    image: `/s/art/${String((i % titleHead.length) + 1).padStart(2, "0")}.jpg`,
+    // 작품 그림은 제목 앞말 18종에 하나씩(public/s/art). 원화를 받은 작품은 그 파일(DB artworks.image_url도 같음)
+    image: originals[i] ? `/s/art/nature/${originals[i]}.webp` : `/s/art/${String((i % titleHead.length) + 1).padStart(2, "0")}.jpg`,
     medium: `${artist.field}, 유리 고보 바닥 투사`,
     description: `"${alley.theme}" 테마 작품. ${alley.name}에서 본 밤 장면을 ${artist.field}로 옮겼습니다.`,
     price: i % 5 === 4 ? 0 : 90_000 + (i % 7) * 55_000,
