@@ -45,9 +45,11 @@
 
 /* 좁은 화면에서도 모든 선택지를 보인다. */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 방문객 테마 칩: 목업대로 흰 알약, 고르면 진보라로 채우고 체크는 숨김 */
+.chips .themeChip { padding-inline: 20px; border-radius: var(--pill); background: var(--bg-1); }
+.chips .themeChip[aria-pressed="true"] { background: var(--primary-5); color: var(--bg-1); }
+.chips .themeChip > span[aria-hidden] { display: none; }
 /* 칩 줄 위 라벨: 입력칸 라벨(shared/ui .fieldLabel)과 같은 글자·간격 */
-.chipField { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.chipLabel { font: var(--text-body-bold); color: var(--font-2); }
 
 /* 관련 작품과 굿즈 */
 .strip {
@@ -170,7 +172,7 @@
 
 /* 구매 */
 .marketTools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
-.marketTools select { width: auto; max-width: 100%; margin-inline-start: auto; }
+.marketTools select { width: auto; max-width: 100%; margin-inline-start: auto; background-color: transparent; border-color: transparent; }
 .goodsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
 .goodsCard { display: flex; flex-direction: column; height: 100%; gap: 4px; padding-bottom: var(--card-padding); background: var(--bg-1); color: var(--font-1); text-decoration: none; border-radius: var(--radius); }
 .goodsCard:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 4px; }
@@ -212,7 +214,7 @@
 .shopGrid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .shopHead { display: flex; gap: 16px; align-items: center; }
 .shopGrid li { scroll-margin-top: 88px; }
-.gachaLine { padding: 10px 14px; border-radius: var(--radius); background: var(--sub-normal); font: var(--text-body-bold); color: var(--primary-4); }
+.gachaLine { padding: 10px 14px; border-radius: var(--radius); background: var(--fill); font: var(--text-body-bold); color: var(--font-1); }
 .frontWorks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
 .frontWorks a { display: block; border-radius: 50%; }
 .frontWorks a:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
