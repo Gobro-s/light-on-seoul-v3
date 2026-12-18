@@ -1,15 +1,19 @@
 /**
  * 본선(2026-12-18) 공용 시연 데이터. 다섯 화면(서울시·운영사·시민·상인·작가)이 같은 ID로 잇는다.
- * 다섯 화면 공용(고치기 전에 단톡에 알림). 규칙과 숫자 출처는 docs/본선_화면5개.md.
- * 사람 이름·작품명·가게 이름은 모두 시연용으로 지은 것이다.
+ * 다섯 화면 공용(고치기 전에 단톡에 알림). 규칙은 docs/본선_화면/0_공통.md.
+ * 골목 5곳은 실제 자료(도봉구 골목상권 안 여성안심귀갓길 구간). 작가·작품·가게 이름과 스캔·주문 숫자는 시연용으로 지은 것이다.
  */
 
 /** 참가비: 작품(전시 작가)·상품(굿즈 작가) 1점, 분기마다 */
 export const FEE = 50_000;
 /** 운영사 판매 수수료(작품·굿즈 온라인 판매) */
 export const COMMISSION = 0.1;
-/** 풀컬러 유리 고보판 1장: 해외 공개가 $439 × 1,400원(가정) */
-export const GOBO_COLOR = 614_600;
+/** 장비 1대에 들어가는 고보판 수, 바뀌는 간격 */
+export const SLOTS_PER_DEVICE = 4;
+export const ROTATE_SEC = 10;
+/** 장비 대수 = 골목 길이 ÷ 15m 올림 + 1 */
+export const DEVICE_SPACING_M = 15;
+export const deviceRule = "골목 길이 ÷ 15m를 올림한 값 + 1";
 
 export function won(n: number) {
   return `${n.toLocaleString("ko-KR")}원`;
@@ -36,38 +40,138 @@ export const nextQuarter = {
   start: "2027년 1월 1일",
 };
 
-export const alley = {
-  id: "a1",
-  name: "창동 먹자골목",
-  tag: "1호 골목(시연)",
-  theme: "창동의 밤, 골목의 이야기",
-  themeNote: "한국적 소재와 골목의 기억을 담은 작품과 상품",
-  lengthM: 100,
-  hours: "일몰~24:00",
-  devices: 8,
-  slides: 4,
-  intervalSec: 10,
-  /** 대수 = 골목 길이 ÷ 15m 올림 + 1 */
-  deviceRule: "골목 길이 ÷ 15m를 올림한 값 + 1",
+// ───────── 골목(MVP 테마길 5곳)
+/** 상권 정보: 서울 열린데이터광장 상권 영역, 점포 수(s)와 야간 관련 점포 수(ns) */
+export type Zone = { code: string; name: string; kind: "골목상권" | "전통시장"; stores: number; nightStores: number };
+
+export type Alley = {
+  id: string;
+  /** 화면에 쓰는 이름(도로명) */
+  name: string;
+  dong: string;
+  /** 지나는 상권(둘이면 두 상권 경계를 지남) */
+  zones: Zone[];
+  /** 여성안심귀갓길 번호 */
+  route: string;
+  lengthM: number;
+  /** 서울시가 정한 골목 테마(시연용) */
+  theme: string;
+  /** 구간 좌표 [위도, 경도]. 지도에 선으로 그린다 */
+  path: [number, number][];
 };
 
-export type Device = { id: string; name: string; positionM: number };
-export const devices: Device[] = [0, 14, 29, 43, 57, 71, 86, 100].map((positionM, i) => ({
-  id: `d${i + 1}`,
-  name: `${i + 1}번 장비`,
-  positionM,
-}));
+export const district = "서울 도봉구";
+export const alleySource = "서울 열린데이터광장 상권 영역·여성안심귀갓길(도봉구), 본선 조사";
 
+export const alleys: Alley[] = [
+  {
+    id: "r1",
+    name: "도봉로150다길",
+    dong: "방학1동",
+    zones: [{ code: "3110410", name: "방학역 2번", kind: "골목상권", stores: 252, nightStores: 90 }],
+    route: "도봉안심04",
+    lengthM: 383.6,
+    theme: "역에서 집까지, 밤의 산책",
+    path: [[37.66951, 127.04433], [37.66607, 127.04462]],
+  },
+  {
+    id: "r2",
+    name: "도봉로149길",
+    dong: "방학1동",
+    zones: [{ code: "3110403", name: "방학1동주민센터", kind: "골목상권", stores: 304, nightStores: 111 }],
+    route: "도봉안심03",
+    lengthM: 103.5,
+    theme: "골목에 켜진 창문",
+    path: [[37.66634, 127.04195], [37.6666, 127.04166], [37.66665, 127.04093]],
+  },
+  {
+    id: "r3",
+    name: "도당로13나길",
+    dong: "방학2동",
+    zones: [
+      { code: "3110394", name: "방학중학교", kind: "골목상권", stores: 233, nightStores: 53 },
+      { code: "3130148", name: "방학동도깨비시장", kind: "전통시장", stores: 174, nightStores: 50 },
+    ],
+    route: "도봉안심06",
+    lengthM: 263.5,
+    theme: "공원 옆 밤 정원",
+    path: [[37.66737, 127.03745], [37.66663, 127.03639], [37.66651, 127.03621], [37.66632, 127.03595], [37.66615, 127.0357], [37.6658, 127.0352]],
+  },
+  {
+    id: "r4",
+    name: "방학로10길",
+    dong: "방학2동",
+    zones: [
+      { code: "3130148", name: "방학동도깨비시장", kind: "전통시장", stores: 174, nightStores: 50 },
+      { code: "3110390", name: "방학초등학교", kind: "골목상권", stores: 167, nightStores: 43 },
+    ],
+    route: "도봉안심05",
+    lengthM: 193.1,
+    theme: "도깨비시장의 밤 이야기",
+    path: [[37.66402, 127.03362], [37.66372, 127.03335], [37.66368, 127.03329], [37.66328, 127.03289], [37.66249, 127.03304]],
+  },
+  {
+    id: "r5",
+    name: "도봉로135길",
+    dong: "쌍문2동",
+    zones: [{ code: "3110400", name: "도봉구보건소", kind: "골목상권", stores: 232, nightStores: 84 }],
+    route: "도봉안심10",
+    lengthM: 172.1,
+    theme: "쌍문동 골목의 기억",
+    path: [[37.65849, 127.04039], [37.65882, 127.03951], [37.65891, 127.03937], [37.65927, 127.03898], [37.65943, 127.03895]],
+  },
+];
+
+export function alleyById(id: string) {
+  return alleys.find((a) => a.id === id);
+}
+
+/** 골목 길이로 장비 대수를 정한다 */
+export function deviceCount(lengthM: number) {
+  return Math.ceil(lengthM / DEVICE_SPACING_M) + 1;
+}
+
+// ───────── 장비
+export type Device = { id: string; alleyId: string; no: number; positionM: number };
+
+export const devices: Device[] = alleys.flatMap((a) => {
+  const n = deviceCount(a.lengthM);
+  return Array.from({ length: n }, (_, i) => ({
+    id: `${a.id}-d${String(i + 1).padStart(2, "0")}`,
+    alleyId: a.id,
+    no: i + 1,
+    positionM: Math.round((a.lengthM * i) / (n - 1) * 10) / 10,
+  }));
+});
+
+export function devicesOf(alleyId: string) {
+  return devices.filter((d) => d.alleyId === alleyId);
+}
+
+/** 골목마다 마지막 장비의 마지막 두 칸은 테마 안내와 QR 안내 */
+export const themeSlides = alleys.flatMap((a) => {
+  const last = devicesOf(a.id).at(-1)!;
+  return [
+    { alleyId: a.id, deviceId: last.id, slot: 3, title: "골목 테마 안내", text: a.theme },
+    { alleyId: a.id, deviceId: last.id, slot: 4, title: "QR 안내", text: "작품 속 QR을 찍으면 작가와 작품을 볼 수 있습니다" },
+  ];
+});
+
+// ───────── 작가
 export type Track = "prep" | "youth";
 export const trackLabel: Record<Track, string> = { prep: "예비작가", youth: "청년작가" };
+/** 전시 작가 갈래 비율: 예비 60% · 청년 40% (골목 30명이면 18·12) */
+export const PREP_SHARE = 0.6;
 
 export type Artist = {
   id: string;
   name: string;
   /** exhibit = 전시 작가(바닥 투사), goods = 굿즈 작가(키링·아이템) */
   kind: "exhibit" | "goods";
-  /** 전시 작가만: 예비작가(데뷔 전) · 청년작가(만 39세 이하, 첫 발표 1회 이상, 개인전 2회 미만) */
+  /** 전시 작가만: 예비작가(발표 이력 없음) · 청년작가(만 39세 이하, 첫 발표 1회 이상, 개인전 2회 미만) */
   track?: Track;
+  /** 전시 작가가 전시하는 골목 */
+  alleyId?: string;
   age: number;
   /** 우리 사업 참여 분기 수(이번 분기 포함). 시범 분기라 모두 1 */
   quarters: number;
@@ -75,36 +179,56 @@ export type Artist = {
   school?: string;
 };
 
-const exhibitNames = [
-  "김하린", "이서준", "박도윤", "최유나", "정민서", "강지호", "조은별", "윤태오", "장서아",
-  "임도현", "한소율", "오지안", "서예린", "신우진", "권하늘", "황시온", "안나래", "송다온",
-  "류재윤", "홍채원", "문해솔", "배주아", "노승현", "전가을", "남궁별", "고은채", "유태린",
-  "백지우", "허민재", "탁수빈",
+const surnames = ["김", "이", "박", "최", "정", "강", "조", "윤", "장", "임", "한", "오", "서", "신", "권", "황", "안", "송", "류", "홍"];
+const givenNames = [
+  "하린", "서준", "도윤", "유나", "민서", "지호", "은별", "태오", "서아", "도현", "소율", "지안", "예린", "우진", "하늘", "시온",
+  "나래", "다온", "재윤", "채원", "해솔", "주아", "승현", "가을", "별하", "은채", "태린", "지우", "민재", "수빈",
 ];
+/** 순서마다 다른 이름(600개까지 겹치지 않음) */
+function nameAt(i: number) {
+  return surnames[i % surnames.length] + givenNames[Math.floor(i / surnames.length) % givenNames.length];
+}
 const exhibitFields = ["회화", "판화", "디지털 드로잉", "일러스트", "사진", "섬유 미술"];
+const schoolOf = ["졸업예정", "재학", "비전공"];
 
-export const artists: Artist[] = [
-  ...exhibitNames.map((name, i): Artist => ({
-    id: `a${String(i + 1).padStart(2, "0")}`,
-    name,
-    kind: "exhibit",
-    track: i < 18 ? "prep" : "youth",
-    age: i < 18 ? 22 + (i % 6) : 27 + (i % 9),
-    quarters: 1,
-    field: exhibitFields[i % exhibitFields.length],
-    school: i < 18 ? (i % 3 === 0 ? "졸업예정" : i % 3 === 1 ? "재학" : "비전공") : undefined,
-  })),
-  ...["진아름", "모하람", "변소이", "엄태경", "피유진", "제하람", "추나은", "방도아", "길서현", "용하은", "옥지수", "편세아"].map(
-    (name, i): Artist => ({
-      id: `b${String(i + 1).padStart(2, "0")}`,
-      name,
-      kind: "goods",
-      age: 24 + (i % 10),
+/** 골목마다 전시 작품 수 = 장비 칸 수 - 테마 안내 2칸 (103.5m 골목이 30점) */
+export function worksPerAlley(alleyId: string) {
+  return devicesOf(alleyId).length * SLOTS_PER_DEVICE - 2;
+}
+
+const exhibitArtists: Artist[] = [];
+for (const a of alleys) {
+  const n = worksPerAlley(a.id);
+  const prep = Math.round(n * PREP_SHARE);
+  for (let k = 0; k < n; k++) {
+    const i = exhibitArtists.length;
+    const isPrep = k < prep;
+    exhibitArtists.push({
+      id: `a${String(i + 1).padStart(3, "0")}`,
+      name: nameAt(i),
+      kind: "exhibit",
+      track: isPrep ? "prep" : "youth",
+      alleyId: a.id,
+      age: isPrep ? 22 + (i % 6) : 27 + (i % 9),
       quarters: 1,
-      field: ["아크릴 굿즈", "자수", "도자", "문구", "가죽 공예", "레진 공예"][i % 6],
-    }),
-  ),
-];
+      field: exhibitFields[i % exhibitFields.length],
+      school: isPrep ? schoolOf[i % 3] : undefined,
+    });
+  }
+}
+
+const goodsArtists: Artist[] = ["진아름", "모하람", "변소이", "엄태경", "피유진", "제하람", "추나은", "방도아", "길서현", "용하은", "옥지수", "편세아"].map(
+  (name, i) => ({
+    id: `b${String(i + 1).padStart(2, "0")}`,
+    name,
+    kind: "goods",
+    age: 24 + (i % 10),
+    quarters: 1,
+    field: ["아크릴 굿즈", "자수", "도자", "문구", "가죽 공예", "레진 공예"][i % 6],
+  }),
+);
+
+export const artists: Artist[] = [...exhibitArtists, ...goodsArtists];
 
 export function artistById(id: string) {
   return artists.find((a) => a.id === id);
@@ -116,29 +240,20 @@ export function feeDue(artist: Artist) {
   return FEE;
 }
 
-const workTitles = [
-  "골목의 첫 불빛", "국숫집 김 오르는 밤", "셔터 너머", "시장 끝 등", "까치와 호랑이의 산책", "비 갠 창동",
-  "만두 빚는 손", "어머니의 간판", "자개 골목", "늦은 퇴근길", "단청 아래", "반찬가게 저녁",
-  "골목 고양이", "달항아리 달빛", "빨래줄 그림자", "창동 1984", "모퉁이 꽃집", "오래된 전봇대",
-  "물든 보도블록", "막차를 기다리며", "밤의 지도", "한지 등불", "버스 정류장 불빛", "보자기 하늘",
-  "포장마차 연기", "새벽 세 시의 시장", "문 닫은 이발소", "나무 대문", "골목 끝 노래", "다시 켜지는 불",
-];
+// ───────── 작품
+const titleHead = ["방학천", "귀갓길", "골목 끝", "정류장", "가로등", "창문", "담벼락", "계단", "편의점", "세탁소", "놀이터", "막차", "우체통", "빵집", "꽃집", "시장 골목", "학교 담장", "옥상"];
+const titleTail = ["불빛", "그림자", "산책", "저녁", "달", "고양이", "노래", "기억", "온기", "별", "바람", "약속", "인사", "발자국", "등불", "꿈", "숨", "오후"];
 const workImages = [
-  "/demo/art-1.jpg", "/demo/art-2.jpg", "/demo/scene.jpg", "/demo/flowers.jpg", "/demo/tiger.jpg",
-  "/demo/path.jpg", "/demo/market.jpg", "/demo/wall.jpg", "/demo/thumb-1.jpg",
-  "/demo/thumb-2.jpg", "/demo/thumb-3.jpg", "/demo/thumb-4.jpg", "/demo/thumb-5.jpg",
-  "/demo/thumb-6.jpg", "/demo/thumb-7.jpg",
-];
-/** 이번 분기 누적 QR 스캔(같은 폰은 작품당 하루 1회만 센 값) */
-const seedScans = [
-  312, 268, 241, 199, 220, 251, 187, 174, 166, 203, 158, 149, 141, 176, 132, 160, 128, 117, 139, 121,
-  205, 96, 101, 88, 112, 131, 94, 99, 141, 77,
+  "/demo/art-1.jpg", "/demo/art-2.jpg", "/demo/scene.jpg", "/demo/flowers.jpg", "/demo/tiger.jpg", "/demo/path.jpg",
+  "/demo/market.jpg", "/demo/wall.jpg", "/demo/thumb-1.jpg", "/demo/thumb-2.jpg", "/demo/thumb-3.jpg", "/demo/thumb-4.jpg",
+  "/demo/thumb-5.jpg", "/demo/thumb-6.jpg", "/demo/thumb-7.jpg",
 ];
 
 export type Work = {
   id: string;
   title: string;
   artistId: string;
+  alleyId: string;
   deviceId: string;
   /** 장비 안 고보판 자리(1~4) */
   slot: number;
@@ -148,34 +263,37 @@ export type Work = {
   /** 판매가(원). 0이면 판매하지 않음 */
   price: number;
   edition: string;
+  /** 이번 분기 누적 QR 스캔(같은 폰은 작품당 하루 1회만 센 값) */
   scans: number;
 };
 
-export const works: Work[] = workTitles.map((title, i) => {
-  const artist = artists[i];
+export const works: Work[] = exhibitArtists.map((artist, i) => {
+  const alley = alleyById(artist.alleyId!)!;
+  const k = exhibitArtists.filter((x, j) => j < i && x.alleyId === artist.alleyId).length;
+  const device = devicesOf(alley.id)[Math.floor(k / SLOTS_PER_DEVICE)];
   return {
-    id: `w${String(i + 1).padStart(2, "0")}`,
-    title,
+    id: `w${String(i + 1).padStart(3, "0")}`,
+    title: `${titleHead[i % titleHead.length]}의 ${titleTail[Math.floor(i / titleHead.length) % titleTail.length]}`,
     artistId: artist.id,
-    deviceId: `d${Math.floor(i / 4) + 1}`,
-    slot: (i % 4) + 1,
+    alleyId: alley.id,
+    deviceId: device.id,
+    slot: (k % SLOTS_PER_DEVICE) + 1,
     image: workImages[i % workImages.length],
     medium: `${artist.field}, 유리 고보 바닥 투사`,
-    description: `「${alley.theme}」 테마 작품. 창동 골목에서 본 장면을 ${artist.field}로 옮겼어요.`,
+    description: `「${alley.theme}」 테마 작품. ${alley.name}에서 본 밤 장면을 ${artist.field}로 옮겼습니다.`,
     price: i % 5 === 4 ? 0 : 90_000 + (i % 7) * 55_000,
     edition: i % 2 === 0 ? "원화 1점" : "판화 에디션 20점",
-    scans: seedScans[i],
+    // 시연용: 장비 자리와 작품마다 다르게 흩어 놓은 값
+    scans: 70 + ((i * 37) % 180) + (k < 8 ? 60 : 0),
   };
 });
 
-/** 8번 장비의 남는 두 칸은 골목 테마 안내 */
-export const themeSlides = [
-  { deviceId: "d8", slot: 3, title: "골목 테마 안내", text: alley.theme },
-  { deviceId: "d8", slot: 4, title: "QR 안내", text: "작품 속 QR을 찍으면 작가와 작품을 볼 수 있어요" },
-];
-
 export function workById(id: string) {
   return works.find((w) => w.id === id);
+}
+
+export function worksOf(alleyId: string) {
+  return works.filter((w) => w.alleyId === alleyId);
 }
 
 /**
@@ -194,7 +312,7 @@ export function shareIndex(scansByWork: Record<string, number>) {
   return result;
 }
 
-/** 시간대별 스캔 비중(%) 18시~24시, 이번 분기 */
+/** 시간대별 스캔 비중(%) 18시~24시, 이번 분기(시연용) */
 export const scanHours = [
   { hour: "18시", pct: 6 },
   { hour: "19시", pct: 14 },
@@ -205,6 +323,7 @@ export const scanHours = [
   { hour: "24시", pct: 4 },
 ];
 
+// ───────── 굿즈
 export type Goods = {
   id: string;
   name: string;
@@ -212,7 +331,7 @@ export type Goods = {
   type: string;
   image: string;
   price: number;
-  /** 서울시가 가챠용으로 산 수량 */
+  /** 서울시가 뽑기용으로 산 수량 */
   cityBought: number;
   onlineStock: number;
   onlineSold: number;
@@ -223,10 +342,10 @@ const goodsSeed: [string, string, number][] = [
   ["골목 불빛 아크릴 키링", "아크릴 키링", 9_000],
   ["까치호랑이 자수 키링", "자수 키링", 14_000],
   ["달항아리 미니 오브제", "도자 소품", 15_000],
-  ["창동 밤길 엽서 세트", "엽서 4장", 6_000],
+  ["방학동 밤길 엽서 세트", "엽서 4장", 6_000],
   ["자개 무늬 가죽 키링", "가죽 키링", 13_000],
   ["단청 문양 스마트톡", "레진 소품", 11_000],
-  ["국숫집 간판 아크릴 키링", "아크릴 키링", 9_000],
+  ["도깨비 아크릴 키링", "아크릴 키링", 9_000],
   ["보자기 매듭 키링", "자수 키링", 12_000],
   ["한지 등불 마그넷", "도자 소품", 10_000],
   ["골목 지도 스티커 팩", "스티커 6장", 6_000],
@@ -244,7 +363,7 @@ export const goods: Goods[] = goodsSeed.map(([name, type, price], i) => ({
   cityBought: 25,
   onlineStock: 40 - (i % 4) * 6,
   onlineSold: 6 + ((i * 7) % 15),
-  description: `「${alley.theme}」 테마 상품. 가챠로도 받을 수 있고 여기서 바로 살 수도 있어요.`,
+  description: "골목 테마로 만든 상품입니다. 가게 뽑기로도 받을 수 있고 여기서 바로 살 수도 있습니다.",
 }));
 
 export function goodsById(id: string) {
@@ -260,33 +379,64 @@ export function catalogItem(id: string) {
   return undefined;
 }
 
+// ───────── 가게(골목마다 3곳 참여, 이름은 시연용)
 export type Shop = {
   id: string;
   name: string;
   category: string;
+  alleyId: string;
   image: string;
-  /** 이 금액 이상 사면 가챠 1회 */
+  /** 이 금액 이상 사면 뽑기 1회 */
   gachaThreshold: number;
   gachaStock: number;
   givenThisQuarter: number;
+  /** 가게 앞 장비 */
   nearDeviceId: string;
 };
 
-export const shops: Shop[] = [
-  { id: "s1", name: "창동 국수집", category: "국수", image: "/demo/noodles.jpg", gachaThreshold: 15_000, gachaStock: 12, givenThisQuarter: 48, nearDeviceId: "d1" },
-  { id: "s2", name: "시장만두", category: "분식", image: "/demo/mandu.jpg", gachaThreshold: 12_000, gachaStock: 9, givenThisQuarter: 41, nearDeviceId: "d2" },
-  { id: "s3", name: "골목 비빔밥", category: "한식", image: "/demo/bibimbap.jpg", gachaThreshold: 20_000, gachaStock: 15, givenThisQuarter: 37, nearDeviceId: "d3" },
-  { id: "s4", name: "창동 분식", category: "분식", image: "/demo/snacks.jpg", gachaThreshold: 12_000, gachaStock: 6, givenThisQuarter: 44, nearDeviceId: "d4" },
-  { id: "s5", name: "모퉁이 카페", category: "카페", image: "/demo/cafe.jpg", gachaThreshold: 15_000, gachaStock: 18, givenThisQuarter: 29, nearDeviceId: "d5" },
-  { id: "s6", name: "골목 꽃집", category: "꽃", image: "/demo/flowers.jpg", gachaThreshold: 20_000, gachaStock: 17, givenThisQuarter: 18, nearDeviceId: "d6" },
-  { id: "s7", name: "시장 반찬가게", category: "반찬", image: "/demo/market.jpg", gachaThreshold: 15_000, gachaStock: 11, givenThisQuarter: 33, nearDeviceId: "d7" },
-  { id: "s8", name: "창동 호프", category: "주점", image: "/demo/shop-1.jpg", gachaThreshold: 25_000, gachaStock: 14, givenThisQuarter: 50, nearDeviceId: "d8" },
+const shopSeed: [string, string, string, number][] = [
+  ["국숫집 가", "국수", "/demo/noodles.jpg", 15_000],
+  ["카페 나", "카페", "/demo/cafe.jpg", 15_000],
+  ["호프 다", "주점", "/demo/shop-1.jpg", 25_000],
+  ["만둣집 라", "분식", "/demo/mandu.jpg", 12_000],
+  ["꽃집 마", "꽃", "/demo/flowers.jpg", 20_000],
+  ["반찬가게 바", "반찬", "/demo/market.jpg", 15_000],
+  ["분식집 사", "분식", "/demo/snacks.jpg", 12_000],
+  ["비빔밥집 아", "한식", "/demo/bibimbap.jpg", 20_000],
+  ["빵집 자", "빵", "/demo/shop-2.jpg", 15_000],
+  ["떡집 차", "떡", "/demo/market.jpg", 15_000],
+  ["칼국숫집 카", "국수", "/demo/noodles.jpg", 15_000],
+  ["카페 타", "카페", "/demo/cafe.jpg", 15_000],
+  ["순댓국집 파", "한식", "/demo/bibimbap.jpg", 20_000],
+  ["치킨집 하", "주점", "/demo/shop-1.jpg", 25_000],
+  ["과일가게 거", "과일", "/demo/market.jpg", 15_000],
 ];
+
+export const shops: Shop[] = shopSeed.map(([name, category, image, gachaThreshold], i) => {
+  const alley = alleys[Math.floor(i / 3)];
+  const list = devicesOf(alley.id);
+  return {
+    id: `s${String(i + 1).padStart(2, "0")}`,
+    name,
+    category,
+    alleyId: alley.id,
+    image,
+    gachaThreshold,
+    gachaStock: 20 - (i % 4) * 3,
+    givenThisQuarter: 18 + ((i * 11) % 30),
+    nearDeviceId: list[Math.floor(((i % 3) * 2 + 1) * list.length / 6)].id,
+  };
+});
 
 export function shopById(id: string) {
   return shops.find((s) => s.id === id);
 }
 
+export function shopsOf(alleyId: string) {
+  return shops.filter((s) => s.alleyId === alleyId);
+}
+
+// ───────── 주문(온라인 구매)
 export type OrderItem = { id: string; qty: number; price: number };
 export type Order = {
   id: string;
@@ -296,15 +446,15 @@ export type Order = {
   total: number;
 };
 
-/** 시연용 지난 주문(온라인 구매). 시민 화면에서 새로 산 것은 store.ts 가 더한다 */
+/** 시연용 지난 주문. 시민 화면에서 새로 산 것은 shared/demo/live-server.ts 가 더한다 */
 export const seedOrders: Order[] = [
   ["2026-12-02 21:14", "member", "정*원", [["g01", 2]]],
-  ["2026-12-04 20:41", "guest", "김*나", [["w02", 1]]],
+  ["2026-12-04 20:41", "guest", "김*나", [["w002", 1]]],
   ["2026-12-06 22:03", "member", "이*호", [["g04", 1], ["g10", 1]]],
   ["2026-12-09 19:52", "guest", "박*솔", [["g02", 1]]],
-  ["2026-12-11 21:37", "member", "최*린", [["w21", 1]]],
+  ["2026-12-11 21:37", "member", "최*린", [["w121", 1]]],
   ["2026-12-13 20:18", "member", "한*결", [["g07", 3]]],
-  ["2026-12-15 23:05", "guest", "오*은", [["w06", 1], ["g05", 1]]],
+  ["2026-12-15 23:05", "guest", "오*은", [["w206", 1], ["g05", 1]]],
   ["2026-12-17 21:49", "member", "윤*아", [["g03", 1]]],
 ].map(([at, mode, name, items], i) => {
   const lines = (items as [string, number][]).map(([id, qty]) => ({ id, qty, price: catalogItem(id)?.price ?? 0 }));
@@ -317,11 +467,13 @@ export const seedOrders: Order[] = [
   };
 });
 
-/** 다음 분기(2027년 1분기) 공모 접수 중 심사 대기·판정 예시 */
+// ───────── 다음 분기(2027년 1분기) 공모 접수
 export type Application = {
   id: string;
   name: string;
   kind: "exhibit" | "goods";
+  /** 지원한 골목 */
+  alleyId: string;
   claimedTrack?: Track;
   age: number;
   firstShow?: string;
@@ -330,32 +482,17 @@ export type Application = {
   note?: string;
 };
 export const applications: Application[] = [
-  { id: "p01", name: "하윤슬", kind: "exhibit", claimedTrack: "prep", age: 23, soloShows: 0, proof: "졸업예정증명서", note: "학내 졸업전만 있음(발표로 안 셈)" },
-  { id: "p02", name: "구도겸", kind: "exhibit", claimedTrack: "youth", age: 31, firstShow: "2025-05 단체전 「작은 방」", soloShows: 1, proof: "도록 PDF" },
-  { id: "p03", name: "마서윤", kind: "exhibit", claimedTrack: "youth", age: 41, firstShow: "2024-09 단체전", soloShows: 0, proof: "전시 안내 링크", note: "만 39세 초과" },
-  { id: "p04", name: "육지환", kind: "exhibit", claimedTrack: "youth", age: 29, firstShow: "2023-03 개인전", soloShows: 2, proof: "보도 링크", note: "개인전 2회(청년작가 아님)" },
-  { id: "p05", name: "석다인", kind: "exhibit", claimedTrack: "prep", age: 34, soloShows: 0, proof: "「발표 이력 없음」 확약서", note: "비전공" },
-  { id: "p06", name: "김하린", kind: "exhibit", claimedTrack: "youth", age: 22, firstShow: "2026-10 Light On Seoul 시범 분기", soloShows: 0, proof: "전시 확인서(서울시)", note: "예비작가에서 청년작가로 넘어옴" },
-  { id: "p07", name: "도하빈", kind: "goods", age: 27, soloShows: 0, proof: "상품 사진 3장", note: "자개 키링" },
-  { id: "p08", name: "선우림", kind: "goods", age: 25, soloShows: 0, proof: "상품 사진 4장", note: "보자기 파우치" },
+  { id: "p01", name: "하윤슬", kind: "exhibit", alleyId: "r1", claimedTrack: "prep", age: 23, soloShows: 0, proof: "졸업예정증명서", note: "학내 졸업전만 있음(발표로 안 셈)" },
+  { id: "p02", name: "구도겸", kind: "exhibit", alleyId: "r2", claimedTrack: "youth", age: 31, firstShow: "2025-05 단체전 「작은 방」", soloShows: 1, proof: "도록 PDF" },
+  { id: "p03", name: "마서윤", kind: "exhibit", alleyId: "r3", claimedTrack: "youth", age: 41, firstShow: "2024-09 단체전", soloShows: 0, proof: "전시 안내 링크", note: "만 39세 초과" },
+  { id: "p04", name: "육지환", kind: "exhibit", alleyId: "r4", claimedTrack: "youth", age: 29, firstShow: "2023-03 개인전", soloShows: 2, proof: "보도 링크", note: "개인전 2회(청년작가 아님)" },
+  { id: "p05", name: "석다인", kind: "exhibit", alleyId: "r5", claimedTrack: "prep", age: 34, soloShows: 0, proof: "「발표 이력 없음」 확약서", note: "비전공" },
+  { id: "p06", name: exhibitArtists[0].name, kind: "exhibit", alleyId: "r1", claimedTrack: "youth", age: 22, firstShow: "2026-10 Light On Seoul 시범 분기", soloShows: 0, proof: "전시 확인서(서울시)", note: "예비작가에서 청년작가로 넘어옴" },
+  { id: "p07", name: "도하빈", kind: "goods", alleyId: "r3", age: 27, soloShows: 0, proof: "상품 사진 3장", note: "자개 키링" },
+  { id: "p08", name: "선우림", kind: "goods", alleyId: "r4", age: 25, soloShows: 0, proof: "상품 사진 4장", note: "보자기 파우치" },
 ];
 
-/** 예산(골목 1곳·분기). 출처는 SPEC.md */
-export const budget = {
-  goboCount: 30,
-  goboEach: GOBO_COLOR,
-  goboTotal: 30 * GOBO_COLOR,
-  goboBw: 30 * 152_600,
-  /** 굿즈 키링 300개 + 굿즈 작가 30명(가정) 디자인료. 굿즈 작가 인원은 미정이고 시연 데이터는 12명 */
-  goodsRange: [3_410_000, 6_710_000] as const,
-  goodsArtistsAssumed: 30,
-  /** 한 번만: 장비 본체(1대 95만~350만 × 대수 범위) */
-  deviceOnce: [7_600_000, 52_500_000] as const,
-  /** 한 번만: 가챠 기계 1대(× 가게 수) */
-  gachaMachine: [500_000, 1_000_000] as const,
-};
-
-/** 서울 열린데이터광장 상권분석서비스, 2026년 2분기, 상권당·점포당 중앙값(본선 조사 R8) */
+/** 서울 열린데이터광장 상권분석서비스, 2026년 2분기, 상권당·점포당 중앙값(본선 조사) */
 export const openData = {
   source: "서울 열린데이터광장 상권분석서비스(추정매출 OA-15572 · 길단위인구 OA-15568 · 점포 OA-15577), 2026년 2분기",
   rows: [
