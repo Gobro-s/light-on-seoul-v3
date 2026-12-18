@@ -99,3 +99,8 @@ begin
   update shops set open = true where true;
   update control set demo_time = '20:59', started_at = now(), crowd = 0 where true;
 end $$;
+
+-- QR 화면 할인권은 "n% 할인"으로 보인다. 팀 시연 가게 중 금액 할인 3곳을 비율로 바꾼다(seed.sql과 같은 값).
+update shops set discount = '칼국수 10% 할인' where id = 1 and discount = '칼국수 1,000원 할인';
+update shops set discount = '떡볶이 15% 할인' where id = 3 and discount = '떡볶이 1,000원 할인';
+update shops set discount = '만두 20% 할인'   where id = 5 and discount = '만두 1판 500원 할인';
