@@ -56,7 +56,7 @@ export function Report() {
         ))}
       </div>
 
-      <dl className={s.stats}>
+      <dl className={`${s.stats} ${s.stats4}`}>
         <div className={s.stat}>
           <dt>QR 스캔</dt>
           <dd>{scanOf(pickedWorks.map((w) => w.id)).toLocaleString("ko-KR")}회</dd>
@@ -65,19 +65,13 @@ export function Report() {
         <div className={s.stat}>
           <dt>작품당 평균 스캔</dt>
           <dd>{Math.round(scanOf(pickedWorks.map((w) => w.id)) / pickedWorks.length).toLocaleString("ko-KR")}회</dd>
-          <small>{quarter.label}</small>
-        </div>
-        <div className={s.stat}>
-          <dt>작품 판매</dt>
-          <dd>{won(workSales)}</dd>
-          <small>{where} 작품 온라인 판매</small>
         </div>
         <div className={s.stat}>
           <dt>뽑기 지급</dt>
           <dd>{gacha.toLocaleString("ko-KR")}회</dd>
           <small>가게 {pickedShops.length}곳</small>
         </div>
-        <div className={`${s.stat} ${s.statWide}`}>
+        <div className={s.stat}>
           <dt>골목 개인전</dt>
           <dd>{solo.length}명</dd>
           <small>{solo.length ? `${quarter.soloWeeks} · QR 상위 작가` : "운영사가 우수작가를 확정하면 표시합니다"}</small>

@@ -17,6 +17,7 @@
 
 /* 숫자 칸 */
 .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.stats4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .stat { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
 .stat dt { display: flex; align-items: center; gap: 6px; font: var(--text-caption); color: var(--font-3); white-space: nowrap; }
 .stat dd { text-wrap: balance; margin: 0; font: var(--text-number); color: var(--font-1); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
@@ -98,6 +99,7 @@
 
 @container (max-width: 999px) {
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split, .splitEven { grid-template-columns: minmax(0, 1fr); }
   .evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -120,7 +122,7 @@
 .table { width: 100%; border-collapse: collapse; font: var(--text-table); }
 .table th, .table td { padding: 14px 12px; text-align: left; vertical-align: top; text-wrap: balance; }
 .table thead th { padding-top: 0; font: var(--text-caption-bold); color: var(--font-3); }
-.table tbody tr:nth-child(even) { background: var(--fill); }
+.table thead tr, .table tbody tr { border-bottom: 1px solid var(--divider); }
 .table tbody th { font-weight: var(--weight-regular); }
 .table small { margin-left: 4px; font: var(--text-small); color: var(--font-3); }
 .table .right { text-align: right; font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); }
@@ -135,8 +137,9 @@
 
 @container (max-width: 840px) {
   .table, .table thead, .table tbody, .table tfoot { display: block; }
-  .table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 8px 12px; padding: 12px; border-radius: var(--radius); }
+  .table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 8px 12px; padding: 12px; }
   .table thead { background: var(--sub-normal); border-radius: var(--radius); }
+  .table thead tr { border-bottom: 0; }
   .table tr > :is(th, td) { padding: 0; text-align: left; }
   .table tr > :nth-child(even) { text-align: right; }
   .table .rowLink { margin: 0; }

@@ -11,15 +11,10 @@ import s from "./ops.module.css";
 const bought = goods.reduce((sum, g) => sum + g.cityBought, 0);
 const perShop = bought / shops.length;
 
-/** 굿즈를 종류 순서대로 한 개씩 가게 15곳에 돌려 넣는 배분안: 종류마다 「가게 몇 곳에 몇 개」 */
-const plan = goods.map((g, gi) => {
-  const start = goods.slice(0, gi).reduce((sum, x) => sum + x.cityBought, 0);
-  const perShopCount = new Map<number, number>();
-  for (let k = start; k < start + g.cityBought; k++) perShopCount.set(k % shops.length, (perShopCount.get(k % shops.length) ?? 0) + 1);
-  const byQty = new Map<number, number>();
-  for (const n of perShopCount.values()) byQty.set(n, (byQty.get(n) ?? 0) + 1);
-  return [...byQty].sort((a, b) => b[0] - a[0]).map(([n, count]) => `${count}곳 ${n}개`).join(" · ");
-});
+// 종류마다 같은 수(kind)를 가게에 하나씩 돌려 넣으면 extra곳은 base+1개, 나머지는 base개
+const kind = goods[0].cityBought;
+const base = Math.floor(kind / shops.length);
+const extra = kind % shops.length;
 
 export function Gacha() {
   const { live } = useOpsLive();
@@ -146,21 +141,19 @@ export function Gacha() {
       <section className={s.card}>
         <div className={s.cardHead}>
           <h2>굿즈 배분안</h2>
-          <p>{bought}개 ÷ 가게 {shops.length}곳 = 한 곳 {perShop}개, 종류마다 가게를 돌며 하나씩 넣습니다</p>
+          <p>종류마다 {kind}개를 가게 {extra}곳에 {base + 1}개, {shops.length - extra}곳에 {base}개씩 넣습니다</p>
         </div>
         <div className={s.tableWrap}>
           <table className={s.table}>
             <thead>
-              <tr><th>굿즈</th><th>작가</th><th className={s.num}>가격</th><th className={s.num}>서울시 구매</th><th>가게 배분</th><th>상품 페이지</th></tr>
+              <tr><th>굿즈</th><th>작가</th><th className={s.num}>가격</th><th>상품 페이지</th></tr>
             </thead>
             <tbody>
-              {goods.map((g, i) => (
+              {goods.map((g) => (
                 <tr key={g.id}>
                   <td className={s.nowrap}><b className={s.strong}>{g.name}</b><span className={s.sub}>{g.type}</span></td>
                   <td className={s.nowrap}>{artistById(g.artistId)?.name}</td>
                   <td className={s.num}>{won(g.price)}</td>
-                  <td className={s.num}>{g.cityBought}개</td>
-                  <td className={s.nowrap}>{plan[i]}</td>
                   <td className={s.nowrap}><Link href={`/s/market/${g.id}`} target="_blank" className={s.link}>열기</Link></td>
                 </tr>
               ))}

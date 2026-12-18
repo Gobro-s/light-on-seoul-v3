@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   alleys, alleySource, deviceRule, devicesOf, PREP_SHARE, ROTATE_MIN, SLOTS_PER_DEVICE, worksPerAlley,
 } from "@/entities/bonseon/data";
-import { BarChart } from "@/features/admin/common/BarChart";
 import s from "@/features/admin/common/admin.module.css";
 
 const pct = (a: number, b: number) => `${Math.round((a / b) * 100)}%`;
@@ -72,45 +71,34 @@ export function AlleyTable() {
         </div>
       </section>
 
-      <div className={s.splitEven}>
-        <section className={s.card} aria-labelledby="rule-head">
-          <div className={s.cardHead}>
-            <h3 id="rule-head">장비와 작품 수 정하는 법</h3>
-            <p>골목 길이 하나로 장비 대수, 전시 작품 수, 갈래별 작가 수가 정해집니다</p>
-          </div>
-          <ol className={s.rules}>
-            <li>
-              <b>장비 대수</b>
-              <span>{deviceRule}</span>
-            </li>
-            <li>
-              <b>고보판</b>
-              <span>
-                장비 1대에 {SLOTS_PER_DEVICE}장, {ROTATE_MIN}분마다 바뀝니다
-              </span>
-            </li>
-            <li>
-              <b>전시 작품</b>
-              <span>장비 칸 수에서 마지막 장비의 두 칸(테마 안내, QR 안내)을 뺀 수</span>
-            </li>
-            <li>
-              <b>작가 갈래</b>
-              <span>
-                예비작가 {PREP_SHARE * 100}% · 청년작가 {100 - PREP_SHARE * 100}%
-              </span>
-            </li>
-          </ol>
-        </section>
-        <section className={s.card} aria-label="골목별 장비 대수">
-          <BarChart
-            title="골목별 장비 대수"
-            unit="대"
-            axis="골목"
-            bars={alleys.map((a) => ({ key: a.id, label: a.name, sub: `${a.lengthM}m`, value: devicesOf(a.id).length }))}
-            source={`장비 대수 규칙, ${deviceRule}`}
-          />
-        </section>
-      </div>
+      <section className={s.card} aria-labelledby="rule-head">
+        <div className={s.cardHead}>
+          <h3 id="rule-head">장비와 작품 수 정하는 법</h3>
+          <p>골목 길이 하나로 장비 대수, 전시 작품 수, 갈래별 작가 수가 정해집니다</p>
+        </div>
+        <ol className={s.rules}>
+          <li>
+            <b>장비 대수</b>
+            <span>{deviceRule}</span>
+          </li>
+          <li>
+            <b>고보판</b>
+            <span>
+              장비 1대에 {SLOTS_PER_DEVICE}장, {ROTATE_MIN}분마다 바뀝니다
+            </span>
+          </li>
+          <li>
+            <b>전시 작품</b>
+            <span>장비 칸 수에서 마지막 장비의 두 칸(테마 안내, QR 안내)을 뺀 수</span>
+          </li>
+          <li>
+            <b>작가 갈래</b>
+            <span>
+              예비작가 {PREP_SHARE * 100}% · 청년작가 {100 - PREP_SHARE * 100}%
+            </span>
+          </li>
+        </ol>
+      </section>
     </div>
   );
 }

@@ -105,7 +105,7 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
       <section className={s.section}>
         <div className={s.sectionHead}>
           <h2>오늘 지급 기록</h2>
-          <span className={s.muted}>{todayLog.length}회</span>
+          {todayLog.length > 0 && <span className={s.muted}>{todayLog.length}회</span>}
         </div>
         {todayLog.length ? (
           <ul className={s.rows}>

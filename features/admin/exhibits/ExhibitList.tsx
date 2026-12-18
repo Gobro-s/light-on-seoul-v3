@@ -71,7 +71,7 @@ export function ExhibitList() {
         <div className={s.sectionHead}>
           <h2 id="list-head">전시 작가 {list.length}명</h2>
           <p>
-            {quarter.label} {quarter.period} · 누르면 인쇄용 확인서가 열립니다
+            {quarter.period} · 누르면 인쇄용 확인서가 열립니다
           </p>
         </div>
         {list.length === 0 ? (

@@ -14,7 +14,7 @@ const steps = ["시안 확인", "발주", "입고", "설치"] as const;
 
 function stepText(step: number, plates: number, devices: number) {
   return [
-    `작가가 낸 작품 시안과 테마·QR 안내 2장, 모두 ${plates}장이 고보판 크기에 맞는지 확인합니다.`,
+    "작가가 낸 작품 시안과 안내 시안이 고보판 크기에 맞는지 확인합니다.",
     `서울시가 마련하는 고보판 ${plates}장을 제작처에 발주합니다.`,
     `들어온 고보판 ${plates}장을 장비 번호와 자리별로 나눕니다.`,
     `장비 ${devices}대에 ${SLOTS_PER_DEVICE}장씩 넣고 ${ROTATE_MIN}분마다 바뀌는지 확인합니다.`,

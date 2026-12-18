@@ -71,13 +71,13 @@ export function Today() {
             <h2>우수작가 후보</h2>
             <Link href="/admin/scans" className={s.link}>QR 집계</Link>
           </div>
-          <ol className={s.rows}>
+          <ol className={`${s.rows} ${s.lined}`}>
             {top.map(({ work, scans, index }, i) => {
               const artist = artistById(work.artistId);
               const picked = live.soloPicks.includes(work.id);
               return (
                 <li key={work.id} className={s.row}>
-                  <span className={s.rank}>{i + 1}</span>
+                  {i < 3 ? <Medal n={i + 1} /> : <span className={s.rank}>{i + 1}</span>}
                   <div className={s.grow}>
                     <div className={s.tags}>
                       <b className={s.strong}>{artist?.name}</b>
@@ -119,6 +119,18 @@ export function Today() {
         </div>
       </section>
     </div>
+  );
+}
+
+/** 1~3등 메달. 모양은 Figma 견본 그대로, 색은 tokens.css의 --medal-n */
+function Medal({ n }: { n: number }) {
+  return (
+    <svg className={s.medal} data-rank={n} width="32" height="44" viewBox="0 0 32 44" role="img" aria-label={`${n}등`}>
+      <path className={s.ribbon} d="M7 18H25V44L16 38.5L7 44Z" />
+      <circle className={s.disc} cx="16" cy="16" r="16" />
+      <circle className={s.ring} cx="16" cy="16" r="12.5" strokeWidth="2" />
+      <text x="16" y="16" dy="0.36em" textAnchor="middle" fontSize="17" fontWeight="900">{n}</text>
+    </svg>
   );
 }
 
