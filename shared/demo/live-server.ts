@@ -1,5 +1,5 @@
 import {
-  alleys, alleyById, applications, artistById, FEE, seedOrders, SLOTS_PER_DEVICE, works, workById, shops, shopById,
+  alleys, alleyById, applications, artistById, devices, FEE, seedOrders, SLOTS_PER_DEVICE, works, workById, shops, shopById,
   type Application, type Order, type OrderItem,
 } from "@/entities/bonseon/data";
 import { createAdminClient } from "@/shared/supabase/admin";
@@ -40,6 +40,8 @@ export type LiveState = {
   callOpen: boolean;
   /** 골목별 고보판 설치 단계(0~4, 4 = 설치 끝) */
   gobo: Record<string, number>;
+  /** 송출: 장비 ID → 그 장비에 건 통과 접수 ID(운영사가 고보판·장비 화면에서 건다) */
+  hung: Record<string, string>;
 };
 
 /** 시연 중 들어온 공모 접수. 운영사 심사 목록에 data.ts 접수와 함께 뜬다 */
@@ -73,6 +75,7 @@ export type LiveEvent = Stamp &
     | { type: "theme"; alleyId: string; theme: string }
     | { type: "openCall" }
     | { type: "gobo"; alleyId: string; step: number }
+    | { type: "hang"; deviceId: string; applicationId: string | null }
     | { type: "reset" }
   );
 
@@ -100,6 +103,7 @@ function initial(store: LiveState["store"]): LiveState {
     themes: Object.fromEntries(alleys.map((a) => [a.id, a.theme])),
     callOpen: false,
     gobo: {},
+    hung: {},
   };
 }
 
@@ -211,6 +215,23 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
       if (!alleyById(event.alleyId)) throw new Error("없는 골목입니다.");
       s.gobo = { ...s.gobo, [event.alleyId]: int(event.step, 4) };
       return s;
+    case "hang": {
+      const device = devices.find((d) => d.id === event.deviceId);
+      if (!device) throw new Error("없는 장비입니다.");
+      const hung = { ...(s.hung ?? {}) };
+      if (event.applicationId === null) {
+        delete hung[device.id];
+      } else {
+        const app = [...s.applications, ...applications].find((a) => a.id === event.applicationId);
+        if (!app || app.kind !== "exhibit") throw new Error("없는 전시 접수입니다.");
+        if (s.decisions[app.id] !== "pass") throw new Error("심사를 통과한 작품만 걸 수 있습니다.");
+        if (app.alleyId !== device.alleyId) throw new Error("지원한 골목의 장비에만 걸 수 있습니다.");
+        for (const [k, v] of Object.entries(hung)) if (v === app.id) delete hung[k];   // 한 접수는 장비 하나에만
+        hung[device.id] = app.id;
+      }
+      s.hung = hung;
+      return s;
+    }
     case "openCall":
       if (s.callOpen) return prev;
       s.callOpen = true;

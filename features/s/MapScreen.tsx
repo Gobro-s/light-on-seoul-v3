@@ -16,7 +16,7 @@ import {
   won,
   worksOf,
 } from "@/entities/bonseon/data";
-import { slideText, themeOf, thresholdOf, useLive } from "@/shared/demo/live";
+import { hungAt, slideText, themeOf, thresholdOf, useLive } from "@/shared/demo/live";
 import { Icon } from "@/shared/ui";
 import { AlleyMap } from "./AlleyMap";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
@@ -111,6 +111,19 @@ export function MapScreen() {
                       <span className={s.slide}>{slide && slideText(slide, live)}</span>
                       <b>{slide?.title}</b>
                       <span>{alley.name}</span>
+                    </div>
+                  );
+                }
+                // 운영사가 이 장비에 새로 건 작품(송출)이 있으면 그것을 비춘다. 아직 작품 상세 화면은 없어 누르지 않는 칸으로 둔다
+                const fresh = hungAt(d.id, slot, live);
+                if (fresh) {
+                  return (
+                    <div key={d.id} className={s.nowTile}>
+                      <Thumb src={fresh.image} round />
+                      <b>{fresh.title}</b>
+                      <span>
+                        {d.no}번 장비 · {fresh.name}
+                      </span>
                     </div>
                   );
                 }

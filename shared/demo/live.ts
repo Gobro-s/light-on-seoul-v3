@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { Alley, Shop } from "@/entities/bonseon/data";
+import { applications, type Alley, type Shop } from "@/entities/bonseon/data";
 import type { LiveApplication, LiveEvent, LiveState } from "./live-server";
 
 export type { LiveApplication, LiveEvent, LiveState };
@@ -68,6 +68,20 @@ export async function sendLive(event: LiveEvent): Promise<LiveState> {
   pushed++;
   publish(text);
   return shared!;
+}
+
+/**
+ * 송출: 이 장비에 운영사가 건 통과 작품이 있으면 그 작가 이름과 slot번째 작품 제목.
+ * 그림은 접수 때 파일을 공유 상태에 싣지 않으므로 예시 그림(public/s/art)을 쓴다.
+ */
+export function hungAt(deviceId: string, slot: number, live: LiveState | null) {
+  const id = live?.hung?.[deviceId];
+  if (!id) return null;
+  const app = [...(live?.applications ?? []), ...applications].find((a) => a.id === id);
+  if (!app) return null;
+  const sent = app as Partial<LiveApplication>;
+  const titles = sent.works?.map((w) => w.title) ?? (sent.title ? [sent.title] : []);
+  return { name: app.name, title: titles[(slot - 1) % titles.length] || "새 작품", image: `/s/art/${String(((slot - 1) % 18) + 1).padStart(2, "0")}.jpg` };
 }
 
 /** 서울시가 정한 골목 테마. 공유 상태를 읽기 전이면 데이터 값 */

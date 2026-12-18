@@ -3,10 +3,10 @@
 import Image from "next/image";
 import { useState } from "react";
 import {
-  alleys, artistById, deviceRule, devicesOf, ROTATE_MIN, SLOTS_PER_DEVICE, themeSlides, works, worksOf,
+  alleys, applications, artistById, deviceRule, devicesOf, ROTATE_MIN, SLOTS_PER_DEVICE, themeSlides, works, worksOf,
 } from "@/entities/bonseon/data";
-import { slideText, themeOf } from "@/shared/demo/live";
-import { Button, Chip, Icon, Stepper } from "@/shared/ui";
+import { hungAt, slideText, themeOf, type LiveApplication } from "@/shared/demo/live";
+import { Button, Chip, Dropdown, Icon, Stepper, Tag } from "@/shared/ui";
 import { useOpsLive } from "./model";
 import s from "./ops.module.css";
 
@@ -42,6 +42,24 @@ export function Gobo() {
       setBusy(false);
     }
   };
+
+  // 송출: 이 골목에 지원해 심사를 통과한 전시 작가. 장비 하나를 골라 작품 4점을 건다
+  const passed = [...live.applications, ...applications].filter((a) => a.kind === "exhibit" && a.alleyId === alleyId && live.decisions[a.id] === "pass");
+  const hungOn = (appId: string) => Object.entries(live.hung ?? {}).find(([, v]) => v === appId)?.[0];
+  const [pick, setPick] = useState<Record<string, string>>({});
+  const [hangError, setHangError] = useState("");
+  const hang = async (deviceId: string, applicationId: string | null) => {
+    setBusy(true);
+    setHangError("");
+    try {
+      await send({ type: "hang", deviceId, applicationId });
+    } catch (e) {
+      setHangError(e instanceof Error ? e.message : "걸지 못했습니다.");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const noOf = (deviceId: string) => String(list.find((d) => d.id === deviceId)?.no ?? "").padStart(2, "0");
 
   return (
     <div className={s.page}>
@@ -88,6 +106,44 @@ export function Gobo() {
 
       <section className={s.card}>
         <div className={s.cardHead}>
+          <h2>선정 작품 걸기</h2>
+          <p>심사를 통과한 작가의 작품 {SLOTS_PER_DEVICE}점을 장비 1대에 겁니다. 걸면 방문객 지도의 지금 비추는 작품에 바로 나옵니다.</p>
+        </div>
+        {passed.length ? (
+          <ul className={`${s.rows} ${s.lined}`}>
+            {passed.map((a) => {
+              const on = hungOn(a.id);
+              const target = pick[a.id] ?? list[0].id;
+              const titles = (a as Partial<LiveApplication>).works?.map((w) => `"${w.title}"`).join(" · ") ?? "시연 접수라 예시 작품 4점으로 겁니다";
+              return (
+                <li key={a.id} className={s.row}>
+                  <span className={s.grow}>
+                    <b>{a.name}</b>
+                    <span className={s.sub}>{titles}</span>
+                  </span>
+                  {on ? (
+                    <>
+                      <Tag tone="inverse">장비 {noOf(on)}에 송출 중</Tag>
+                      <Button mode="text" disabled={busy} onClick={() => hang(on, null)}>내리기</Button>
+                    </>
+                  ) : (
+                    <>
+                      <Dropdown aria-label={`${a.name} 작품을 걸 장비`} options={list.map((d) => ({ value: d.id, label: `장비 ${String(d.no).padStart(2, "0")}` }))} value={target} onChange={(e) => setPick({ ...pick, [a.id]: e.target.value })} />
+                      <Button disabled={busy} onClick={() => hang(target, a.id)}>걸기</Button>
+                    </>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className={s.plain}>아직 통과한 작가가 없습니다. 공모 심사에서 통과를 누르면 여기에 나옵니다.</p>
+        )}
+        {hangError && <p className={`${s.plain} ${s.gap}`} role="alert">{hangError}</p>}
+      </section>
+
+      <section className={s.card}>
+        <div className={s.cardHead}>
           <h2>장비별 배치표</h2>
           <p>장비 {list.length}대 × {SLOTS_PER_DEVICE}칸, 장비마다 작가 1명</p>
         </div>
@@ -96,11 +152,13 @@ export function Gobo() {
             <li key={d.id} className={s.device}>
               <div className={s.deviceHead}>
                 <b>장비 {String(d.no).padStart(2, "0")}</b>
-                <span className={s.sub}>{crewOf(d.id)} · {d.positionM}m 지점</span>
+                <span className={s.sub}>{hungAt(d.id, 1, live)?.name ?? crewOf(d.id)} · {d.positionM}m 지점</span>
               </div>
               <ol className={s.slots}>
                 {Array.from({ length: SLOTS_PER_DEVICE }, (_, i) => i + 1).map((slot) => {
-                  const work = works.find((w) => w.deviceId === d.id && w.slot === slot);
+                  const fresh = hungAt(d.id, slot, live);
+                  const base = works.find((w) => w.deviceId === d.id && w.slot === slot);
+                  const work = fresh && base ? { image: fresh.image, title: fresh.title } : base;
                   const guide = themeSlides.find((t) => t.deviceId === d.id && t.slot === slot);
                   return (
                     <li key={slot} className={s.slot}>
