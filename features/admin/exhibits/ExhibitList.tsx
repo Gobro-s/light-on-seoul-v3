@@ -50,11 +50,11 @@ export function ExhibitList() {
           </div>
         </div>
         <div className={s.filterRow}>
-          <span className={s.filterLabel}>갈래</span>
-          <div className={s.chips} role="group" aria-label="갈래">
+          <span className={s.filterLabel}>작가 구분</span>
+          <div className={s.chips} role="group" aria-label="작가 구분">
             {(["all", "prep", "youth"] as const).map((t) => (
               <Chip key={t} selected={track === t} onClick={reset(() => setTrack(t))}>
-                {t === "all" ? "전체" : trackLabel[t]}
+                {t === "all" ? "전체" : trackLabel[t].replace("작가", "")}
               </Chip>
             ))}
           </div>

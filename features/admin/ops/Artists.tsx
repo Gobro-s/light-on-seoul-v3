@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { alleyById, alleys, artistDevice, artists, FEE, feeDue, quarter, trackLabel, won, type Artist } from "@/entities/bonseon/data";
 import { Button, Chip, Dropdown, TextField } from "@/shared/ui";
 import { feePayers, feeTotal } from "./model";
@@ -17,6 +17,7 @@ export function Artists() {
   const [query, setQuery] = useState("");
   const [alleyId, setAlleyId] = useState("all");
   const [kind, setKind] = useState<(typeof kinds)[number]>("전체");
+  const kindLabel = useId();
   const [limit, setLimit] = useState(PAGE);
 
   const byFilter = (a: Artist, k: (typeof kinds)[number]) =>
@@ -57,12 +58,15 @@ export function Artists() {
             />
           </div>
         </div>
-        <div className={`${s.chips} ${s.gap}`}>
-          {kinds.map((k) => (
-            <Chip key={k} selected={kind === k} onClick={() => { setKind(k); setLimit(PAGE); }}>
-              {k}
-            </Chip>
-          ))}
+        <div className={`${s.chipField} ${s.gap}`} role="group" aria-labelledby={kindLabel}>
+          <span id={kindLabel} className={s.chipLabel}>작가 구분</span>
+          <div className={s.chips}>
+            {kinds.map((k) => (
+              <Chip key={k} selected={kind === k} onClick={() => { setKind(k); setLimit(PAGE); }}>
+                {k === "전체" ? k : k.replace(/\s?작가$/, "")}
+              </Chip>
+            ))}
+          </div>
         </div>
       </section>
 
