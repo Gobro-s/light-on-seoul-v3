@@ -43,6 +43,9 @@
 
 /* 좁은 화면에서도 모든 선택지를 보인다. */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 칩 줄 위 라벨: 입력칸 라벨(shared/ui .fieldLabel)과 같은 글자·간격 */
+.chipField { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.chipLabel { font: var(--text-body-bold); color: var(--font-2); }
 
 /* 관련 작품과 굿즈 */
 .strip {
