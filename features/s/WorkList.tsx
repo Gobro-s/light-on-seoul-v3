@@ -31,17 +31,14 @@ export function WorkList({ items = works, saleOnly = false }: { items?: readonly
         <div className={s.searchField}>
           <TextField
             label="작품·작가 찾기"
-            hint="예: 가로등"
+            placeholder="예: 가로등"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
           <span className={s.searchIcon}><Icon name="검색" /></span>
         </div>
-        <AlleyChips
-          value={alley}
-          onChange={setPicked}
-        />
+        <AlleyChips value={alley} all={false} onChange={(id) => setPicked(id === alley ? "all" : id)} />
       </div>
       <p className={s.caption} aria-live="polite">
         {alley === "all" ? "테마길 5곳" : alleyById(alley)?.name} {saleOnly ? "판매 중인 작품" : "작품"} {list.length}점

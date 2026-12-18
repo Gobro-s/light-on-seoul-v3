@@ -95,7 +95,7 @@
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .keyLine { display: inline-block; width: 18px; height: 5px; border-radius: var(--pill); background: var(--primary-3); }
 .keyShop { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--map-shop); }
-.stats { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 8px; margin: 0; padding: 16px 0 4px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 16px 0 4px; }
 .stats dt { font: var(--text-caption); color: var(--font-3); }
 .stats dd { margin: 2px 0 0; font: var(--text-subtitle); color: var(--font-1); white-space: nowrap; }
 .panel .row > svg { flex: none; color: var(--primary-4); }
@@ -163,14 +163,15 @@
 .empty { padding: 32px 20px; border-radius: var(--radius); background: var(--bg-1); color: var(--font-3); font: var(--text-body); text-align: center; }
 
 /* 구매 */
-/* 정렬: 오른쪽 위 글자 + 꺾쇠(상자 없음) */
-.marketTools { position: relative; display: flex; justify-content: flex-end; align-items: center; }
-.marketTools .sortSelect {
-  width: auto; min-height: var(--control-small); padding: 0 28px 0 8px; border: 0; background: none;
-  font: var(--text-body-bold); color: var(--font-1); text-align: right; text-align-last: right; appearance: none; cursor: pointer;
-}
-.marketTools .sortSelect:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius); }
-.marketTools svg { position: absolute; right: 0; color: var(--font-1); pointer-events: none; }
+/* 정렬: 오른쪽 위 글자 + 꺾쇠(상자 없음). 누르면 바텀시트 */
+.marketTools { display: flex; justify-content: flex-end; }
+.sortButton { display: inline-flex; align-items: center; gap: 4px; min-height: var(--control-small); padding: 0 0 0 8px; border: 0; background: none; font: var(--text-body-bold); color: var(--font-1); cursor: pointer; }
+.sortButton:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius-m); }
+.sortList { margin: 0; padding: 0; list-style: none; }
+.sortList li + li { border-top: 1px solid var(--line-1); }
+.sortList button { width: 100%; min-height: var(--control-large); padding: 0; border: 0; background: none; text-align: left; font: var(--text-body); color: var(--font-3); cursor: pointer; }
+.sortList button[aria-pressed="true"] { font: var(--text-body-bold); color: var(--font-1); }
+.sortList button:focus-visible { outline: 2px solid var(--primary-3); outline-offset: -2px; border-radius: var(--radius-m); }
 .goodsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
 .goodsCard { display: flex; flex-direction: column; height: 100%; gap: 4px; padding-bottom: var(--card-padding); background: var(--bg-1); color: var(--font-1); text-decoration: none; border-radius: var(--radius); }
 .goodsCard:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 4px; }
@@ -189,7 +190,10 @@
 .qty button:disabled { color: var(--font-disabled); cursor: default; }
 .qty button:focus-visible { outline: 2px solid var(--primary-3); }
 .qty output { min-width: 40px; text-align: center; font: var(--text-body-bold); }
-.inlineLink { color: var(--primary-4); font-weight: var(--weight-bold); }
+/* 장바구니 담기 토스트: 3초 뒤 사라진다. 휴대폰은 하단 메뉴 바로 위, PC는 화면 아래 */
+.toast { position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 20; transform: translateX(-50%); width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 12px 16px; border-radius: var(--radius-m); background: var(--font-1); color: var(--font-inverse); font: var(--text-body); }
+.toast a { color: inherit; font-weight: var(--weight-bold); }
+@media (min-width: 900px) { .toast { bottom: 24px; } }
 
 /* 장바구니·결제 */
 .checkout { display: flex; flex-direction: column; gap: 16px; }
@@ -211,12 +215,9 @@
 
 /* 가게 */
 .shopGrid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
-.shopHead { display: flex; gap: 16px; align-items: center; }
+.shopHead { display: flex; gap: 16px; align-items: flex-start; } /* 사진 위를 가게 이름 줄에 맞춘다 */
 .shopGrid li { scroll-margin-top: 88px; }
 .gachaLine { padding: 10px 14px; border-radius: var(--radius-m); background: var(--fill); font: var(--text-body-bold); color: var(--font-1); }
-.frontWorks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
-.frontWorks a { display: block; border-radius: 50%; }
-.frontWorks a:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
 
 @media (max-width: 359px) {
   .workGrid .row { flex-wrap: wrap; }

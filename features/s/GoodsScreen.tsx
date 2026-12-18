@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { artistById, goods, goodsById, shops, won } from "@/entities/bonseon/data";
 import { thresholdOf, useLive } from "@/shared/demo/live";
 import { Button } from "@/shared/ui";
@@ -16,7 +16,12 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
   const inCart = (useCart() ?? []).find((l) => l.id === item.id)?.qty ?? 0;
   const max = maxQty(item.id) - inCart;
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
+  const [added, setAdded] = useState(0); // 담은 횟수. 바뀔 때마다 토스트를 3초 띄웠다가 지운다
+  useEffect(() => {
+    if (!added) return;
+    const t = setTimeout(() => setAdded(0), 3000);
+    return () => clearTimeout(t);
+  }, [added]);
   const live = useLive();
   const minThreshold = Math.min(...shops.map((sh) => thresholdOf(sh, live)));
 
@@ -48,15 +53,15 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
               onClick={() => {
                 addToCart(item.id, qty, maxQty(item.id));
                 setQty(1);
-                setAdded(true);
+                setAdded((n) => n + 1);
               }}
             >
               {max < 1 ? "더 담을 수 없습니다" : `장바구니 담기 ${won(item.price * qty)}`}
             </Button>
-            {added && (
-              <p className={s.notice}>
+            {added > 0 && (
+              <p className={s.toast} role="status">
                 장바구니에 담았습니다.{" "}
-                <Link href="/s/cart" className={s.inlineLink}>
+                <Link href="/s/cart">
                   장바구니 보기
                 </Link>
               </p>

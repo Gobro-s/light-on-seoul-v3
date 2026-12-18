@@ -20,13 +20,17 @@ type Props = {
 // 외부 스크립트에서 사용하는 API만 정의한다.
 type LatLng = { lat(): number; lng(): number };
 type Bounds = { extend: (location: LatLng) => void };
-type MapView = {
+export type MapView = {
+  getZoom(): number;
+  setZoom(zoom: number): void;
   fitBounds(bounds: Bounds, options: { top: number; left: number; bottom: number; right: number }): void;
   setSize(size: object): void;
   destroy(): void;
 };
-type Overlay = { setMap(map: MapView | null): void; setOptions(options: object): void };
-type Maps = {
+export type Overlay = { setMap(map: MapView | null): void; setOptions(options: object): void };
+export type Maps = {
+  Position: { TOP_RIGHT: number };
+  Polygon: new (options: object) => Overlay;
   Map: new (element: HTMLElement, options: object) => MapView;
   LatLng: new (lat: number, lng: number) => LatLng;
   LatLngBounds: new () => Bounds;
@@ -40,12 +44,12 @@ type Maps = {
   };
 };
 
-const clientId = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID?.trim();
-const authError = "los:naver-auth-error";
+export const clientId = process.env.NEXT_PUBLIC_NAVER_MAP_CLIENT_ID?.trim();
+export const authError = "los:naver-auth-error";
 let sdk: Promise<Maps> | undefined;
 let denied = false;
 
-function loadMaps() {
+export function loadMaps() {
   if (sdk) return sdk;
   const win = window as Window & { naver?: { maps?: Maps }; navermap_authFailure?: () => void };
   sdk = new Promise<Maps>((resolve, reject) => {
