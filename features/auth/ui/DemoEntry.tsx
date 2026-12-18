@@ -24,10 +24,8 @@ export function DemoHome() {
           {ROLES.map((r) => {
             const body = (
               <>
-                <b>
-                  {r.name}
-                  <small>{r.kind}</small>
-                </b>
+                <small>{r.kind}</small>
+                <b>{r.name}</b>
                 <span>{r.text}</span>
               </>
             );

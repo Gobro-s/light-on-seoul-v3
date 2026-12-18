@@ -11,6 +11,19 @@
 }
 .nowrap { white-space: nowrap; }
 
+/* 홈에서는 각 구역 위쪽의 카드 패딩과 묶음 간격이 겹치지 않게 합니다. */
+.root main:has(.home) { padding-top: var(--space-16); }
+.homeStack { display: flex; flex-direction: column; min-width: 0; gap: var(--space-12); }
+.home .cols { row-gap: var(--space-12); }
+.home section { padding-block: 0 var(--space-16); }
+.home .rotation { padding-block: var(--space-8); }
+
+/* 첫 작품 행에 이미 위쪽 여백이 있습니다. */
+.root main:has(.workLead) { padding-top: var(--space-4); }
+.root .workLead { padding-top: 0; }
+.root .compactSection { gap: var(--space-8); }
+.compactSection > div { padding-top: 0; }
+
 /* 골목·갈래 선택: 선택 상태와 입력 동작을 유지합니다. */
 .choices { display: grid; gap: var(--space-8); }
 .choice {
@@ -43,15 +56,26 @@
 .fileBtn:focus-within { outline: calc(var(--space-4) / 2) solid var(--primary-3); outline-offset: calc(var(--space-4) / 2); border-radius: var(--radius-m); }
 .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--control-medium) * 3)), 1fr)); gap: var(--space-8); }
 
-/* 휴대폰은 하단 메뉴 위, PC와 비회원은 화면 아래에 붙습니다. */
+/* 휴대폰에서는 요약을 다 읽을 수 있도록 하단 메뉴와 고정 버튼의 자리를 비웁니다. */
+.applyLayout {
+  --action-height: calc(var(--control-large) + var(--space-24));
+  --nav-height: calc(var(--action-height) + env(safe-area-inset-bottom));
+  padding-bottom: var(--action-height);
+}
+.applyLayout.guest { --nav-height: 0px; padding-bottom: calc(var(--action-height) + env(safe-area-inset-bottom)); }
+.applyLayout :is(input, textarea, button) { scroll-margin-bottom: calc(var(--action-height) + var(--nav-height)); }
 .actions {
-  position: sticky; bottom: calc(var(--control-large) + var(--space-24) + env(safe-area-inset-bottom)); z-index: 5;
-  display: flex; gap: var(--space-8); padding: var(--space-12) 0; background: var(--bg-3);
+  position: fixed; inset: auto 0 var(--nav-height); z-index: 5;
+  display: flex; gap: var(--space-8); padding: var(--space-12) var(--space-16); background: var(--bg-3);
 }
 .actions > * { flex: 1; }
 .actions > :first-child:not(:only-child) { flex: 0 0 34%; }
-.guest .actions { bottom: 0; }
-@media (min-width: 900px) { .actions { bottom: 0; } }
+.guest .actions { padding-bottom: calc(var(--space-12) + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) {
+  .applyLayout, .applyLayout.guest { padding-bottom: 0; --nav-height: 0px; }
+  .applyLayout > aside { grid-column: 2; grid-row: 1 / span 2; }
+  .actions, .guest .actions { position: sticky; inset: auto 0 0; padding: var(--space-12) 0; }
+}
 
 /* 공용 안내 띠에 아이콘과 동작만 배치합니다. */
 .notice { display: flex; align-items: flex-start; gap: var(--space-12); }

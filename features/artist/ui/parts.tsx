@@ -2,9 +2,9 @@ import type { ReactNode } from "react";
 import { look, Icon, type IconName } from "@/shared/ui";
 import s from "../artist.module.css";
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children, compact = false }: { title: string; children: ReactNode; compact?: boolean }) {
   return (
-    <section className={look.stack} aria-label={title}>
+    <section className={`${look.stack} ${compact ? s.compactSection : ""}`} aria-label={title}>
       <h2 className={look.h2}>{title}</h2>
       <div className={look.card}>{children}</div>
     </section>

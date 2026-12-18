@@ -19,6 +19,7 @@
 
 /* 카드 */
 .card { min-width: 0; display: flex; flex-direction: column; gap: 12px; padding: var(--card-padding) 0; border-bottom: 1px solid var(--line-1); border-radius: 0; background: var(--bg-1); }
+.card.lookup { padding-top: 0; }
 .cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .notice { text-wrap: balance; padding: 16px 12px; border: 1px solid var(--notice-line); border-radius: var(--radius-m); background: var(--primary-1); color: var(--primary-4); font: var(--text-caption); }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }

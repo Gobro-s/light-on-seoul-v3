@@ -47,7 +47,7 @@ export function MyScreen() {
 
   return (
     <CitizenPage title="마이" tab="마이">
-      <section className={s.card} aria-labelledby="lookup">
+      <section className={`${s.card} ${s.lookup}`} aria-labelledby="lookup">
         <h2 id="lookup" className={s.h3}>
           주문 조회
         </h2>

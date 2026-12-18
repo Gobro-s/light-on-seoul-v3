@@ -24,7 +24,7 @@ export function Home() {
   return (
     <ArtistShell title="홈" active="홈">
       {({ artist, live }) => (
-        <>
+        <div className={`${s.home} ${s.homeStack}`}>
           <section className={look.card} aria-label="작가">
             <div className={look.cardHead}>
               <h3 className={look.h3}>작가</h3>
@@ -35,7 +35,7 @@ export function Home() {
             </Person>
           </section>
           {artist.kind === "goods" ? <GoodsHome artist={artist} live={live} /> : <ExhibitHome artist={artist} live={live} />}
-        </>
+        </div>
       )}
     </ArtistShell>
   );
@@ -55,7 +55,7 @@ function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null 
 
   return (
     <div className={s.cols}>
-      <div className={look.stack}>
+      <div className={s.homeStack}>
         <section className={look.card} aria-label="전시 자리">
           <div className={look.cardHead}>
             <h3 className={look.h3}>{alley.name}</h3>
@@ -73,8 +73,8 @@ function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null 
             <Row k="골목 시작에서" v={`${device.positionM}m`} />
             <Row k="작품" v={`${mine.length}점`} />
           </dl>
-          <p className={look.notice}>
-            장비 1대를 혼자 씁니다. 내 작품 {mine.length}점이 {ROTATE_MIN}분마다 바뀌며 비춥니다.
+          <p className={`${look.notice} ${s.rotation}`}>
+            내 작품 {mine.length}점을 {ROTATE_MIN}분마다 바꿔 비춥니다.
             {mine.length < SLOTS_PER_DEVICE && " 남은 칸은 골목 테마와 QR 안내입니다."}
           </p>
         </section>
@@ -92,7 +92,7 @@ function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null 
         </section>
       </div>
 
-      <div className={look.stack}>
+      <div className={s.homeStack}>
         <section className={look.card} aria-label="골목 개인전">
           <div className={look.cardHead}>
             <h3 className={look.h3}>골목 개인전</h3>
@@ -130,7 +130,7 @@ function GoodsHome({ artist, live }: { artist: Artist; live: LiveState | null })
 
   return (
     <div className={s.cols}>
-      <div className={look.stack}>
+      <div className={s.homeStack}>
         <section className={look.card} aria-label="내 상품">
           <div className={look.cardHead}>
             <h3 className={look.h3}>내 상품</h3>
@@ -150,7 +150,7 @@ function GoodsHome({ artist, live }: { artist: Artist; live: LiveState | null })
           <p className={look.caption}>서울시가 {item.cityBought}개를 사서 가게 뽑기에 넣었습니다. 손님이 가게에서 정한 금액 이상 사면 뽑기 1회를 받습니다.</p>
         </section>
       </div>
-      <div className={look.stack}>
+      <div className={s.homeStack}>
         <section className={look.card} aria-label="판매액">
           <div className={look.cardHead}>
             <h3 className={look.h3}>{quarter.label} 판매액</h3>
