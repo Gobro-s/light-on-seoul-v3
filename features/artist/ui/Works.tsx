@@ -51,7 +51,7 @@ function WorkItem({ work, live }: { work: Work; live: LiveState | null }) {
   return (
     <div className={s.cols}>
       <div className={look.stack}>
-        <section className={look.card} aria-label="작품">
+        <section className={`${look.card} ${s.workLead}`} aria-label="작품">
           <ul className={look.rows}>
             <ListRow image={work.image} round title={`"${work.title}"`} sub={work.medium} end={<Tag tone="accent">전시 중</Tag>} />
           </ul>
