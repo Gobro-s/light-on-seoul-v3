@@ -1,0 +1,98 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { artistById, devices, ROTATE_SEC, trackLabel, won, works } from "@/entities/bonseon/data";
+import { Button } from "@/shared/ui";
+import { ShopPage, type ShopCtx } from "./ShopPage";
+import { useNowSec } from "./store";
+import s from "./shop.module.css";
+
+export function Home() {
+  return (
+    <ShopPage title="우리 가게" tab="홈">
+      {(ctx) => <HomeBody {...ctx} />}
+    </ShopPage>
+  );
+}
+
+function HomeBody({ shop, alley, threshold, given, stock }: ShopCtx) {
+  const now = useNowSec();
+  const device = devices.find((d) => d.id === shop.nearDeviceId)!;
+  const slides = works.filter((w) => w.deviceId === device.id).sort((a, b) => a.slot - b.slot);
+  // 장비는 10초마다 다음 칸으로 넘어간다. 벽시계로 계산해 어느 기기에서 봐도 같은 작품
+  const work = slides[Math.floor(now / ROTATE_SEC) % slides.length];
+  const artist = artistById(work.artistId)!;
+
+  return (
+    <div className={s.cols}>
+      <section className={`${s.shopCard} ${s.areaShop}`}>
+        <span className={s.thumb}>
+          <Image src={shop.image} alt="" fill sizes="56px" />
+        </span>
+        <div className={s.pickText}>
+          <strong>{shop.name}</strong>
+          <span>
+            {shop.category} · {alley.name} · {alley.dong}
+          </span>
+        </div>
+      </section>
+
+      <section className={`${s.section} ${s.areaFloor}`}>
+        <div className={s.sectionHead}>
+          <h2>지금 가게 앞 바닥</h2>
+          <span className={s.muted}>다음 작품까지 {ROTATE_SEC - (now % ROTATE_SEC)}초</span>
+        </div>
+        <div className={s.floor}>
+          <div className={s.gobo}>
+            {slides.map((w) => (
+              <Image key={w.id} src={w.image} alt={w.id === work.id ? w.title : ""} fill sizes="240px" data-on={w.id === work.id || undefined} />
+            ))}
+          </div>
+          <div className={s.floorText}>
+            <strong>{work.title}</strong>
+            <span>
+              {artist.name} · {artist.track ? trackLabel[artist.track] : "작가"}
+            </span>
+          </div>
+          <ol className={s.dots} aria-label={`${device.no}번 장비 ${slides.length}칸 중 ${work.slot}번째`}>
+            {slides.map((w) => (
+              <li key={w.id} aria-current={w.id === work.id || undefined} />
+            ))}
+          </ol>
+        </div>
+        <p className={s.muted}>
+          가게 앞 {device.no}번 장비가 작품 {slides.length}점을 {ROTATE_SEC}초마다 바꿔 비춥니다. 골목 테마는 「{alley.theme}」입니다.
+        </p>
+        <Link href="/shop/exhibit" className={s.more}>
+          우리 골목 전시 보기
+        </Link>
+      </section>
+
+      <section className={`${s.section} ${s.areaGacha}`}>
+        <h2>뽑기</h2>
+        <dl className={s.stats}>
+          <div>
+            <dt>남은 재고</dt>
+            <dd>{stock === null ? "…" : `${stock}개`}</dd>
+          </div>
+          <div>
+            <dt>이번 분기 지급</dt>
+            <dd>{given === null ? "…" : `${given}회`}</dd>
+          </div>
+          <div>
+            <dt>기준 금액</dt>
+            <dd>{won(threshold)}</dd>
+          </div>
+        </dl>
+        <p className={s.muted}>손님이 {won(threshold)} 이상 사면 뽑기 1회를 드립니다. 굿즈는 서울시가 사서 넣어 줍니다.</p>
+        <Button href="/shop/gacha" size="large" full>
+          뽑기 지급하기
+        </Button>
+        <Link href="/shop/stock" className={s.more}>
+          재고 보기
+        </Link>
+      </section>
+    </div>
+  );
+}
