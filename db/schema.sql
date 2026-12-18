@@ -58,6 +58,7 @@ create table artworks (                          -- 장비로 송출해 비추�
   medium       text not null default '이미지' check (medium in ('이미지', '영상')),
   image_url    text not null,                    -- 그림. 영상 작품은 첫 장면(대표 그림)
   video_url    text check (medium <> '영상' or video_url is not null),  -- 영상 작품의 파일 주소
+  portfolio_url text check (portfolio_url ~ '^(https://|/)'),  -- 작가 포트폴리오. 작가가 배포한 웹 주소, 또는 관리자가 PDF를 올린 주소
   description  jsonb not null default '{}',      -- {"ko","en","ja","zh"}
   verdict      text not null check (verdict in ('pass', 'unchecked')),  -- 걸린 작품은 저장하지 않는다
   created_at   timestamptz not null default now()
@@ -182,6 +183,7 @@ alter table control           enable row level security;
 
 revoke all on shops, calls, artworks, surfaces, applications, goods, shop_applications, visits, coupons, control from anon, authenticated;
 grant select on alleys, light_routes, shops, calls, artworks, surfaces, goods, control to anon, authenticated;
+grant update (portfolio_url) on artworks to authenticated;   -- 관리자가 포트폴리오 주소를 넣는다
 grant select on applications, shop_applications, visits, coupons to authenticated;
 grant update (open)                          on shops        to authenticated;
 grant insert (kind, title, theme, alley, starts_on, ends_on, deadline, slots) on calls to authenticated;
@@ -203,6 +205,7 @@ create policy read_all  on shops    for select using (true);
 create policy read_all  on calls    for select using (true);
 create policy read_all  on surfaces for select using (true);
 create policy read_all  on control  for select using (true);
+create policy admin_portfolio on artworks for update using (auth_role() = 'admin');
 create policy read_hung on artworks for select
   using (artist_id = auth.uid() or auth_role() = 'admin' or exists (select 1 from surfaces s where s.artwork_id = artworks.id));
 -- 굿즈: 만든 사람과 관리자는 다 보고, 방문객은 가게에 놓인 것만 본다.
@@ -370,4 +373,4 @@ grant execute on function submit_application to service_role;
 -- ───────── 실시간과 저장소
 alter publication supabase_realtime add table shops, surfaces, control, visits, coupons, goods;
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-  values ('artworks', 'artworks', true, 52428800, array['image/jpeg', 'image/png', 'video/mp4']);   -- 작품 그림·영상(50MB까지)과 굿즈 그림
+  values ('artworks', 'artworks', true, 52428800, array['image/jpeg', 'image/png', 'video/mp4', 'application/pdf']);   -- 작품 그림·영상(50MB까지), 포트폴리오 PDF, 굿즈 그림

@@ -55,6 +55,13 @@ await ok("작품은 그림·영상뿐: 영상은 파일 주소가 있어야 하�
   await assert.rejects(db.query("insert into artworks (title, artist_name, medium, image_url, verdict) values ('a','a','조명','a','pass')"), /check/);
   await assert.rejects(db.query(`insert into surfaces (id, alley, seq, reflectance, limit_cd, points) values (99, '창동 골목 1', 1, 0.4, 25, '[1,2,3,4]')`), /unique|duplicate/);
 });
+await ok("포트폴리오 주소는 관리자만 넣고, https나 사이트 안 주소만 된다", async () => {
+  assert.equal(await as("artist1", "update artworks set portfolio_url = 'https://a.kr' where id = 1"), 0);
+  assert.equal(await as("admin", "update artworks set portfolio_url = 'https://a.kr' where id = 2"), 1);
+  await denied("admin", "update artworks set title = 'x' where id = 2");
+  await assert.rejects(db.query("update artworks set portfolio_url = 'javascript:alert(1)' where id = 2"), /check/);
+  await db.query("update artworks set portfolio_url = null where id = 2");
+});
 await ok("감광 배율은 휘도 상한을 넘지 않게 계산된다", async () => {
   for (const s of await as("anon", "select * from surfaces where artwork_id is not null")) {
     const want = Math.min(1, s.limit_cd * Math.PI * s.width * s.height / (s.lumens * s.apl * s.reflectance));
