@@ -1,4 +1,6 @@
-import type { ReactNode } from "react";
+"use client";
+
+import { useEffect, useRef, type ReactNode } from "react";
 import Link from "next/link";
 import { Icon, type IconName } from "./icons";
 import s from "./web.module.css";
@@ -19,6 +21,16 @@ export function WebShell({ who, nav, active, title, actions, children }: {
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  // 좁은 폭(가로 메뉴)에서 지금 메뉴가 화면 밖이면 가운데로 넘긴다
+  const navRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = navRef.current;
+    const item = nav?.querySelector('[aria-current="page"]');
+    if (!nav || !item || nav.scrollWidth <= nav.clientWidth) return;
+    const n = nav.getBoundingClientRect();
+    const i = item.getBoundingClientRect();
+    nav.scrollLeft += i.left - n.left - (n.width - i.width) / 2;
+  }, [active]);
   return (
     <div className={s.shell}>
       <aside className={s.side}>
@@ -26,7 +38,7 @@ export function WebShell({ who, nav, active, title, actions, children }: {
           <b>Light On Seoul</b>
           <small>{who}</small>
         </Link>
-        <nav className={s.nav} aria-label={`${who} 메뉴`}>
+        <nav ref={navRef} className={s.nav} aria-label={`${who} 메뉴`}>
           {nav.map((item) => (
             <Link key={item.href} href={item.href} className={s.navItem} aria-current={item.href === active ? "page" : undefined}>
               <Icon name={item.icon} size={22} />
