@@ -1,0 +1,64 @@
+/* 방문객 화면(features/s/s.module.css)의 모양을 가게·작가 화면도 같은 값으로 쓰도록 옮긴 것.
+   값을 바꿀 때는 features/s/s.module.css 도 같이 바꿉니다. 면 구분은 선 대신 명도(연회색 바탕 위 흰 카드)와 간격 */
+
+/* 화면 묶음: 묶음 사이 24, 넓은 화면 32 */
+.stack { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.stack p, .card p { margin: 0; }
+
+/* 글자 */
+.h2 { margin: 0; font: var(--text-title); color: var(--font-1); }
+.h3 { margin: 0; font: var(--text-subtitle); color: var(--font-1); }
+.sub { font: var(--text-body); color: var(--font-3); }
+.body { font: var(--text-body); color: var(--font-2); }
+.caption { font: var(--text-caption); color: var(--font-3); }
+.small { font: var(--text-small); color: var(--font-4); }
+.more {
+  display: inline-flex; align-items: center; min-height: 44px; flex: none;
+  font: var(--text-caption-bold); color: var(--primary-3); text-decoration: none; white-space: nowrap;
+}
+.more:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius); }
+.lines { white-space: pre-line; text-wrap: balance; }
+.titleBlock { display: flex; flex-direction: column; gap: 4px; }
+
+/* 카드 */
+.card { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
+.cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.notice { text-wrap: balance; padding: 12px 16px; border-radius: var(--radius); background: var(--primary-1); color: var(--primary-4); font: var(--text-caption); }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.facts > :only-child, .facts > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.facts dt { font: var(--text-caption); color: var(--font-3); }
+.facts dd { margin: 2px 0 0; font: var(--text-body-bold); color: var(--font-1); }
+
+/* 그림 */
+.thumb { position: relative; display: block; flex: none; width: 100%; aspect-ratio: 1; overflow: hidden; border-radius: var(--radius); background: var(--bg-3); }
+.thumb img { object-fit: cover; }
+.thumbRound { border-radius: 50%; }
+
+/* 고보 무대: 어두운 4:3 바닥에 둥근 작품, 아래 오른쪽 캡션 */
+.gobo { display: flex; flex-direction: column; gap: 8px; margin: 0; }
+.goboStage { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--surface-dark); }
+.goboLight { display: block; width: 66%; max-width: 320px; }
+.gobo figcaption { text-align: end; font: var(--text-caption); color: var(--font-3); }
+
+/* 사람: 아바타 + 이름 */
+.artist .caption, .rowText > span, .rowText b { text-wrap: balance; }
+.artist { display: flex; align-items: center; gap: 12px; }
+.artist b { font: var(--text-subtitle); }
+.avatar {
+  display: grid; place-items: center; flex: none; width: var(--control-medium); aspect-ratio: 1;
+  border-radius: var(--pill); background: var(--fill); color: var(--font-3);
+}
+
+/* 목록 줄: 썸네일 + 굵은 제목 + 회색 한 줄, 링크면 오른쪽 화살표 */
+.rows { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 0; color: var(--font-1); text-decoration: none; border-radius: var(--radius); }
+.row:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
+.row > svg { flex: none; color: var(--primary-4); }
+.rowText { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.rowText b { font: var(--text-body-bold); }
+.rowText > span { font: var(--text-caption); color: var(--font-3); }
+.rowEnd { flex: none; font: var(--text-body-bold); color: var(--font-1); text-align: end; }
+
+@media (min-width: 900px) {
+  .stack { gap: var(--section-gap); }
+}

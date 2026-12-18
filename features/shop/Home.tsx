@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { artistById, devices, leftLabel, ROTATE_MIN, ROTATE_SEC, trackLabel, won, works } from "@/entities/bonseon/data";
-import { Button } from "@/shared/ui";
+import { Button, GoboStage, Person, Tag, Thumb, look } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import { useNowSec } from "./store";
 import s from "./shop.module.css";
@@ -25,53 +25,56 @@ function HomeBody({ shop, alley, threshold, given, stock }: ShopCtx) {
   const artist = artistById(work.artistId)!;
 
   return (
-    <div className={s.cols}>
-      <section className={`${s.shopCard} ${s.areaShop}`}>
-        <span className={s.thumb}>
-          <Image src={shop.image} alt="" fill sizes="56px" />
-        </span>
-        <div className={s.pickText}>
-          <strong>{shop.name}</strong>
-          <span>
-            {shop.category} · {alley.name} · {alley.dong}
-          </span>
+    <div className={`${look.stack} ${s.cols}`}>
+      <section className={`${look.card} ${s.areaShop}`}>
+        <div className={s.shopHead}>
+          <Thumb src={shop.image} size="list" />
+          <div className={look.titleBlock}>
+            <h2 className={look.h2}>{shop.name}</h2>
+            <p className={look.caption}>
+              {shop.category} · {alley.name} · {alley.dong}
+            </p>
+          </div>
         </div>
       </section>
 
-      <section className={`${s.section} ${s.areaFloor}`}>
-        <div className={s.sectionHead}>
-          <h2>지금 가게 앞 바닥</h2>
-          <span className={s.muted}>다음 작품까지 {leftLabel(ROTATE_SEC - (now % ROTATE_SEC))}</span>
-        </div>
-        <div className={s.floor}>
-          <div className={s.gobo}>
+      <section className={`${look.stack} ${s.areaFloor}`}>
+        <h2 className={look.h2}>지금 가게 앞 바닥</h2>
+        <GoboStage caption={<>다음 작품까지 {leftLabel(ROTATE_SEC - (now % ROTATE_SEC))}</>}>
+          <span className={`${look.thumb} ${look.thumbRound} ${s.goboSlides}`}>
             {slides.map((w) => (
               <Image key={w.id} src={w.image} alt={w.id === work.id ? w.title : ""} fill sizes="240px" data-on={w.id === work.id || undefined} />
             ))}
+          </span>
+        </GoboStage>
+        <ol className={s.dots} aria-label={`${device.no}번 장비 ${slides.length}칸 중 ${work.slot}번째`}>
+          {slides.map((w) => (
+            <li key={w.id} aria-current={w.id === work.id || undefined} />
+          ))}
+        </ol>
+        <div className={look.card}>
+          <div className={look.cardHead}>
+            <h3 className={look.h3}>작가</h3>
+            <Tag tone="inverse">{artist.track ? trackLabel[artist.track] : "작가"}</Tag>
           </div>
-          <div className={s.floorText}>
-            <strong>{work.title}</strong>
-            <span>
-              {artist.name} · {artist.track ? trackLabel[artist.track] : "작가"}
-            </span>
-          </div>
-          <ol className={s.dots} aria-label={`${device.no}번 장비 ${slides.length}칸 중 ${work.slot}번째`}>
-            {slides.map((w) => (
-              <li key={w.id} aria-current={w.id === work.id || undefined} />
-            ))}
-          </ol>
+          <Person name={artist.name}>
+            <p className={look.caption}>「{work.title}」</p>
+          </Person>
+          <p className={look.caption}>
+            가게 앞 {device.no}번 장비가 {artist.name} 작가의 작품 {slides.length}점을 {ROTATE_MIN}분마다 바꿔 비춥니다. 골목 테마는 「{alley.theme}」입니다.
+          </p>
+          <Link href="/shop/exhibit" className={look.more}>
+            우리 골목 전시 보기
+          </Link>
         </div>
-        <p className={s.muted}>
-          가게 앞 {device.no}번 장비가 {artist.name} 작가의 작품 {slides.length}점을 {ROTATE_MIN}분마다 바꿔 비춥니다. 골목 테마는 「{alley.theme}」입니다.
-        </p>
-        <Link href="/shop/exhibit" className={s.more}>
-          우리 골목 전시 보기
-        </Link>
       </section>
 
-      <section className={`${s.section} ${s.areaGacha}`}>
-        <h2>뽑기</h2>
-        <dl className={s.stats}>
+      <section className={`${look.card} ${s.areaGacha}`}>
+        <div className={look.cardHead}>
+          <h3 className={look.h3}>뽑기</h3>
+          <Link href="/shop/stock" className={look.more}>재고 보기</Link>
+        </div>
+        <dl className={look.facts}>
           <div>
             <dt>남은 재고</dt>
             <dd>{stock === null ? "…" : `${stock}개`}</dd>
@@ -85,13 +88,10 @@ function HomeBody({ shop, alley, threshold, given, stock }: ShopCtx) {
             <dd>{won(threshold)}</dd>
           </div>
         </dl>
-        <p className={s.muted}>손님이 기준 금액 이상 사면 뽑기 1회를 드립니다. 굿즈는 서울시가 사서 넣어 줍니다.</p>
+        <p className={look.notice}>손님이 기준 금액 이상 사면 뽑기 1회를 드립니다. 굿즈는 서울시가 사서 넣어 줍니다.</p>
         <Button href="/shop/gacha" size="large" full>
           뽑기 지급하기
         </Button>
-        <Link href="/shop/stock" className={s.more}>
-          재고 보기
-        </Link>
       </section>
     </div>
   );

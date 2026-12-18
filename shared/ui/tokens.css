@@ -1,4 +1,4 @@
-/* 디자인 값은 이 파일에만 둡니다. 디자인이 바뀌면 여기만 고칩니다. 이름은 Figma 변수와 같습니다. 규칙은 smartfarm-lab(바탕 #f7f7f8, 흰 면, 명도 차이로 면 구분, Pretendard)을 따르고 브랜드는 팀 보라색입니다. 값의 근거는 12-19 디자인 감리 표(T1~T17). */
+/* 디자인 값은 이 파일에만 둡니다. 디자인이 바뀌면 여기만 고칩니다. 이름은 Figma 변수와 같습니다. 규칙은 smartfarm-lab(바탕 #f7f7f8, 흰 면, 명도 차이로 면 구분)을 따르고 브랜드는 팀 보라색입니다. 값의 근거는 12-19 디자인 감리 표(T1~T17). */
 :root {
   /* 팀 보라색. 번호는 기존 화면과 지도에서 함께 쓴다. */
   --primary-1: #f3effa;
@@ -77,8 +77,8 @@
   --control-large: 52px;
   --list-thumb-size: 72px;
 
-  /* KRDS 타이포그래피: 서체 Pretendard GOV, 본문 17px, 줄 간격 150%, 두께 400·700, 자간 0(32px 이상 제목만 1px) */
-  --font: "Pretendard GOV Variable", var(--font-pretendard), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  /* KRDS 타이포그래피(서체만 Noto Sans KR): 본문 17px, 줄 간격 150%, 두께 400·700, 자간 0(32px 이상 제목만 1px) */
+  --font: var(--font-noto), "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   --tracking: clamp(0px, (1em - 31px) * 100, 1px);
   --tracking-zero: 0px;
   --weight-regular: 400;

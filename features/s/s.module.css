@@ -188,6 +188,7 @@
 .goodsCard > span:not(:first-child) { font: var(--text-caption); color: var(--font-3); }
 .goodsCard strong { margin-top: auto; padding-top: 4px; font: var(--text-body-bold); color: var(--primary-4); }
 .priceRow:has(.qty) { align-items: center; }
+.priceRow > .h3 { flex: 1 1 0; min-width: 0; text-wrap: balance; }
 .qty { --qty-padding: 2px; display: inline-flex; align-items: center; gap: 4px; padding: var(--qty-padding); border-radius: var(--radius-m); background: var(--fill); }
 .qty button {
   display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-s);

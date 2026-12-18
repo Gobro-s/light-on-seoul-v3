@@ -36,9 +36,9 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
 
           <section className={s.card} aria-labelledby="buy">
             <div className={s.priceRow}>
-              <b id="buy" className={s.price}>
-                {won(item.price)}
-              </b>
+              <h3 id="buy" className={s.h3}>
+                {item.name}
+              </h3>
               <Qty value={qty} max={Math.max(1, max)} onChange={setQty} />
             </div>
             <Button
@@ -51,7 +51,7 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
                 setAdded(true);
               }}
             >
-              {max < 1 ? "더 담을 수 없습니다" : `장바구니에 담기 · ${won(item.price * qty)}`}
+              {max < 1 ? "더 담을 수 없습니다" : `장바구니 담기 ${won(item.price * qty)}`}
             </Button>
             {added && (
               <p className={s.notice}>
