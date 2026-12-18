@@ -1,9 +1,9 @@
 /* 방문 확인 쿠폰(CouponTicket). 값은 tokens.css 변수만 쓴다 */
-.ticket { border-radius: var(--radius); background: var(--primary-normal); color: var(--font-inverse); overflow: hidden; }
+.ticket { border-radius: var(--radius); border: 1px solid var(--notice-line); background: var(--primary-1); color: var(--primary-4); overflow: hidden; }
 .ticketTop { display: flex; flex-direction: column; gap: 6px; padding: 20px; }
 .ticketBottom { display: flex; flex-direction: column; gap: 4px; padding: 16px 20px 20px; border-top: 2px dashed var(--primary-2); }
 .ticketLabel { display: flex; align-items: center; gap: 6px; margin: 0; font: var(--text-caption-bold); }
 .ticketTime { margin: 0; font: var(--text-headline); }
-.ticketSub { margin: 0; font: var(--text-caption); opacity: .85; }
+.ticketSub { margin: 0; font: var(--text-caption); color: var(--font-3); }
 .ticketShop { margin: 0; font: var(--text-body-bold); }
 .ticketDiscount { margin: 0; font: var(--text-lead); }
