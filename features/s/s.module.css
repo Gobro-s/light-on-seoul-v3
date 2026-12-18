@@ -91,7 +91,9 @@
 .mapLayout { display: flex; flex-direction: column; gap: 16px; }
 .mapCol, .panel { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .mapCol { gap: 8px; }
-.map { height: clamp(290px, 39dvh, 380px); margin-inline: 0; overflow: hidden; border-radius: var(--radius-xl); background: var(--map-base); }
+/* 지도 SDK의 확대·축소 버튼과 마커가 고정 메뉴 위로 올라오지 않도록 카드 안에서만 겹친다. */
+.mapCard { position: relative; isolation: isolate; overflow: hidden; height: clamp(290px, 39dvh, 380px); border-radius: var(--radius-xl); background: var(--map-base); }
+.map { height: 100%; }
 .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 0; padding: 16px 0; border-bottom: 1px solid var(--line-1); list-style: none; font: var(--text-caption); color: var(--font-3); }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .keyLine { display: inline-block; width: 18px; height: 5px; border-radius: var(--pill); background: var(--primary-3); }
@@ -237,7 +239,7 @@
   .filters { display: grid; grid-template-columns: minmax(240px, 1fr) 2fr; align-items: end; }
   .mapLayout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: start; }
   .mapCol { position: sticky; top: 72px; }
-  .map { height: calc(100dvh - 160px); min-height: 480px; margin-inline: 0; border-radius: var(--radius); }
+  .mapCard { height: calc(100dvh - 160px); min-height: 480px; border-radius: var(--radius); }
 }
 .keep { white-space: nowrap; } /* 영업시간 묶음은 유지하고 쉼표는 앞줄 끝에 붙입니다. */
 
