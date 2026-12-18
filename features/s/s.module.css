@@ -248,3 +248,4 @@
   .mapCol { position: sticky; top: 72px; }
   .map { height: calc(100dvh - 160px); min-height: 480px; }
 }
+.keep { white-space: nowrap; } /* 영업시간 「금·토 11:00~20:00」 같은 묶음은 한 줄에 */
