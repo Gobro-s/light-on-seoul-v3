@@ -1,4 +1,4 @@
-import { MyScreen } from "@/features/citizen-app/MyScreen";
+import { MyScreen } from "@/features/s/MyScreen";
 
 export default function Page() {
   return <MyScreen />;

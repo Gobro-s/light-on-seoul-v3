@@ -1,7 +1,7 @@
 import { Tag, WebShell } from "@/shared/ui";
 import { quarter } from "@/entities/bonseon/data";
-import { cityNav, who } from "@/features/city-common/nav";
-import { ExhibitList } from "@/features/city-exhibits/ExhibitList";
+import { cityNav, who } from "@/features/admin/common/nav";
+import { ExhibitList } from "@/features/admin/exhibits/ExhibitList";
 
 export default function CityExhibits() {
   return (

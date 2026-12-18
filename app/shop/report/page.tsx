@@ -1,4 +1,4 @@
-import { Report } from "@/features/shop-app/Report";
+import { Report } from "@/features/shop/Report";
 
 export default function ReportPage() {
   return <Report />;

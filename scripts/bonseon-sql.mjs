@@ -3,7 +3,7 @@
 import { writeFileSync } from "node:fs";
 
 const d = await import("../entities/bonseon/data.ts");
-const { pointAlong } = await import("../features/city-common/geo.ts");
+const { pointAlong } = await import("../features/admin/common/geo.ts");
 
 const q = (v) => (v === undefined || v === null ? "null" : typeof v === "number" ? String(v) : `'${String(v).replaceAll("'", "''")}'`);
 const j = (v) => `${q(JSON.stringify(v))}::jsonb`;

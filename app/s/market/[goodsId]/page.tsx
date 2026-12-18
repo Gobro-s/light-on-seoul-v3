@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { goods, goodsById } from "@/entities/bonseon/data";
-import { GoodsScreen } from "@/features/citizen-app/GoodsScreen";
+import { GoodsScreen } from "@/features/s/GoodsScreen";
 
 /** 다른 화면(작가·운영사)이 링크하는 주소라 처음 여는 경우가 많음 */
 export const instant = false;

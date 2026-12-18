@@ -1,4 +1,4 @@
-import { ShopsScreen } from "@/features/citizen-app/ShopsScreen";
+import { ShopsScreen } from "@/features/s/ShopsScreen";
 
 export default function Page() {
   return <ShopsScreen />;

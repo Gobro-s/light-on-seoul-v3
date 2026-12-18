@@ -2,8 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Button, WebShell } from "@/shared/ui";
 import { alleyById, alleys } from "@/entities/bonseon/data";
-import { cityNav, who } from "@/features/city-common/nav";
-import { AlleyDetail } from "@/features/city-alleys/AlleyDetail";
+import { cityNav, who } from "@/features/admin/common/nav";
+import { AlleyDetail } from "@/features/admin/map/AlleyDetail";
 
 export function generateStaticParams() {
   return alleys.map((a) => ({ id: a.id }));
