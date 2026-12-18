@@ -1,0 +1,29 @@
+/* 불러오는 동안 보이는 자리 상자. snowglobe 방식: 상자마다 빛이 왼쪽 위에서 오른쪽 아래로 따로 쓸고 지나간다 */
+.bone {
+  display: block; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--skeleton) 40%, var(--skeleton-shine) 50%, var(--skeleton) 60%);
+  background-size: 300% 300%;
+  animation: sweep 1.8s ease-in-out infinite;
+}
+/* 그림이 칸의 세 배라: 100% 100% = 빛이 칸 왼쪽 위 바깥, 0% 0% = 오른쪽 아래 바깥 */
+@keyframes sweep { from { background-position: 100% 100%; } to { background-position: 0% 0%; } }
+@media (prefers-reduced-motion: reduce) { .bone { background: var(--skeleton); animation: none; } }
+
+/* 실제 카드와 같은 모양: 그림, 제목, 설명 두 줄, 날짜 */
+.card { display: grid; gap: 8px; padding: 12px; border-radius: var(--radius); background: var(--bg-1); }
+
+.app { display: grid; gap: 16px; max-width: 720px; margin: 0 auto; padding: 16px 20px 96px; }
+.appHead { display: flex; align-items: center; justify-content: space-between; height: 40px; }
+.row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+
+.web { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100dvh; background: var(--bg-3); }
+.webSide { display: grid; align-content: start; gap: 8px; padding: 20px; background: var(--bg-1); }
+.webMain { display: grid; align-content: start; gap: 20px; padding: 0 32px 64px; }
+.webHead { display: flex; align-items: center; height: 88px; margin: 0 -32px; padding: 0 32px; background: var(--bg-1); }
+@media (max-width: 1023px) {
+  .web { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px 1fr; }
+  .webSide { display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 20px; }
+  .webSide > :nth-child(n + 3) { display: none; }
+  .webMain { padding: 0 20px 48px; }
+  .webHead { height: 64px; margin: 0 -20px; padding: 0 20px; }
+}

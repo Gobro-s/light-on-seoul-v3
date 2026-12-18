@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { alleys } from "@/entities/bonseon/data";
 import { BottomNav, Chip, Header, Icon, Page, type IconName, type NavTab } from "@/shared/ui";
 import { useCart } from "./store";
@@ -37,28 +37,45 @@ function CartLink() {
 
 /** 정사각 그림. 시연 그림이 작아 화면에서 늘려 보인다 */
 /** priority: 첫 화면에 바로 보이는 큰 그림. 다른 그림보다 먼저 받는다(나머지는 스크롤해 보일 때 받는다) */
-export function Thumb({ src, alt = "", size, round = false, original = false, priority = false }: { src: string; alt?: string; size?: number; round?: boolean; original?: boolean; priority?: boolean }) {
+export function Thumb({ src, alt = "", size, round = false, priority = false }: { src: string; alt?: string; size?: number | "list"; round?: boolean; priority?: boolean }) {
+  const fixedSize = size === "list" ? "var(--list-thumb-size)" : size;
   return (
-    <span className={`${s.thumb} ${round ? s.thumbRound : ""} ${original ? s.original : ""}`} style={size ? { width: size, height: size } : undefined}>
-      <Image src={src} alt={alt} fill priority={priority} sizes={size ? `${size}px` : "(min-width: 900px) 25vw, 50vw"} />
+    <span className={`${s.thumb} ${round ? s.thumbRound : ""}`} style={fixedSize ? { width: fixedSize, height: fixedSize } : undefined}>
+      <Image src={src} alt={alt} fill priority={priority} sizes={size === "list" ? "72px" : size ? `${size}px` : "(min-width: 900px) 25vw, 50vw"} />
     </span>
   );
 }
 
-/** 골목 고르기 칩 줄. value "all" = 전체 */
-export function AlleyChips({ value, onChange, all = true }: { value: string; onChange: (id: string) => void; all?: boolean }) {
+export function ArtistProfile({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <div className={s.chips} role="group" aria-label="골목 고르기">
-      {all && (
-        <Chip selected={value === "all"} onClick={() => onChange("all")}>
-          전체
-        </Chip>
-      )}
-      {alleys.map((a) => (
-        <Chip key={a.id} selected={value === a.id} onClick={() => onChange(a.id)}>
-          {a.tag} 테마
-        </Chip>
-      ))}
+    <div className={s.artist}>
+      <span className={s.avatar}><Icon name="마이" /></span>
+      <div>
+        <b>{name}</b>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** 골목 고르기 칩 줄. 위에 「테마」 라벨, 칩은 테마 이름만. value "all" = 전체 */
+export function AlleyChips({ value, onChange, all = true }: { value: string; onChange: (id: string) => void; all?: boolean }) {
+  const labelId = useId();
+  return (
+    <div className={s.chipField} role="group" aria-labelledby={labelId}>
+      <span id={labelId} className={s.chipLabel}>테마</span>
+      <div className={s.chips}>
+        {all && (
+          <Chip selected={value === "all"} onClick={() => onChange("all")}>
+            전체
+          </Chip>
+        )}
+        {alleys.map((a) => (
+          <Chip key={a.id} selected={value === a.id} onClick={() => onChange(a.id)}>
+            {a.tag}
+          </Chip>
+        ))}
+      </div>
     </div>
   );
 }

@@ -17,6 +17,11 @@ export function AlleyDetail({ id }: { id: string }) {
   const alley = alleyById(id)!;
   const list = devicesOf(id);
   const works = worksOf(id);
+  /** 장비를 맡은 작가(장비 1대 = 작가 1명) */
+  const crewOf = (deviceId: string) => {
+    const a = artistById(works.find((w) => w.deviceId === deviceId)!.artistId)!;
+    return `${a.name} · ${trackLabel[a.track!]}`;
+  };
   const shops = shopsOf(id);
   const live = useLive();
 
@@ -50,7 +55,7 @@ export function AlleyDetail({ id }: { id: string }) {
         <div className={s.stat}>
           <dt>장비</dt>
           <dd>{list.length}대</dd>
-          <small>고보판 {list.length * SLOTS_PER_DEVICE}장</small>
+          <small>작가 {list.length}명 · 고보판 {list.length * SLOTS_PER_DEVICE}장</small>
         </div>
         <div className={s.stat}>
           <dt>전시 작품</dt>
@@ -108,7 +113,7 @@ export function AlleyDetail({ id }: { id: string }) {
         <div className={s.sectionHead}>
           <h2 id="dev-head">장비별 작품</h2>
           <p>
-            장비 {list.length}대 × {SLOTS_PER_DEVICE}칸. 마지막 장비의 3·4번 칸은 테마 안내와 QR 안내입니다
+            장비 {list.length}대 × {SLOTS_PER_DEVICE}칸, 장비마다 작가 1명. 마지막 장비의 3·4번 칸은 테마 안내와 QR 안내입니다
           </p>
         </div>
         <ol className={s.devices}>
@@ -116,22 +121,18 @@ export function AlleyDetail({ id }: { id: string }) {
             <li key={d.id} className={s.device}>
               <div className={s.deviceHead}>
                 <b>장비 {String(d.no).padStart(2, "0")}</b>
-                <small>{d.positionM}m</small>
+                <small>{crewOf(d.id)} · {d.positionM}m</small>
               </div>
               <ol className={s.slots}>
                 {Array.from({ length: SLOTS_PER_DEVICE }, (_, k) => k + 1).map((slot) => {
                   const w = works.find((x) => x.deviceId === d.id && x.slot === slot);
                   const guide = themeSlides.find((t) => t.deviceId === d.id && t.slot === slot);
                   if (w) {
-                    const artist = artistById(w.artistId)!;
                     return (
                       <li key={slot} className={s.slot}>
                         <Image src={w.image} alt="" width={40} height={40} className={s.slotImg} />
                         <span>
                           <b>{w.title}</b>
-                          <small>
-                            {artist.name} · {trackLabel[artist.track!]}
-                          </small>
                         </span>
                       </li>
                     );

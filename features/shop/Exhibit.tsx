@@ -28,6 +28,7 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
   const device = list.find((d) => d.id === picked)!;
   const onDevice = works.filter((w) => w.deviceId === picked).sort((a, b) => a.slot - b.slot);
   const guides = themeSlides.filter((t) => t.deviceId === picked);
+  const crew = artistById(onDevice[0].artistId)!;
 
   return (
     <>
@@ -51,7 +52,7 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
           </div>
         </dl>
         <p className={s.muted}>
-          {alley.route} 귀갓길 {alley.lengthM}m, 장비마다 작품을 {ROTATE_MIN}분씩 바꿔 비춥니다.
+          {alley.route} 귀갓길 {alley.lengthM}m, 장비마다 작가 1명의 작품을 {ROTATE_MIN}분씩 바꿔 비춥니다.
         </p>
       </section>
 
@@ -90,12 +91,11 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
           options={list.map((d) => ({ value: d.id, label: `${d.no}번 장비 · ${d.positionM}m${d.id === ours.id ? " · 우리 가게 앞" : ""}` }))}
         />
         <div className={s.sectionHead}>
-          <h2>{device.no}번 장비 작품</h2>
+          <h2>{device.no}번 장비 · {crew.name} {crew.track ? trackLabel[crew.track] : "작가"}</h2>
           {device.id === ours.id && <Tag tone="accent">우리 가게 앞</Tag>}
         </div>
         <ul className={s.works}>
           {onDevice.map((w) => {
-            const artist = artistById(w.artistId)!;
             return (
               <li key={w.id}>
                 <Link href={`/s/${w.id}`} className={s.work}>
@@ -105,9 +105,6 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
                   <span className={s.pickText}>
                     <span>{w.slot}번 칸</span>
                     <strong>{w.title}</strong>
-                    <span>
-                      {artist.name} · {artist.track ? trackLabel[artist.track] : "작가"}
-                    </span>
                     <span className={s.scan}>QR 스캔 {live ? `${scanOf(w.id).toLocaleString("ko-KR")}회` : "…"}</span>
                   </span>
                 </Link>

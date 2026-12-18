@@ -122,8 +122,8 @@ export function Applications() {
             )}
             {app.title !== undefined && (
               <>
-                <dt>{app.kind === "goods" ? "상품" : "작품"}</dt>
-                <dd>{app.title}{app.description && <span className={s.sub}>{app.description}</span>}</dd>
+                <dt>{app.kind === "goods" ? "상품" : `작품${app.works?.length ? ` ${app.works.length}점` : ""}`}</dt>
+                <dd>{app.works?.length ? app.works.map((w) => `「${w.title}」`).join(" · ") : app.title}{app.description && <span className={s.sub}>{app.description}</span>}</dd>
                 <dt>판매가</dt><dd>{app.price ? won(app.price) : "판매하지 않음"}</dd>
                 {app.kind === "goods" && (<><dt>수량</dt><dd>{app.qty}개</dd></>)}
                 <dt>참가비</dt><dd>{won(app.fee ?? 0)}</dd>

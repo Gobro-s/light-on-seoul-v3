@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { COMMISSION, won } from "@/entities/bonseon/data";
+import { won } from "@/entities/bonseon/data";
 import { useLive } from "@/shared/demo/live";
-import { Button, Stepper, Tag, TextField } from "@/shared/ui";
+import { Button, Stepper, TextField } from "@/shared/ui";
 import { CitizenPage, Qty, Thumb } from "./parts";
 import { placeGuestOrder, type GuestOrder } from "./api/orders";
 import { ShipSteps } from "./ShipSteps";
-import { cartLines, clearCart, maxQty, rememberOrder, setCartQty, useCart } from "./store";
+import { cartLines, clearCart, maxQty, setCartQty, useCart } from "./store";
 import s from "./s.module.css";
 
 const STEPS = ["장바구니", "주문 정보", "주문 완료"] as const;
@@ -37,17 +37,17 @@ export function CartScreen() {
           <ul className={s.cartList}>
             {lines.map((l) => (
               <li key={l.id} className={s.cartLine}>
-                <Thumb src={l.image} size={72} />
+                <Thumb src={l.image} size="list" />
                 <div className={s.rowText}>
                   <span>{kindLabel[l.kind]}</span>
                   <b>{l.name}</b>
                   <span className={s.rowPrice}>{won(l.price * l.qty)}</span>
-                  <div className={s.cartTools}>
-                    <Qty value={l.qty} max={live ? maxQty(l.id, live.orders) : l.qty} onChange={(n) => setCartQty(l.id, n)} />
-                    <Button mode="text" size="small" onClick={() => setCartQty(l.id, 0)}>
-                      빼기
-                    </Button>
-                  </div>
+                </div>
+                <div className={s.cartTools}>
+                  <Qty value={l.qty} max={live ? maxQty(l.id, live.orders) : l.qty} onChange={(n) => setCartQty(l.id, n)} />
+                  <Button mode="text" size="small" onClick={() => setCartQty(l.id, 0)}>
+                    삭제
+                  </Button>
                 </div>
               </li>
             ))}
@@ -57,9 +57,8 @@ export function CartScreen() {
               <span className={s.body}>합계</span>
               <b className={s.price}>{won(total)}</b>
             </div>
-            <p className={s.caption}>결제 금액의 {Math.round((1 - COMMISSION) * 100)}%는 작가에게 갑니다.</p>
             <Button size="large" full href="/s/checkout" aria-disabled={!lines.length}>
-              주문하기
+              {lines.length}건 주문하기
             </Button>
           </aside>
         </div>
@@ -68,7 +67,7 @@ export function CartScreen() {
   );
 }
 
-/** 결제: 비회원만(가입 없이 이름·연락처·주소). 카드 번호 칸 없음. 서버가 DB orders에 저장 → 주문 완료 */
+/** 결제: 가입 없이 이름·연락처·주소만. 카드 번호 칸 없음. 서버가 DB orders에 저장 → 주문 완료 */
 export function CheckoutScreen() {
   const cart = useCart();
   const [name, setName] = useState("");
@@ -98,7 +97,6 @@ export function CheckoutScreen() {
         setErrors({ [r.field ?? "form"]: r.error });
         return;
       }
-      rememberOrder(r.value.code, phone.replace(/\D/g, ""));
       clearCart();
       setDone(r.value);
     } catch {
@@ -128,10 +126,9 @@ export function CheckoutScreen() {
                 <h2 id="buyer" className={s.h3}>
                   주문자
                 </h2>
-                <Tag tone="accent">비회원</Tag>
               </div>
                   <Button type="button" mode="outlined" size="small" onClick={fillDemo}>
-                    시연용 비회원 정보 넣기
+                    시연용 정보 넣기
                   </Button>
                   <TextField label="받는 분" hint="예: 홍길동" autoComplete="name" maxLength={20} value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
                   <TextField
@@ -206,7 +203,7 @@ function OrderDone({ order }: { order: GuestOrder }) {
         </div>
         <dl className={s.facts}>
           <div>
-            <dt>주문 번호</dt>
+            <dt>주문번호</dt>
             <dd>{order.code}</dd>
           </div>
           <div>

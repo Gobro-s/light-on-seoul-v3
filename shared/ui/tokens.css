@@ -32,6 +32,9 @@
   --line-2: #c2c4c8;
   --line-3: #70737c;
   --divider: #e6e6ea;
+  /* 불러오는 동안 자리 상자(snowglobe 방식): 바탕과 지나가는 빛 */
+  --skeleton: var(--divider);
+  --skeleton-shine: var(--bg-3);
   /* 우수작가 1~3등 메달: 동그라미, 안쪽 고리, 리본 */
   --medal-1: #edb55e;
   --medal-1-ring: #d69b45;
@@ -42,6 +45,10 @@
   --medal-ribbon: #c8423b;
   --map-shop: #252239;
   --map-base: #f5f4f7;
+  /* 서울시 「테마길 고르기」 공공데이터 지도 범주 */
+  --map-alley: #3f6fd1;
+  --map-market: #e0782f;
+  --map-night: #f0b03a;
 
   --radius: 12px;
   --pill: 999px;
@@ -61,6 +68,7 @@
   --control-small: 44px;
   --control-medium: 48px;
   --control-large: 52px;
+  --list-thumb-size: 72px;
 
   --font: var(--font-pretendard), -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   /* 13~16px에서 기본 자간까지 좁히고, 18px를 넘으면 제목 자간까지 더 좁힙니다. */

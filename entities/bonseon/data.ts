@@ -4,7 +4,7 @@
  * 골목 5곳은 실제 자료(도봉구 골목상권 안 여성안심귀갓길 구간). 작가·작품·가게 이름과 스캔·주문 숫자는 시연용으로 지은 것이다.
  */
 
-/** 참가비: 작품(전시 작가)·상품(굿즈 작가) 1점, 분기마다 */
+/** 참가비, 분기마다: 전시 작가는 조명 1대(작품 4점), 굿즈 작가는 상품 1점 */
 export const FEE = 50_000;
 /** 운영사 판매 수수료(작품·굿즈 온라인 판매) */
 export const COMMISSION = 0.1;
@@ -13,6 +13,8 @@ export const SLOTS_PER_DEVICE = 4;
 /** 장비가 작품 하나를 비추는 시간(초). 5분씩 돌아가며 비춘다(12-19 시안) */
 export const ROTATE_SEC = 300;
 export const ROTATE_MIN = ROTATE_SEC / 60;
+/** 참가비 단위 글. 예: `${feeUnit.exhibit}에 분기마다 5만 원` */
+export const feeUnit = { exhibit: `조명 1대(작품 ${SLOTS_PER_DEVICE}점)`, goods: "상품 1점" } as const;
 
 /** 남은 초를 화면 글로. 예: 272 → "4분 32초", 32 → "32초" */
 export function leftLabel(sec: number) {
@@ -181,7 +183,7 @@ export const themeSlides = alleys.flatMap((a) => {
 // ───────── 작가
 export type Track = "prep" | "youth";
 export const trackLabel: Record<Track, string> = { prep: "예비작가", youth: "청년작가" };
-/** 전시 작가 갈래 비율: 예비 60% · 청년 40% (골목 30명이면 18·12) */
+/** 전시 작가 갈래 비율: 예비 60% · 청년 40% (골목 작가 8명이면 5·3) */
 export const PREP_SHARE = 0.6;
 
 export type Artist = {
@@ -212,14 +214,15 @@ function nameAt(i: number) {
 const exhibitFields = ["회화", "판화", "디지털 드로잉", "일러스트", "사진", "섬유 미술"];
 const schoolOf = ["졸업예정", "재학", "비전공"];
 
-/** 골목마다 전시 작품 수 = 장비 칸 수 - 테마 안내 2칸 (103.5m 골목이 30점) */
+/** 골목마다 전시 작품 수 = 장비 칸 수 - 테마 안내 2칸 (103.5m 골목은 장비 8대, 30점) */
 export function worksPerAlley(alleyId: string) {
   return devicesOf(alleyId).length * SLOTS_PER_DEVICE - 2;
 }
 
+/** 전시 작가는 조명(장비) 1대를 맡는다. 골목 작가 수 = 장비 대수 */
 const exhibitArtists: Artist[] = [];
 for (const a of alleys) {
-  const n = worksPerAlley(a.id);
+  const n = devicesOf(a.id).length;
   const prep = Math.round(n * PREP_SHARE);
   for (let k = 0; k < n; k++) {
     const i = exhibitArtists.length;
@@ -283,9 +286,11 @@ export type Work = {
   scans: number;
 };
 
-export const works: Work[] = exhibitArtists.map((artist, i) => {
-  const alley = alleyById(artist.alleyId!)!;
-  const k = exhibitArtists.filter((x, j) => j < i && x.alleyId === artist.alleyId).length;
+/** 장비 1~4번 칸은 모두 그 장비 작가의 작품(마지막 장비는 2점 + 테마·QR 안내). k = 골목 안 작품 순서 */
+export const works: Work[] = alleys.flatMap((alley) => {
+  const crew = exhibitArtists.filter((x) => x.alleyId === alley.id);
+  return Array.from({ length: worksPerAlley(alley.id) }, (_, k) => ({ alley, k, artist: crew[Math.floor(k / SLOTS_PER_DEVICE)] }));
+}).map(({ alley, k, artist }, i) => {
   const device = devicesOf(alley.id)[Math.floor(k / SLOTS_PER_DEVICE)];
   return {
     id: `w${String(i + 1).padStart(3, "0")}`,
@@ -313,20 +318,29 @@ export function worksOf(alleyId: string) {
   return works.filter((w) => w.alleyId === alleyId);
 }
 
-/**
- * 장비별 공정 비교: 그 작품 스캔 ÷ (장비 전체 스캔 ÷ 그 장비 작품 수).
- * 1.0 = 그 장비 평균. 자리마다 지나는 사람이 달라 원래 스캔 수 대신 이 값으로 순위를 매긴다.
- */
-export function shareIndex(scansByWork: Record<string, number>) {
-  const result: Record<string, number> = {};
-  for (const device of devices) {
-    const onDevice = works.filter((w) => w.deviceId === device.id);
-    const total = onDevice.reduce((sum, w) => sum + (scansByWork[w.id] ?? 0), 0);
-    for (const w of onDevice) {
-      result[w.id] = total ? (scansByWork[w.id] ?? 0) / (total / onDevice.length) : 0;
-    }
-  }
-  return result;
+/** 전시 작가의 작품(조명 1대 몫). 마지막 장비 작가는 2점, 나머지는 4점 */
+export function artistWorks(artistId: string) {
+  return works.filter((w) => w.artistId === artistId);
+}
+
+/** 전시 작가가 맡은 장비 */
+export function artistDevice(artistId: string) {
+  return devices.find((d) => d.id === artistWorks(artistId)[0]?.deviceId);
+}
+
+/** 우수작가 순위: 작가마다 작품 스캔을 더해 많은 순(같으면 작가 번호 순). 작가 1명 = 조명 1대 */
+export function rankArtists(scans: Record<string, number>) {
+  return exhibitArtists
+    .map((artist) => {
+      const mine = artistWorks(artist.id);
+      return {
+        artist,
+        works: mine,
+        device: devices.find((d) => d.id === mine[0].deviceId)!,
+        scans: mine.reduce((sum, w) => sum + (scans[w.id] ?? 0), 0),
+      };
+    })
+    .sort((a, b) => b.scans - a.scans);
 }
 
 /** 시간대별 스캔 비중(%) 18시~24시, 이번 분기(시연용) */

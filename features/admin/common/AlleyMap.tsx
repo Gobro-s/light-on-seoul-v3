@@ -2,10 +2,23 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
-import type { Map as MlMap, PositionAnchor } from "maplibre-gl";
+import type { Map as MlMap, PositionAnchor, RasterLayerSpecification, RasterSourceSpecification } from "maplibre-gl";
 import { NaverMap } from "@/shared/NaverMap";
 import { pointAlong } from "./geo";
 import s from "./admin.module.css";
+
+/** 바탕 지도: OpenStreetMap 타일을 흑백으로 흐리게. 서울시 지도 두 곳이 같이 쓴다 */
+export const osmSource: RasterSourceSpecification = {
+  type: "raster",
+  tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+  tileSize: 256,
+  maxzoom: 19,
+  attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> 기여자',
+};
+export const osmLayer: RasterLayerSpecification = {
+  id: "osm", type: "raster", source: "osm",
+  paint: { "raster-saturation": -1, "raster-opacity": 0.7, "raster-brightness-min": 0.3, "raster-contrast": -0.15 },
+};
 
 export type MapLine = { id: string; name: string; path: [number, number][] };
 export type MapPoint = { id: string; at: [number, number]; kind: "device" | "shop"; label: string };
@@ -65,13 +78,7 @@ function OpenMap({ lines, points, active, onPick, label, names = true }: Props) 
         style: {
           version: 8,
           sources: {
-            osm: {
-              type: "raster",
-              tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-              tileSize: 256,
-              maxzoom: 19,
-              attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> 기여자',
-            },
+            osm: osmSource,
             lines: {
               type: "geojson",
               data: {
@@ -95,7 +102,7 @@ function OpenMap({ lines, points, active, onPick, label, names = true }: Props) 
           },
           layers: [
             { id: "bg", type: "background", paint: { "background-color": v("--bg-2") } },
-            { id: "osm", type: "raster", source: "osm", paint: { "raster-saturation": -1, "raster-opacity": 0.7, "raster-brightness-min": 0.3, "raster-contrast": -0.15 } },
+            osmLayer,
             { id: "halo", type: "line", source: "lines", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": v("--bg-1"), "line-width": 11 } },
             { id: "line", type: "line", source: "lines", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": v("--primary-3"), "line-width": 6 } },
             { id: "device", type: "circle", source: "points", paint: { "circle-radius": 5, "circle-color": v("--bg-1"), "circle-stroke-color": v("--primary-5"), "circle-stroke-width": 2.5 } },

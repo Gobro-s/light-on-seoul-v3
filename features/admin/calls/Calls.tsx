@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  alleys, applications, COMMISSION, devicesOf, FEE, nextQuarter, PREP_SHARE, won, worksPerAlley,
+  alleys, applications, COMMISSION, devicesOf, FEE, feeUnit, nextQuarter, PREP_SHARE, SLOTS_PER_DEVICE, won,
 } from "@/entities/bonseon/data";
 import { sendLive, themeOf, useLive } from "@/shared/demo/live";
 import { Button, Tag, TextField } from "@/shared/ui";
 import s from "@/features/admin/common/admin.module.css";
 
 const quota = alleys.map((a) => {
-  const total = worksPerAlley(a.id);
+  const total = devicesOf(a.id).length;
   const prep = Math.round(total * PREP_SHARE);
   return { alley: a, total, prep, youth: total - prep };
 });
@@ -105,7 +105,7 @@ export function Calls() {
         <div className={s.sectionHead}>
           <h2 id="theme-head">골목 테마와 뽑는 작가</h2>
           <p>
-            전시 작가 수는 골목 길이에 비례합니다.
+            전시 작가 수는 장비 대수와 같습니다. 작가 1명이 조명 1대에 작품 {SLOTS_PER_DEVICE}점을 냅니다.
           </p>
         </div>
         <ol className={s.themeGrid}>
@@ -217,7 +217,7 @@ export function Calls() {
           <ol className={s.rules}>
             <li>
               <b>참가비</b>
-              <span>작품·상품 1점에 분기 {won(FEE)}. 노쇼를 막는 참여 약속입니다.</span>
+              <span>전시 작가는 {feeUnit.exhibit}, 굿즈 작가는 {feeUnit.goods}에 분기마다 {won(FEE)}. 노쇼를 막는 참여 약속입니다.</span>
             </li>
             <li>
               <b>면제</b>

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 144 144">
+  <title>빛의 길</title>
+  <rect width="144" height="144" rx="24" fill="#090f28"/>
+  <g fill="#f2c164">
+    <path d="M55 40.5a43 43 0 1 0 34 0" fill="none" stroke="#f2c164" stroke-width="10"/>
+    <path d="M69.5 16h5v29h1.5v7h3v5H65v-5h3v-7h1.5z"/>
+    <path d="M58.5 64q0-5.5 13.5-5.5T85.5 64v3q-13.5-5-27 0z"/>
+    <path d="M59 70.5q13-5 26 0v4q-13-4.5-26 0z"/>
+    <path d="M65 76.5q7-2.5 14 0l-3.5 3 2.5 37.5 1.5 4h-15l1.5-4 2.5-37.5z"/>
+  </g>
+</svg>

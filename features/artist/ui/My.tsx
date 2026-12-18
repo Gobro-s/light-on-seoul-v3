@@ -26,7 +26,7 @@ export function My() {
                 <Row k="계정" v={artist.id} />
               </dl>
               <p className={s.muted}>시민이 작품 QR을 찍으면 이 프로필과 작품이 작가 포트폴리오로 보입니다.</p>
-              <Button mode="outlined" href={artist.kind === "goods" ? `/s/market/${myGoods(artist)[0].id}` : `/s/${myWorks(artist)[0].id}`}>
+              <Button mode="outlined" href={artist.kind === "goods" ? `/s/market/${myGoods(artist)[0].id}` : `/s/artists/${artist.id}`}>
                 시민에게 보이는 페이지
               </Button>
             </section>
@@ -42,8 +42,8 @@ export function My() {
 }
 
 function Certificate({ artist }: { artist: Artist }) {
-  const work = myWorks(artist)[0];
-  const alley = alleyById(work.alleyId)!;
+  const mine = myWorks(artist);
+  const alley = alleyById(artist.alleyId!)!;
   return (
     <section className={s.card} aria-label="전시 확인서">
       <div className={s.cert}>
@@ -53,7 +53,7 @@ function Certificate({ artist }: { artist: Artist }) {
           <Row k="전시" v={`Light On Seoul ${quarter.label}`} />
           <Row k="기간" v={quarter.period} />
           <Row k="장소" v={`${district} ${alley.name}(${alley.route})`} />
-          <Row k="작품" v={`「${work.title}」 바닥 투사`} />
+          <Row k="작품" v={`${mine.map((w) => `「${w.title}」`).join(", ")} 바닥 투사`} />
           <Row k="형식" v="골목 단체 전시" />
         </dl>
         <p>발급 서울특별시</p>

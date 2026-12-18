@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { COMMISSION, artistById, goods, goodsById, shops, won } from "@/entities/bonseon/data";
+import { artistById, goods, goodsById, shops, won } from "@/entities/bonseon/data";
 import { thresholdOf, useLive } from "@/shared/demo/live";
 import { Button } from "@/shared/ui";
-import { CitizenPage, Qty, Thumb } from "./parts";
+import { ArtistProfile, CitizenPage, Qty, Thumb } from "./parts";
 import { addToCart, maxQty, useCart } from "./store";
 import s from "./s.module.css";
 
@@ -61,7 +61,6 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
                 </Link>
               </p>
             )}
-            <p className={s.caption}>결제 금액의 {Math.round((1 - COMMISSION) * 100)}%는 작가에게 갑니다.</p>
           </section>
 
           <section className={s.card} aria-labelledby="about">
@@ -69,6 +68,15 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
               상품 설명
             </h3>
             <p className={`${s.body} ${s.lines}`}>{item.description.replaceAll(". ", ".\n")}</p>
+          </section>
+
+          <section className={s.card} aria-labelledby="maker">
+            <h3 id="maker" className={s.h3}>
+              작가 소개
+            </h3>
+            <ArtistProfile name={artist.name}>
+              <p className={s.caption}>굿즈 작가 · {item.type}</p>
+            </ArtistProfile>
           </section>
 
           <section className={s.card} aria-labelledby="gacha">
@@ -83,21 +91,6 @@ export function GoodsScreen({ goodsId }: { goodsId: string }) {
             <p className={`${s.body} ${s.lines}`}>
               {`가게에서 일정 금액 이상 사면 뽑기로도 받을 수 있습니다.\n가게마다 ${won(minThreshold)}부터 정해 두었습니다.`}
             </p>
-          </section>
-
-          <section className={s.card} aria-labelledby="maker">
-            <h3 id="maker" className={s.h3}>
-              작가
-            </h3>
-            <div className={s.artist}>
-              <span className={s.initial} aria-hidden="true">
-                {artist.name.slice(-2)}
-              </span>
-              <div>
-                <b>{artist.name}</b>
-                <p className={s.caption}>굿즈 작가 · {artist.field}</p>
-              </div>
-            </div>
           </section>
         </div>
       </div>

@@ -22,10 +22,12 @@
 .cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .notice { text-wrap: balance; padding: 12px 16px; border-radius: var(--radius); background: var(--primary-1); color: var(--primary-4); font: var(--text-caption); }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.facts > :only-child { grid-column: 1 / -1; }
 .facts dt { font: var(--text-caption); color: var(--font-3); }
 .facts dd { margin: 2px 0 0; font: var(--text-body-bold); color: var(--font-1); }
 .priceRow { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .price { font: var(--text-title); color: var(--font-1); }
+.workPrice { text-align: end; font: var(--text-number); color: var(--font-1); }
 
 /* 머리줄 장바구니 */
 .cartLink { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius); color: var(--font-1); }
@@ -43,6 +45,9 @@
 
 /* 좁은 화면에서도 모든 선택지를 보인다. */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 칩 줄 위 라벨: 입력칸 라벨(shared/ui .fieldLabel)과 같은 글자·간격 */
+.chipField { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.chipLabel { font: var(--text-body-bold); color: var(--font-2); }
 
 /* 관련 작품과 굿즈 */
 .strip {
@@ -52,20 +57,23 @@
 .tile b { font: var(--text-caption-bold); text-wrap: balance; }
 .tile span:last-child { font: var(--text-caption); color: var(--font-3); }
 .tile:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 4px; border-radius: var(--radius); }
+.goodsPair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); margin-top: var(--space-8); }
 
 /* QR 작품 페이지 */
 .workLayout { display: flex; flex-direction: column; gap: 16px; }
 .workArt, .workInfo { display: flex; flex-direction: column; gap: 16px; }
+.workLayout.workDetail { gap: var(--section-gap); }
+.workDetail .workInfo { gap: var(--space-12); }
 .gobo { display: flex; flex-direction: column; gap: 8px; margin: 0; }
-.original { background: var(--bg-1); border: 1px solid var(--line-1); }
-.original img { object-fit: contain; }
-.gobo figcaption { font: var(--text-caption); color: var(--font-3); }
+.goboStage { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--surface-dark); }
+.goboLight { display: block; width: 66%; max-width: 320px; }
+.gobo figcaption { text-align: end; font: var(--text-caption); color: var(--font-3); }
 .artist .caption, .rowText > span, .rowText b { text-wrap: balance; }
 .artist { display: flex; align-items: center; gap: 12px; }
 .artist b { font: var(--text-subtitle); }
-.initial {
-  display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 50%;
-  background: var(--primary-1); color: var(--primary-3); font: var(--text-caption-bold);
+.avatar {
+  display: grid; place-items: center; flex: none; width: var(--control-medium); aspect-ratio: 1;
+  border-radius: var(--pill); background: var(--fill); color: var(--font-3);
 }
 
 /* 목록 줄 */
@@ -75,7 +83,6 @@
 .rowText { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .rowText b { font: var(--text-body-bold); }
 .rowText > span { font: var(--text-caption); color: var(--font-3); }
-.rowEnd { flex: none; font: var(--text-body-bold); color: var(--font-1); text-align: right; }
 
 /* 지도는 루트의 --font-1을 가게 점에 쓴다. 범례와 같은 기존 색을 유지한다. */
 :global(:root):has(.map) { --font-1: var(--map-shop); }
@@ -149,20 +156,30 @@
 
 /* 작품 목록 */
 .filters { display: flex; flex-direction: column; gap: 16px; }
-.workGrid .row { padding: var(--card-padding); background: var(--bg-1); }
+.searchField { position: relative; min-width: 0; }
+.searchField input { padding-inline-end: var(--control-large); background: var(--bg-1); }
+.searchIcon {
+  position: absolute; inset-inline-end: var(--card-padding); bottom: 0; height: var(--control-medium);
+  display: grid; place-items: center; color: var(--font-3); pointer-events: none;
+}
+.workGrid .row { gap: var(--card-padding); padding: var(--card-padding); background: var(--bg-1); }
+.workGrid .row > svg { flex: none; color: var(--primary-strong); }
+.workGrid .rowText b { font: var(--text-body-bold); }
 .workGrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
-.rowEndMuted { flex: none; font: var(--text-caption); color: var(--font-4); }
 .empty { padding: 32px 20px; border-radius: var(--radius); background: var(--bg-1); color: var(--font-3); font: var(--text-body); text-align: center; }
 
 /* 구매 */
+.marketTools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
+.marketTools select { width: auto; max-width: 100%; margin-inline-start: auto; }
 .goodsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
 .goodsCard { display: flex; flex-direction: column; height: 100%; gap: 4px; padding-bottom: var(--card-padding); background: var(--bg-1); color: var(--font-1); text-decoration: none; border-radius: var(--radius); }
 .goodsCard:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 4px; }
 .goodsCard > span:first-child { margin-bottom: 12px; border-radius: var(--radius) var(--radius) 0 0; }
-.goodsCard > :not(:first-child) { margin-inline: var(--card-padding); text-wrap: balance; }
-.goodsCard b { font: var(--text-body-bold); }
+.goodsCard > :not(:first-child) { margin-inline: var(--card-padding); }
+.goodsCard b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: var(--text-caption-bold); }
 .goodsCard > span:not(:first-child) { font: var(--text-caption); color: var(--font-3); }
 .goodsCard strong { margin-top: auto; padding-top: 4px; font: var(--text-body-bold); color: var(--primary-4); }
+.priceRow:has(.qty) { align-items: center; }
 .qty { --qty-padding: 2px; display: inline-flex; align-items: center; gap: 4px; padding: var(--qty-padding); border-radius: var(--radius); background: var(--fill); }
 .qty button {
   display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: calc(var(--radius) - var(--qty-padding));
@@ -177,11 +194,15 @@
 .checkout { display: flex; flex-direction: column; gap: 16px; }
 .formCol { display: flex; flex-direction: column; gap: 16px; }
 .cartList { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
-.cartLine { display: flex; gap: 16px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
+.cartLine {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--space-12) var(--card-gap);
+  padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1);
+}
 .cartLine .rowText > span:first-child { font: var(--text-small); color: var(--font-3); }
 .rowPrice { font: var(--text-body-bold); color: var(--font-1); }
 .rowText > .rowPrice { color: var(--font-1); font: var(--text-body-bold); }
-.cartTools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+.cartTools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--card-gap); }
+.cartTools .qty { flex: 1; justify-content: space-around; }
 .summaryLine { display: flex; justify-content: space-between; gap: 12px; font: var(--text-table); color: var(--font-2); }
 .summaryLine b { flex: none; color: var(--font-1); }
 .error { color: var(--error); font: var(--text-caption); }

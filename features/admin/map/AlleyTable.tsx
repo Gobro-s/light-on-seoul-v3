@@ -3,6 +3,7 @@ import {
   alleys, alleySource, deviceRule, devicesOf, PREP_SHARE, ROTATE_MIN, SLOTS_PER_DEVICE, worksPerAlley,
 } from "@/entities/bonseon/data";
 import s from "@/features/admin/common/admin.module.css";
+import { DataMap } from "./DataMap";
 
 const pct = (a: number, b: number) => `${Math.round((a / b) * 100)}%`;
 
@@ -10,6 +11,7 @@ const pct = (a: number, b: number) => `${Math.round((a / b) * 100)}%`;
 export function AlleyTable() {
   return (
     <div className={s.screen}>
+      <DataMap />
       <section className={s.section} aria-labelledby="t-head">
         <div className={s.sectionHead}>
           <h2 id="t-head">골목 5곳</h2>
@@ -90,6 +92,10 @@ export function AlleyTable() {
           <li>
             <b>전시 작품</b>
             <span>장비 칸 수에서 마지막 장비의 두 칸(테마 안내, QR 안내)을 뺀 수</span>
+          </li>
+          <li>
+            <b>전시 작가</b>
+            <span>장비 1대에 작가 1명, 작품 {SLOTS_PER_DEVICE}점(마지막 장비는 2점)</span>
           </li>
           <li>
             <b>작가 갈래</b>

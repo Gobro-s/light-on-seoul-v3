@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { alleyById, alleys, artistById, devices, quarter, trackLabel, workById } from "@/entities/bonseon/data";
+import { alleyById, alleys, artistById, quarter, rankArtists, trackLabel, workById } from "@/entities/bonseon/data";
 import { Button, Chip, Icon, Tag, TextField } from "@/shared/ui";
-import { ranked, useOpsLive } from "./model";
+import { useOpsLive } from "./model";
 import s from "./ops.module.css";
 
 const PAGE = 20;
 const MAX_PICKS = 10;
-const deviceNo = (id: string) => devices.find((d) => d.id === id)?.no ?? 0;
 
 export function Scans() {
   const { live, send } = useOpsLive();
@@ -21,13 +20,12 @@ export function Scans() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
-  const all = useMemo(() => ranked(live.scans), [live.scans]);
-  const inAlley = all.filter((r) => r.work.alleyId === alleyId);
-  const top = inAlley[0]?.index || 1;
+  const all = useMemo(() => rankArtists(live.scans), [live.scans]);
+  const inAlley = all.filter((r) => r.artist.alleyId === alleyId);
   const q = query.trim();
   const shown = inAlley
-    .map((r, i) => ({ ...r, rank: i + 1, artist: artistById(r.work.artistId) }))
-    .filter((r) => !q || r.work.title.includes(q) || r.artist?.name.includes(q));
+    .map((r, i) => ({ ...r, rank: i + 1 }))
+    .filter((r) => !q || r.artist.name.includes(q) || r.works.some((w) => w.title.includes(q)));
   const alleyScans = inAlley.reduce((sum, r) => sum + r.scans, 0);
   const newScans = live.scannedToday.filter((key) => workById(key.split(":")[0])?.alleyId === alleyId).length;
 
@@ -40,7 +38,7 @@ export function Scans() {
     setBusy(true);
     setMessage("");
     try {
-      const state = await send({ type: "solo", workIds: selection });
+      const state = await send({ type: "solo", artistIds: selection });
       setPicked(null);
       setMessage(`우수작가 ${state.soloPicks.length}명을 확정했습니다.`);
     } catch (e) {
@@ -62,7 +60,7 @@ export function Scans() {
         <div className={s.kpi}>
           <span>이 골목 QR 스캔</span>
           <b>{alleyScans.toLocaleString("ko-KR")}회</b>
-          <small>작품 {inAlley.length}점 합계</small>
+          <small>작가 {inAlley.length}명 합계</small>
         </div>
         <div className={s.kpi}>
           <span>시연 중 새로 센 스캔</span>
@@ -79,58 +77,52 @@ export function Scans() {
       <div className={s.two}>
         <section className={s.card}>
           <div className={s.cardHead}>
-            <h2>작품별 순위</h2>
-            <p>장비 평균 대비 높은 순</p>
+            <h2>작가별 순위</h2>
+            <p>스캔 많은 순</p>
           </div>
           <TextField label="작품·작가 검색" hint="예: 방학천" value={query} onChange={(e) => { setQuery(e.target.value); setLimit(PAGE); }} />
           <div className={`${s.tableWrap} ${s.gap}`}>
             <table className={s.table}>
               <thead>
-                <tr><th>고르기</th><th className={s.num}>순위</th><th>작품과 작가</th><th>자리</th><th className={s.num}>스캔</th><th>장비 평균 대비</th></tr>
+                <tr><th>고르기</th><th className={s.num}>순위</th><th>작가와 갈래</th><th>자리</th><th className={s.num}>스캔</th></tr>
               </thead>
               <tbody>
-                {shown.slice(0, limit).map(({ work, scans, index, rank, artist }) => {
-                  const checked = selection.includes(work.id);
+                {shown.slice(0, limit).map(({ artist, works: mine, device, scans, rank }) => {
+                  const checked = selection.includes(artist.id);
                   return (
-                    <tr key={work.id}>
+                    <tr key={artist.id}>
                       <td>
                         <label className={s.checkCell}>
                           <input
                             type="checkbox"
                             checked={checked}
                             disabled={!checked && selection.length >= MAX_PICKS}
-                            onChange={() => toggle(work.id)}
-                            aria-label={`${artist?.name} ${work.title} 고르기`}
+                            onChange={() => toggle(artist.id)}
+                            aria-label={`${artist.name} 고르기`}
                           />
                         </label>
                       </td>
                       <td className={s.num}>{rank}</td>
                       <td>
                         <span className={s.tags}>
-                          <b className={s.strong}>{artist?.name}</b>
-                          {artist?.track && <Tag tone="muted">{trackLabel[artist.track]}</Tag>}
-                          {live.soloPicks.includes(work.id) && <Tag tone="accent">확정</Tag>}
+                          <b className={s.strong}>{artist.name}</b>
+                          {artist.track && <Tag tone="muted">{trackLabel[artist.track]}</Tag>}
+                          {live.soloPicks.includes(artist.id) && <Tag tone="accent">확정</Tag>}
                         </span>
-                        <Link href={`/s/${work.id}`} target="_blank" className={s.sub}>{work.title}</Link>
+                        <Link href={`/s/artists/${artist.id}`} target="_blank" className={s.sub}>작품 {mine.length}점</Link>
                       </td>
-                      <td className={s.nowrap}>장비 {String(deviceNo(work.deviceId)).padStart(2, "0")} · {work.slot}칸</td>
+                      <td className={s.nowrap}>장비 {String(device.no).padStart(2, "0")}</td>
                       <td className={s.num}>{scans}</td>
-                      <td>
-                        <span className={s.barCell}>
-                          <span className={s.bar}><i style={{ width: `${Math.min(100, (index / top) * 100)}%` }} /></span>
-                          <span className={s.num}>{index.toFixed(2)}배</span>
-                        </span>
-                      </td>
                     </tr>
                   );
                 })}
               </tbody>
             </table>
           </div>
-          {shown.length === 0 && <p className={`${s.note} ${s.gap}`}>맞는 작품이 없습니다.</p>}
+          {shown.length === 0 && <p className={`${s.note} ${s.gap}`}>맞는 작가가 없습니다.</p>}
           {shown.length > limit && (
             <div className={s.more}>
-              <Button mode="neutral" onClick={() => setLimit(limit + PAGE)}>더 보기 · 남은 {shown.length - limit}점</Button>
+              <Button mode="neutral" onClick={() => setLimit(limit + PAGE)}>더 보기 · 남은 {shown.length - limit}명</Button>
             </div>
           )}
         </section>
@@ -142,18 +134,18 @@ export function Scans() {
               <p>{selection.length}/{MAX_PICKS}명</p>
             </div>
             {selection.length === 0 ? (
-              <p className={s.note}>순위 표에서 작품을 고르면 여기에 모입니다.</p>
+              <p className={s.note}>순위 표에서 작가를 고르면 여기에 모입니다.</p>
             ) : (
               <ul className={s.rows}>
                 {selection.map((id) => {
-                  const work = workById(id)!;
+                  const artist = artistById(id);
                   return (
                     <li key={id} className={s.row}>
                       <span className={s.grow}>
-                        <b className={s.strong}>{artistById(work.artistId)?.name}</b> · {work.title}
-                        <span className={s.sub}>{alleyById(work.alleyId)?.name}</span>
+                        <b className={s.strong}>{artist?.name}</b>
+                        <span className={s.sub}>{alleyById(artist?.alleyId ?? "")?.name}</span>
                       </span>
-                      <button type="button" className={s.iconButton} aria-label={`${work.title} 빼기`} onClick={() => toggle(id)}>
+                      <button type="button" className={s.iconButton} aria-label={`${artist?.name} 빼기`} onClick={() => toggle(id)}>
                         <Icon name="닫기" size={20} />
                       </button>
                     </li>
@@ -174,7 +166,7 @@ export function Scans() {
             <ul className={s.check}>
               <li>같은 폰은 작품당 하루 1회만 셉니다.</li>
               <li>짧은 시간에 몰린 스캔은 이상 값으로 보고 거릅니다.</li>
-              <li>자리마다 지나는 사람이 달라, 같은 장비 안에서 그 작품이 차지한 비율로 순위를 매깁니다. 1.00배가 그 장비 평균입니다.</li>
+              <li>순위는 스캔 횟수로 매깁니다.</li>
             </ul>
           </section>
         </div>

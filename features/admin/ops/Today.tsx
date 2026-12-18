@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  alleyById, alleys, applications, artistById, COMMISSION, devicesOf, FEE, quarter, shopsOf, trackLabel, won, worksOf,
+  alleyById, alleys, applications, COMMISSION, devicesOf, FEE, quarter, rankArtists, shopsOf, trackLabel, won, worksOf,
 } from "@/entities/bonseon/data";
 import { themeOf } from "@/shared/demo/live";
 import { Button, Dialog, Tag } from "@/shared/ui";
 import {
-  commissionOf, feePayers, feeTotal, itemsText, mask, newestFirst, ranked, salesOf, useOpsLive,
+  commissionOf, feePayers, feeTotal, itemsText, mask, newestFirst, salesOf, useOpsLive,
 } from "./model";
 import s from "./ops.module.css";
 
@@ -18,7 +18,7 @@ export function Today() {
   const waiting = received.filter((a) => !live.decisions[a.id]).length;
   const sales = salesOf(live.orders);
   const recent = newestFirst(live.orders).slice(0, 5);
-  const top = useMemo(() => ranked(live.scans).slice(0, 3), [live.scans]);
+  const top = useMemo(() => rankArtists(live.scans).slice(0, 3), [live.scans]);
 
   return (
     <div className={s.page}>
@@ -72,11 +72,10 @@ export function Today() {
             <Link href="/admin/scans" className={s.link}>QR 집계</Link>
           </div>
           <ol className={`${s.rows} ${s.lined}`}>
-            {top.map(({ work, scans, index }, i) => {
-              const artist = artistById(work.artistId);
-              const picked = live.soloPicks.includes(work.id);
+            {top.map(({ artist, device, scans }, i) => {
+              const picked = live.soloPicks.includes(artist.id);
               return (
-                <li key={work.id} className={s.row}>
+                <li key={artist.id} className={s.row}>
                   {i < 3 ? <Medal n={i + 1} /> : <span className={s.rank}>{i + 1}</span>}
                   <div className={s.grow}>
                     <div className={s.tags}>
@@ -84,14 +83,14 @@ export function Today() {
                       {artist?.track && <Tag tone="muted">{trackLabel[artist.track]}</Tag>}
                       {picked && <Tag tone="accent">확정</Tag>}
                     </div>
-                    <span className={s.sub}>{work.title} · {alleyById(work.alleyId)?.name}</span>
-                    <span className={s.sub}>스캔 {scans}회 · 장비 평균의 {index.toFixed(2)}배</span>
+                    <span className={s.sub}>{alleyById(artist.alleyId!)?.name} · 장비 {device.no}번</span>
+                    <span className={s.sub}>스캔 {scans.toLocaleString("ko-KR")}회</span>
                   </div>
                 </li>
               );
             })}
           </ol>
-          <p className={`${s.note} ${s.gap}`}>순위는 같은 장비 안 비율로 매깁니다. 개인전 기간 {quarter.soloWeeks}</p>
+          <p className={`${s.note} ${s.gap}`}>순위는 스캔 횟수로 매깁니다. 개인전 기간 {quarter.soloWeeks}</p>
         </section>
       </div>
 

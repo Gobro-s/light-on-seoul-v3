@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 import {
-  COMMISSION,
+  alleyById,
   goods,
   leftLabel,
   ROTATE_SEC,
@@ -17,11 +17,9 @@ import { deviceKey, sendLive, themeOf, useLive } from "@/shared/demo/live";
 import { lastScan, scanTime } from "@/shared/demo/scan";
 import { Button, CouponTicket, Icon, Tag } from "@/shared/ui";
 import type { QrView } from "./api/qr";
-import { CitizenPage, Thumb } from "./parts";
+import { ArtistProfile, CitizenPage, Thumb } from "./parts";
 import { addToCart, editionSize, maxQty, useSeconds } from "./store";
 import s from "./s.module.css";
-
-const artistShare = `${Math.round((1 - COMMISSION) * 100)}%`;
 
 /** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
 // 데이터는 서버(api/qr.ts)가 팀 DB에서, 없으면 시연 데이터에서 만들어 넘긴다.
@@ -29,6 +27,8 @@ export function WorkScreen({ view }: { view: QrView }) {
   const router = useRouter();
   const live = useLive();
   const { work, artist, alley, device } = view;
+  const place = alleyById(alley.id) ?? alley;
+  const themeLabel = place.tag ? `${place.tag} 테마` : place.name;
   const neighbors = view.sameAlley.filter((w) => w.id !== work.id && w.deviceId === work.deviceId);
   const more = view.sameAlley.filter((w) => w.id !== work.id && w.deviceId !== work.deviceId).slice(0, 6 - neighbors.length);
   const size = editionSize(work);
@@ -40,13 +40,17 @@ export function WorkScreen({ view }: { view: QrView }) {
   }
 
   return (
-    <CitizenPage title="작품 상세" tab="작품">
-      <div className={s.workLayout}>
+    <CitizenPage title="바닥 작품" tab="작품">
+      <div className={`${s.workLayout} ${s.workDetail}`}>
         <div className={s.workArt}>
           <figure className={s.gobo}>
-            <Thumb src={work.image} alt={`${work.title}, ${artist.name}`} original priority />
+            <span className={s.goboStage}>
+              <span className={s.goboLight}>
+                <Thumb src={work.image} alt={`${work.title}, ${artist.name}`} round priority />
+              </span>
+            </span>
             <figcaption>
-              {alley.name}
+              {place.name}
               <ShowTime slot={work.slot} />
             </figcaption>
           </figure>
@@ -56,41 +60,27 @@ export function WorkScreen({ view }: { view: QrView }) {
         </div>
 
         <div className={s.workInfo}>
-          <section className={s.titleBlock}>
-            <h2 className={s.h2}>{work.title}</h2>
-            <p className={s.sub}>
-              {artist.name} · {artist.field}
-            </p>
-          </section>
+          <h2 className={s.h2}>{themeLabel} 작품</h2>
 
           <section className={s.card} aria-labelledby="artist">
             <div className={s.cardHead}>
               <h3 id="artist" className={s.h3}>
                 작가
               </h3>
-              <Tag tone="accent">{trackLabel[artist.track!]}</Tag>
+              {artist.track && <Tag tone="inverse">{trackLabel[artist.track]}</Tag>}
             </div>
-            <div className={s.artist}>
-              <span className={s.initial} aria-hidden="true">
-                {artist.name.slice(-2)}
-              </span>
-              <div>
-                <b>{artist.name}</b>
-                <p className={s.caption}>
-                  {artist.field}
-                  {artist.school ? ` · ${artist.school}` : ""}
-                </p>
-              </div>
-            </div>
-            <Link className={s.more} href={`/s/artists/${artist.id}`}>
-              포트폴리오 보기 <Icon name="다음" size={18} />
-            </Link>
+            <ArtistProfile name={artist.name}>
+              <p className={s.caption}>「{work.title}」</p>
+            </ArtistProfile>
             <dl className={s.facts}>
               <div>
                 <dt>전시 골목</dt>
-                <dd>{alley.name}</dd>
+                <dd>{themeLabel}</dd>
               </div>
             </dl>
+            <Link className={s.more} href={`/s/artists/${artist.id}`}>
+              포트폴리오 보기 <Icon name="다음" size={18} />
+            </Link>
           </section>
 
           <section className={s.card} aria-labelledby="about">
@@ -101,6 +91,24 @@ export function WorkScreen({ view }: { view: QrView }) {
             <p className={s.caption}>
               {work.medium} · {work.edition}
             </p>
+          </section>
+
+          <section className={s.card} aria-labelledby="place">
+            <div className={s.cardHead}>
+              <h3 id="place" className={s.h3}>
+                전시 자리
+              </h3>
+              <Link className={s.more} href={`/s#${alley.id}`}>
+                지도에서 보기
+              </Link>
+            </div>
+            <p className={s.body}>테마 「{themeOf(place, live)}」</p>
+            <dl className={s.facts}>
+              <div>
+                <dt>{place.dong}</dt>
+                <dd>{place.name}</dd>
+              </div>
+            </dl>
           </section>
 
           <Suspense fallback={null}>
@@ -133,40 +141,35 @@ export function WorkScreen({ view }: { view: QrView }) {
               </>
             ) : (
               <>
-                <div className={s.priceRow}>
-                  <b className={s.price}>{won(work.price)}</b>
-                  <span className={s.caption}>
-                    {left === null ? work.edition : left > 0 ? (size > 1 ? `${size}점 중 ${left}점 남음` : "원화 1점 남음") : "판매 완료"}
-                  </span>
-                </div>
+                <b className={s.workPrice}>{won(work.price)}</b>
                 <Button size="large" full disabled={left === 0} onClick={buy}>
                   {left === 0 ? "판매 완료" : "구매하기"}
                 </Button>
-                <p className={`${s.caption} ${s.lines}`}>{`결제 금액의 ${artistShare}는 작가에게 갑니다.\n비회원도 살 수 있습니다.`}</p>
+                <p className={s.caption}>
+                  {left === null ? work.edition : left > 0 ? (size > 1 ? `${size}점 중 ${left}점 남음` : "원화 1점 남음") : "판매 완료"}
+                </p>
               </>
             )}
           </section>
 
-          <section className={s.card} aria-labelledby="place">
+          <section aria-labelledby="goods">
             <div className={s.cardHead}>
-              <h3 id="place" className={s.h3}>
-                전시 자리
+              <h3 id="goods" className={s.h3}>
+                골목 굿즈
               </h3>
-              <Link className={s.more} href={`/s#${alley.id}`}>
-                지도에서 보기
+              <Link className={s.more} href="/s/market">
+                굿즈 {goods.length}종 보기
               </Link>
             </div>
-            <p className={s.body}>테마 「{themeOf(alley, live)}」</p>
-            <dl className={s.facts}>
-              <div>
-                <dt>{alley.dong}</dt>
-                <dd>{alley.name}</dd>
-              </div>
-              <div>
-                <dt>여성안심귀갓길</dt>
-                <dd>{alley.route}</dd>
-              </div>
-            </dl>
+            <div className={s.goodsPair}>
+              {goods.slice(0, 2).map((g) => (
+                <Link key={g.id} href={`/s/market/${g.id}`} className={s.tile}>
+                  <Thumb src={g.image} />
+                  <b>{g.name}</b>
+                  <span>{won(g.price)}</span>
+                </Link>
+              ))}
+            </div>
           </section>
         </div>
       </div>
@@ -183,29 +186,9 @@ export function WorkScreen({ view }: { view: QrView }) {
         <div className={s.strip}>
           {[...neighbors, ...more].map((w) => (
             <Link key={w.id} href={`/s/${w.id}?from=app`} className={s.tile}>
-              <Thumb src={w.image} original />
+              <Thumb src={w.image} />
               <b>{w.title}</b>
               <span>{w.artistName}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section aria-labelledby="goods">
-        <div className={s.cardHead}>
-          <h3 id="goods" className={s.h3}>
-            골목 굿즈
-          </h3>
-          <Link className={s.more} href="/s/market">
-            굿즈 {goods.length}종 보기
-          </Link>
-        </div>
-        <div className={s.strip}>
-          {goods.slice(0, 6).map((g) => (
-            <Link key={g.id} href={`/s/market/${g.id}`} className={s.tile}>
-              <Thumb src={g.image} />
-              <b>{g.name}</b>
-              <span>{won(g.price)}</span>
             </Link>
           ))}
         </div>
