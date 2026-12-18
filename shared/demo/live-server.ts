@@ -1,5 +1,5 @@
 import {
-  alleys, alleyById, applications, artistById, devices, FEE, seedOrders, SLOTS_PER_DEVICE, works, workById, shops, shopById,
+  alleys, alleyById, applications, gachaLeft, artistById, devices, FEE, seedOrders, SLOTS_PER_DEVICE, works, workById, shops, shopById,
   type Application, type Order, type OrderItem,
 } from "@/entities/bonseon/data";
 import { createAdminClient } from "@/shared/supabase/admin";
@@ -35,6 +35,8 @@ export type LiveState = {
   thresholds: Record<string, number>;
   /** 상인이 서울시에 낸 재고 요청(가게마다 1건) */
   restocks: { shopId: string; at: string }[];
+  /** 운영사가 채워 넣은 뽑기 재고 */
+  refills: { shopId: string; amount: number; at: string }[];
   /** 서울시가 정한 골목 테마: 골목 ID → 테마 */
   themes: Record<string, string>;
   /** 서울시가 다음 분기 공모를 열었는지 */
@@ -73,6 +75,7 @@ export type LiveEvent = Stamp &
     | { type: "editWork"; workId: string; description: string }
     | { type: "threshold"; shopId: string; amount: number }
     | { type: "restock"; shopId: string }
+    | { type: "refill"; shopId: string }
     | { type: "theme"; alleyId: string; theme: string }
     | { type: "openCall" }
     | { type: "gobo"; alleyId: string; step: number }
@@ -101,6 +104,7 @@ function initial(store: LiveState["store"]): LiveState {
     gachaLog: [],
     thresholds: Object.fromEntries(shops.map((s) => [s.id, s.gachaThreshold])),
     restocks: [],
+    refills: [],
     themes: Object.fromEntries(alleys.map((a) => [a.id, a.theme])),
     callOpen: false,
     gobo: {},
@@ -143,7 +147,7 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
       const shop = shopById(event.shopId);
       if (!shop) throw new Error("없는 가게입니다.");
       const given = s.gachaGiven[shop.id];
-      if (given - shop.givenThisQuarter >= shop.gachaStock) throw new Error("뽑기 재고가 없습니다.");
+      if (gachaLeft(shop, given, refilledOf(s, shop.id)) <= 0) throw new Error("뽑기 재고가 없습니다.");
       const amount = int(event.amount, 100_000_000);
       if (amount < s.thresholds[shop.id]) throw new Error("결제 금액이 뽑기 기준 금액보다 적습니다.");
       s.gachaGiven = { ...s.gachaGiven, [shop.id]: given + 1 };
@@ -161,6 +165,16 @@ function step(prev: LiveState, event: LiveEvent): LiveState {
       if (!shopById(event.shopId)) throw new Error("없는 가게입니다.");
       if (s.restocks.some((r) => r.shopId === event.shopId)) return prev;
       s.restocks = [...s.restocks, { shopId: event.shopId, at }];
+      return s;
+    }
+    case "refill": {
+      // 운영사가 처음 재고만큼 다시 채운다. 재고 요청이 있으면 처리한 것으로 지운다
+      const shop = shopById(event.shopId);
+      if (!shop) throw new Error("없는 가게입니다.");
+      const amount = shop.gachaStock - gachaLeft(shop, s.gachaGiven[shop.id], refilledOf(s, shop.id));
+      if (amount <= 0) throw new Error("재고가 이미 가득 찼습니다.");
+      s.refills = [...(s.refills ?? []), { shopId: shop.id, amount, at }].slice(-300);
+      s.restocks = s.restocks.filter((r) => r.shopId !== shop.id);
       return s;
     }
     case "apply": {
@@ -293,6 +307,10 @@ async function readDb(): Promise<LiveState | null> {
   };
   return state;
 }
+
+/** 그 가게에 채워 넣은 수 합계 */
+export const refilledOf = (s: Pick<LiveState, "refills">, shopId: string) =>
+  (s.refills ?? []).filter((r) => r.shopId === shopId).reduce((sum, r) => sum + r.amount, 0);
 
 const memory = () => (globalThis.losLive ??= initial("memory"));
 
