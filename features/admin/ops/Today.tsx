@@ -10,6 +10,7 @@ import { Button, Dialog, Tag } from "@/shared/ui";
 import {
   commissionOf, feePayers, feeTotal, itemsText, mask, newestFirst, salesOf, useOpsLive,
 } from "./model";
+import { resetDemoDb } from "./api/reset";
 import s from "./ops.module.css";
 
 export function Today() {
@@ -138,11 +139,15 @@ export function ResetButton() {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [done, setDone] = useState("");
   async function reset() {
     setBusy(true);
     setError("");
+    setDone("");
     try {
+      const gone = await resetDemoDb();
       await send({ type: "reset" });
+      setDone(`DB에서 방문 ${gone.visits}건, 쿠폰 ${gone.coupons}건, 시연 주문 ${gone.orders}건을 지웠습니다.`);
       setOpen(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "처리하지 못했습니다.");
@@ -153,8 +158,10 @@ export function ResetButton() {
   return (
     <>
       <Button mode="neutral" size="small" onClick={() => setOpen(true)}>시연 초기화</Button>
+      {done && <p role="status" className={s.plain}>{done}</p>}
       <Dialog open={open} title="시연 초기화" onClose={() => setOpen(false)}>
         <p className={s.plain}>주문, QR 스캔, 뽑기 지급, 심사 판정, 우수작가를 시연 처음 상태로 되돌립니다. 다섯 화면 모두에 적용됩니다.</p>
+        <p className={s.plain}>실제 DB에 쌓인 방문 기록, 쿠폰, 시연 중 들어온 비회원 주문도 지웁니다. 지운 기록은 되살릴 수 없습니다. 본선 데이터(작품·작가·가게·기존 주문 8건)는 남습니다.</p>
         {error && <p role="alert" className={s.plain}>{error}</p>}
         <div className={`${s.actions} ${s.end}`}>
           <Button mode="neutral" onClick={() => setOpen(false)}>취소</Button>
