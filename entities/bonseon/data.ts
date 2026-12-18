@@ -72,7 +72,7 @@ export type Alley = {
   lengthM: number;
   /** 서울시가 정한 골목 테마(시연용) */
   theme: string;
-  /** 테마 갈래. 방문객 화면 칩·제목에 「○○ 테마」로 쓴다. 예: 자연 */
+  /** 테마 갈래. 방문객 화면 칩·제목에 "○○ 테마"로 쓴다. 예: 자연 */
   tag: string;
   /** 구간 좌표 [위도, 경도]. 지도에 선으로 그린다 */
   path: [number, number][];
@@ -302,7 +302,7 @@ export const works: Work[] = alleys.flatMap((alley) => {
     // 작품 그림은 제목 앞말 18종에 하나씩(public/s/art)
     image: `/s/art/${String((i % titleHead.length) + 1).padStart(2, "0")}.jpg`,
     medium: `${artist.field}, 유리 고보 바닥 투사`,
-    description: `「${alley.theme}」 테마 작품. ${alley.name}에서 본 밤 장면을 ${artist.field}로 옮겼습니다.`,
+    description: `"${alley.theme}" 테마 작품. ${alley.name}에서 본 밤 장면을 ${artist.field}로 옮겼습니다.`,
     price: i % 5 === 4 ? 0 : 90_000 + (i % 7) * 55_000,
     edition: i % 2 === 0 ? "원화 1점" : "판화 에디션 20점",
     // 시연용: 장비 자리와 작품마다 다르게 흩어 놓은 값
@@ -392,7 +392,7 @@ const goodsSeed: [string, string, number, string][] = [
   ["골목 지도 스티커 팩", "스티커 6장", 6_000,
     "용하은 작가는 다섯 골목을 걸으며 간판과 골목 표지판을 수첩에 옮겨 그렸습니다. 방학역 출구, 도깨비시장 입구, 쌍문동 오르막마다 작은 그림을 붙여 손그림 지도를 만들었습니다. 지도를 여섯 장 스티커로 나눴습니다. 다이어리에 붙이면 지난밤 걸은 길이 그대로 남습니다."],
   ["시장 만두 가죽 태그", "가죽 키링", 12_000,
-    "옥지수 작가는 퇴근길마다 시장 만둣집 앞에서 걸음을 늦췄습니다. 찜기 뚜껑이 열릴 때 피어오르는 김과 주인이 건네는 「조심히 가요」 한마디가 하루의 끝이었습니다. 통통한 만두를 가죽 태그로 만들고 주름 하나까지 바느질로 잡았습니다. 가방에 달면 따뜻한 만두 한 판을 들고 가는 기분이 듭니다."],
+    '옥지수 작가는 퇴근길마다 시장 만둣집 앞에서 걸음을 늦췄습니다. 찜기 뚜껑이 열릴 때 피어오르는 김과 주인이 건네는 "조심히 가요" 한마디가 하루의 끝이었습니다. 통통한 만두를 가죽 태그로 만들고 주름 하나까지 바느질로 잡았습니다. 가방에 달면 따뜻한 만두 한 판을 들고 가는 기분이 듭니다.'],
   ["밤하늘 레진 책갈피", "레진 소품", 8_000,
     "편세아 작가는 공원 옆 벤치에서 별을 세다 잠든 밤이 있었다고 합니다. 눈을 떴을 때 하늘에는 별이 몇 개 더 늘어 있었습니다. 밤하늘을 남색 레진에 굳히고 금빛 가루로 별을 뿌렸습니다. 읽다 만 쪽에 끼워 두면 다음 장을 펼 때까지 별이 자리를 지킵니다."],
 ];
@@ -535,10 +535,10 @@ export type Application = {
 };
 export const applications: Application[] = [
   { id: "p01", name: "하윤슬", kind: "exhibit", alleyId: "r1", claimedTrack: "prep", age: 23, soloShows: 0, proof: "졸업예정증명서", note: "학내 졸업전만 있음(발표로 안 셈)" },
-  { id: "p02", name: "구도겸", kind: "exhibit", alleyId: "r2", claimedTrack: "youth", age: 31, firstShow: "2025-05 단체전 「작은 방」", soloShows: 1, proof: "도록 PDF" },
+  { id: "p02", name: "구도겸", kind: "exhibit", alleyId: "r2", claimedTrack: "youth", age: 31, firstShow: '2025-05 단체전 "작은 방"', soloShows: 1, proof: "도록 PDF" },
   { id: "p03", name: "마서윤", kind: "exhibit", alleyId: "r3", claimedTrack: "youth", age: 41, firstShow: "2024-09 단체전", soloShows: 0, proof: "전시 안내 링크", note: "만 39세 초과" },
   { id: "p04", name: "육지환", kind: "exhibit", alleyId: "r4", claimedTrack: "youth", age: 29, firstShow: "2023-03 개인전", soloShows: 2, proof: "보도 링크", note: "개인전 2회(청년작가 아님)" },
-  { id: "p05", name: "석다인", kind: "exhibit", alleyId: "r5", claimedTrack: "prep", age: 34, soloShows: 0, proof: "「발표 이력 없음」 확약서", note: "비전공" },
+  { id: "p05", name: "석다인", kind: "exhibit", alleyId: "r5", claimedTrack: "prep", age: 34, soloShows: 0, proof: '"발표 이력 없음" 확약서', note: "비전공" },
   { id: "p06", name: exhibitArtists[0].name, kind: "exhibit", alleyId: "r1", claimedTrack: "youth", age: 22, firstShow: "2026-10 Light On Seoul 시범 분기", soloShows: 0, proof: "전시 확인서(서울시)", note: "예비작가에서 청년작가로 넘어옴" },
   { id: "p07", name: "도하빈", kind: "goods", alleyId: "r3", age: 27, soloShows: 0, proof: "상품 사진 3장", note: "자개 키링" },
   { id: "p08", name: "선우림", kind: "goods", alleyId: "r4", age: 25, soloShows: 0, proof: "상품 사진 4장", note: "보자기 파우치" },

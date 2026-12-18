@@ -61,7 +61,7 @@ function Certificate({ artist }: { artist: Artist }) {
           <Row k="전시" v={`Light On Seoul ${quarter.label}`} />
           <Row k="기간" v={quarter.period} />
           <Row k="장소" v={`${district} ${alley.name}(${alley.route})`} />
-          <Row k="작품" v={`${mine.map((w) => `「${w.title}」`).join(", ")} 바닥 투사`} />
+          <Row k="작품" v={`${mine.map((w) => `"${w.title}"`).join(", ")} 바닥 투사`} />
           <Row k="형식" v="골목 단체 전시" />
         </dl>
         <p>발급 서울특별시</p>

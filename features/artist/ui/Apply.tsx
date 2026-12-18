@@ -36,7 +36,7 @@ const trackText: Record<Track, string> = {
   youth: "만 39세 이하, 첫 발표는 했고 개인전은 2회 전인 작가입니다.",
 };
 const proofText: Record<Track, string> = {
-  prep: "재학·졸업예정증명서 또는 「공식 발표 이력 없음」 확약서",
+  prep: '재학·졸업예정증명서 또는 "공식 발표 이력 없음" 확약서',
   youth: "신분증(나이), 약력, 첫 발표 도록·리플릿·안내·보도 링크 1건",
 };
 
@@ -207,7 +207,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
             <div className={s.choices}>
               {alleys.map((a) => (
                 <Choice key={a.id} on={alleyId === a.id} onClick={() => setAlleyId(a.id)} title={a.name}
-                  lines={[`테마 「${themeOf(a, live)}」`, `${a.dong} · ${a.route} · ${a.lengthM}m · 작가 ${devicesOf(a.id).length}명 · 작품 ${worksPerAlley(a.id)}점`]} />
+                  lines={[`테마 "${themeOf(a, live)}"`, `${a.dong} · ${a.route} · ${a.lengthM}m · 작가 ${devicesOf(a.id).length}명 · 작품 ${worksPerAlley(a.id)}점`]} />
               ))}
             </div>
           </Section>
@@ -240,7 +240,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
                 <Chip selected={shown === true} onClick={() => setShown(true)}>있음</Chip>
               </div>
               {shown && (
-                <TextField label="첫 발표" hint="예: 2025년 5월 단체전 「작은 방」" value={firstShow} readOnly={shownHere} onChange={(e) => setFirstShow(e.target.value)} />
+                <TextField label="첫 발표" hint='예: 2025년 5월 단체전 "작은 방"' value={firstShow} readOnly={shownHere} onChange={(e) => setFirstShow(e.target.value)} />
               )}
               <p className={look.notice}>
                 {shownHere ? "이번 분기 Light On Seoul 골목 전시가 첫 발표 이력입니다." : "학내 졸업전·학위청구전은 발표로 세지 않습니다."}
@@ -381,7 +381,7 @@ function Done({ app, artist }: { app: LiveApplication; artist: Artist | null }) 
           <dl className={look.facts}>
             {alley && <Row k="골목" v={alley.name} />}
             {app.claimedTrack && <Row k="갈래" v={trackLabel[app.claimedTrack]} />}
-            <Row k={app.kind === "goods" ? "상품" : "작품"} v={app.works?.length ? app.works.map((w) => `「${w.title}」`).join(", ") : app.title} />
+            <Row k={app.kind === "goods" ? "상품" : "작품"} v={app.works?.length ? app.works.map((w) => `"${w.title}"`).join(", ") : app.title} />
             <Row k="낸 참가비" v={won(app.fee)} />
             <Row k={app.kind === "goods" ? "판매 시작" : "전시 시작"} v={nextQuarter.start} />
           </dl>

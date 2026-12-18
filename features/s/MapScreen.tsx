@@ -10,7 +10,6 @@ import {
   alleySource,
   artistById,
   devicesOf,
-  leftLabel,
   shopsOf,
   themeSlides,
   walkMinutes,
@@ -48,10 +47,9 @@ export function MapScreen() {
 
   const sec = useSeconds();
   const slot = (Math.floor(sec / ROTATE_SEC) % SLOTS_PER_DEVICE) + 1;
-  const wait = ROTATE_SEC - (sec % ROTATE_SEC);
 
   return (
-    <CitizenPage title="테마길 지도" tab="지도">
+    <CitizenPage title="테마길 지도" tab="지도" cart={false}>
       <div className={s.mapLayout}>
         <div className={s.mapCol}>
           <AlleyMap selected={id} onSelect={setPicked} />
@@ -70,7 +68,7 @@ export function MapScreen() {
               <h2 id="alley" className={s.h2}>
                 {alley.tag} 테마
               </h2>
-              <p className={s.sub}>작품명 「{themeOf(alley, live)}」</p>
+              <p className={s.sub}>작품명 &quot;{themeOf(alley, live)}&quot;</p>
             </div>
             <dl className={s.stats}>
               <div>
@@ -78,7 +76,7 @@ export function MapScreen() {
                 <dd>{alley.lengthM}m</dd>
               </div>
               <div>
-                <dt>예상 소요시간</dt>
+                <dt>소요시간</dt>
                 <dd>{walkMinutes(alley.lengthM)}분</dd>
               </div>
               <div>
@@ -95,14 +93,11 @@ export function MapScreen() {
             </p>
           </section>
 
-          <section aria-labelledby="now">
+          <section aria-labelledby="now" className={s.nowSection}>
             <div className={s.cardHead}>
               <h3 id="now" className={s.h3}>
                 지금 비추는 작품
               </h3>
-              <span className={s.caption} aria-live="off">
-                {sec ? `${leftLabel(wait)} 뒤 바뀝니다` : `${ROTATE_MIN}분마다 바뀝니다`}
-              </span>
             </div>
             <p className={s.caption}>작품 하나를 {ROTATE_MIN}분씩 돌아가며 비춥니다.</p>
             <ArtworkPager key={id}>
@@ -136,9 +131,6 @@ export function MapScreen() {
               <h3 id="shops" className={s.h3}>
                 참여 가게
               </h3>
-              <Link className={s.more} href="/s/shops">
-                가게 모두 보기
-              </Link>
             </div>
             <ul className={s.rows}>
               {shops.map((sh) => (

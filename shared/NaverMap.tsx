@@ -129,7 +129,7 @@ export function NaverMap({ lines, points, active, onPick, names, focusSelection,
         const shop = point.kind === "shop";
         const dot = document.createElement("span");
         const diameter = shop ? 15 : 10;
-        dot.style.cssText = `display:block;box-sizing:border-box;border-radius:50%;width:${diameter}px;height:${diameter}px;background:var(${shop ? "--map-shop" : "--bg-1"});border:2px solid var(${shop ? "--bg-1" : "--primary-4"})`;
+        dot.style.cssText = `display:block;box-sizing:border-box;border-radius:50%;width:${diameter}px;height:${diameter}px;background:var(${shop ? "--map-shop" : "--bg-1"});border:${shop ? "0" : "2px solid var(--primary-4)"}`;
         const pin = new api.Marker({ position: ll(point.at), title: point.label,
           icon: { content: dot, anchor: new api.Point(diameter / 2, diameter / 2) } });
         track(pin, point.alleyId);

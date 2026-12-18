@@ -36,7 +36,7 @@ export function Certificate({ artistId }: { artistId: string }) {
         <div>
           <dt>작품</dt>
           <dd>
-            {mine.map((w) => `「${w.title}」`).join(" ")}
+            {mine.map((w) => `"${w.title}"`).join(" ")}
             <small>
               {mine[0].medium} · {mine.length}점
             </small>
@@ -47,7 +47,7 @@ export function Certificate({ artistId }: { artistId: string }) {
           <dd>
             {district} {alley.name}
             <small>
-              {alley.route} 구간 바닥 · 장비 {device.no}번 · 테마 「{themeOf(alley, live)}」
+              {alley.route} 구간 바닥 · 장비 {device.no}번 · 테마 &quot;{themeOf(alley, live)}&quot;
             </small>
           </dd>
         </div>

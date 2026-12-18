@@ -43,12 +43,12 @@ const geo = {
     type: "FeatureCollection" as const,
     features: alleys.map((a) => ({ type: "Feature" as const, properties: { id: a.id }, geometry: { type: "LineString" as const, coordinates: a.path.map(toLngLat) } })),
   },
-  // 가게는 가게 앞 장비 옆(약 10m 북쪽)에 둔다
+  // 가게는 테마길 선 위(가게 앞 장비 자리)에 점으로 찍는다
   shops: {
     type: "FeatureCollection" as const,
     features: shops.map((sh) => {
       const [lng, lat] = devicePoint(devices.find((d) => d.id === sh.nearDeviceId)!);
-      return { type: "Feature" as const, properties: { id: sh.alleyId }, geometry: { type: "Point" as const, coordinates: [lng, lat + 0.0001] } };
+      return { type: "Feature" as const, properties: { id: sh.alleyId }, geometry: { type: "Point" as const, coordinates: [lng, lat] } };
     }),
   },
 };
@@ -132,7 +132,7 @@ function OpenMap({ selected, onSelect }: Props) {
         m.addSource("shops", { type: "geojson", data: geo.shops });
         m.addLayer({ id: "alley-line", type: "line", source: "alleys", layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": main } });
         m.addLayer({ id: "alley-hit", type: "line", source: "alleys", paint: { "line-color": main, "line-width": 28, "line-opacity": 0 } });
-        m.addLayer({ id: "shop", type: "circle", source: "shops", paint: { "circle-radius": 7, "circle-color": color("--font-1"), "circle-stroke-color": color("--bg-1"), "circle-stroke-width": 2 } });
+        m.addLayer({ id: "shop", type: "circle", source: "shops", paint: { "circle-radius": 7, "circle-color": color("--map-shop"), "circle-stroke-width": 0 } });
         for (const layer of ["alley-hit", "shop"]) {
           m.on("click", layer, (e) => {
             const id = e.features?.[0]?.properties?.id;

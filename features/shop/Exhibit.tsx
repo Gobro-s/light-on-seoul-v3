@@ -34,7 +34,7 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
         <section className={look.card}>
           <div className={look.titleBlock}>
             <h2 className={look.h2}>{alley.name}</h2>
-            <p className={look.sub}>골목 테마 「{alley.theme}」</p>
+            <p className={look.sub}>골목 테마 &quot;{alley.theme}&quot;</p>
           </div>
           <dl className={look.facts}>
             <div>

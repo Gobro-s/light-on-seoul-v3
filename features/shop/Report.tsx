@@ -112,5 +112,5 @@ function ReportBody({ shop, alley, live, threshold, given, stock }: ShopCtx) {
   );
 }
 
-/** 출처 글의 「OA-15572」, 「길(도봉구)」가 줄 끝에서 끊기지 않게 붙임 글자(U+2060)를 넣는다 */
+/** 출처 글의 "OA-15572", "길(도봉구)"가 줄 끝에서 끊기지 않게 붙임 글자(U+2060)를 넣는다 */
 const keep = (text: string) => text.replace(/-(?=\d)/g, "-\u2060").replace(/(\S)\(/g, "$1\u2060(");
