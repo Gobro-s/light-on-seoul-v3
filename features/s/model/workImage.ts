@@ -9,6 +9,10 @@ const originals: Partial<Record<string, string>> = {
   w006: "06-deer",
 };
 
+export function isNatureOriginal({ id }: { id: string }) {
+  return originals[id] !== undefined;
+}
+
 export function workImage({ id, image }: { id: string; image: string }) {
   const original = originals[id];
   return original ? `/s/art/nature/${original}.webp` : image;
