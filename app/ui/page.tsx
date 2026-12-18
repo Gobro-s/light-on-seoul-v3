@@ -1,4 +1,4 @@
-import { BottomNav, Button, Chip, Header, Icon, Page, Tag } from "@/shared/ui";
+import { BottomNav, Button, Chip, Header, Icon, Page, Skeleton, SkeletonCard, Tag } from "@/shared/ui";
 import { Demo } from "./Demo";
 import s from "./page.module.css";
 
@@ -20,6 +20,13 @@ export default function UiPage() {
           </div>
         ))}
         <Button size="large" full>full · 할인 코드 받기</Button>
+      </section>
+      <section>
+        <h2>Skeleton</h2>
+        <div style={{ display: "grid", gap: 12, maxWidth: 320 }}>
+          <Skeleton w="60%" h={24} />
+          <SkeletonCard />
+        </div>
       </section>
       <section>
         <h2>Chip</h2>
