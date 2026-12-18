@@ -7,6 +7,9 @@ import { Button, ListRow, look } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
 import s from "./shop.module.css";
 
+/** 서버가 찍은 서울 시각 "YYYY-MM-DD HH:MM" → "12월 18일 21:05" */
+const dateLabel = (at: string) => `${Number(at.slice(5, 7))}월 ${Number(at.slice(8, 10))}일 ${at.slice(11)}`;
+
 export function Stock() {
   return (
     <ShopPage title="뽑기 재고" tab="뽑기" back>
@@ -20,8 +23,7 @@ function StockBody({ shop, live, setLive, given, stock }: ShopCtx) {
   const requested = live?.restocks.find((r) => r.shopId === shop.id)?.at;
   // 이번 분기 들어온 수 = 시연 시작 때 남은 재고 + 그때까지 지급한 수
   const inbound = shop.gachaStock + shop.givenThisQuarter;
-  // 서버가 찍은 서울 시각 "YYYY-MM-DD HH:MM" → "12월 18일 21:05"
-  const when = requested && `${Number(requested.slice(5, 7))}월 ${Number(requested.slice(8, 10))}일 ${requested.slice(11)}`;
+  const when = requested && dateLabel(requested);
 
   async function request() {
     setError("");
@@ -52,6 +54,9 @@ function StockBody({ shop, live, setLive, given, stock }: ShopCtx) {
           <h3 className={look.h3}>들어온 내역</h3>
           <ul className={look.rows}>
             <ListRow title={quarter.label} sub="서울시 구매분" end={`${inbound}개`} />
+            {live?.refills.filter((r) => r.shopId === shop.id).map((r, i) => (
+              <ListRow key={`${r.at}-${i}`} title="서울시 보충" sub={dateLabel(r.at)} end={`${r.amount}개`} />
+            ))}
             {when && <ListRow title="재고 요청" sub={when} end="서울시 확인 전" />}
           </ul>
           <p className={look.caption}>굿즈는 서울시가 굿즈 작가에게 사서 넣어 주므로 가게가 내는 돈은 없습니다.</p>

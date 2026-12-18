@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { alleyById, alleys, artistById, goods, shopById, shops, won } from "@/entities/bonseon/data";
-import { thresholdOf } from "@/shared/demo/live";
-import { Chip, Tag } from "@/shared/ui";
+import { stockOf, thresholdOf } from "@/shared/demo/live";
+import { Button, Chip } from "@/shared/ui";
 import { useOpsLive } from "./model";
 import s from "./ops.module.css";
 
@@ -15,12 +15,27 @@ const extra = bought % shops.length;
 const perShop = extra ? base + 1 : base; // 재고 막대의 가득 찬 값
 
 export function Gacha() {
-  const { live } = useOpsLive();
+  const { live, send } = useOpsLive();
+  const [busy, setBusy] = useState("");
+  const [message, setMessage] = useState("");
+  async function refill(shopId: string) {
+    setBusy(shopId);
+    setMessage("");
+    try {
+      const next = await send({ type: "refill", shopId });
+      const got = next.refills.at(-1);
+      setMessage(`${shopById(shopId)?.name}에 굿즈 ${got?.amount ?? 0}개를 채워 넣었습니다.`);
+    } catch (e) {
+      setMessage(e instanceof Error ? e.message : "채워 넣지 못했습니다.");
+    } finally {
+      setBusy("");
+    }
+  }
   const [alleyId, setAlleyId] = useState("all");
   const rows = shops.map((shop) => {
     const given = live.gachaGiven[shop.id] ?? shop.givenThisQuarter;
     const demo = Math.max(0, given - shop.givenThisQuarter);
-    return { shop, given, demo, left: Math.max(0, shop.gachaStock - demo) };
+    return { shop, given, demo, left: Math.max(0, stockOf(shop, live)) };
   });
   const shown = rows.filter((r) => alleyId === "all" || r.shop.alleyId === alleyId);
   const recent = [...live.gachaLog].reverse().slice(0, 10);
@@ -46,7 +61,7 @@ export function Gacha() {
         <div className={s.kpi}>
           <span>남은 재고</span>
           <b>{rows.reduce((sum, r) => sum + r.left, 0)}개</b>
-          <small>처음 재고에서 시연 중 지급을 뺀 수</small>
+          <small>처음 재고 + 채워 넣은 수 - 시연 중 지급</small>
         </div>
       </div>
 
@@ -126,13 +141,14 @@ export function Gacha() {
                     <b className={s.strong}>{shopById(r.shopId)?.name}</b>
                     <span className={s.sub}>{alleyById(shopById(r.shopId)?.alleyId ?? "")?.name} · {r.at}</span>
                   </span>
-                  <Tag tone="accent">확인 전</Tag>
+                  <Button size="small" disabled={!!busy} onClick={() => refill(r.shopId)}>채워 넣기</Button>
                 </li>
               ))}
             </ul>
           ) : (
             <p className={s.note}>들어온 재고 요청이 없습니다.</p>
           )}
+          {message && <p role="status" className={s.note}>{message}</p>}
         </section>
       </div>
 

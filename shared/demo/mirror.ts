@@ -2,7 +2,7 @@
 // 옮겨 적기가 실패해도 시연은 멈추지 않는다(로그만 남김). 서버 키로만 부른다(live-server.ts).
 import { alleyById, applications, shopById, workById } from "@/entities/bonseon/data";
 import type { createAdminClient } from "@/shared/supabase/admin";
-import type { LiveEvent, LiveState } from "./live-server";
+import { refilledOf, type LiveEvent, type LiveState } from "./live-server";
 
 type Db = ReturnType<typeof createAdminClient>;
 
@@ -42,6 +42,12 @@ async function write(db: Db, event: LiveEvent, prev: LiveState, next: LiveState)
     case "threshold": {
       const id = event.shopId;
       return db.from("shops").update({ gacha_given: next.gachaGiven[id], gacha_threshold: next.thresholds[id] }).eq("code", id).then(check("뽑기"));
+    }
+    case "refill": {
+      // DB shops.gacha_stock = 처음 재고 + 채워 넣은 수(지급 수는 gacha_given에 따로)
+      const shop = shopById(event.shopId);
+      if (!shop) return;
+      return db.from("shops").update({ gacha_stock: shop.gachaStock + refilledOf(next, shop.id) }).eq("code", shop.id).then(check("재고 채우기"));
     }
     case "editWork":
       return db.from("artworks").update({ description: { ko: next.workEdits[event.workId] } }).eq("code", event.workId).then(check("작품 설명"));
@@ -92,8 +98,8 @@ async function reset(db: Db, prev: LiveState) {
   ];
   for (const id of Object.keys(prev.gachaGiven)) {
     const shop = shopById(id);
-    if (shop && (prev.gachaGiven[id] !== shop.givenThisQuarter || prev.thresholds[id] !== shop.gachaThreshold))
-      jobs.push(db.from("shops").update({ gacha_given: shop.givenThisQuarter, gacha_threshold: shop.gachaThreshold }).eq("code", id).then(check("뽑기 되돌리기")));
+    if (shop && (prev.gachaGiven[id] !== shop.givenThisQuarter || prev.thresholds[id] !== shop.gachaThreshold || refilledOf(prev, id)))
+      jobs.push(db.from("shops").update({ gacha_given: shop.givenThisQuarter, gacha_threshold: shop.gachaThreshold, gacha_stock: shop.gachaStock }).eq("code", id).then(check("뽑기 되돌리기")));
   }
   for (const id of Object.keys(prev.workEdits)) {
     const w = workById(id);
