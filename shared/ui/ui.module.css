@@ -20,11 +20,8 @@
 .outlined:hover, .text:hover, .neutral:hover, .tonal:hover, .chip:hover { background: var(--sub-normal); color: var(--primary-deep); }
 
 /* 필터와 상태 */
-/* 선택 전에는 체크 자리(12px+간격 4px)를 좌우 여백에 반씩 나눠, 고를 때 너비는 그대로이고 글자는 가운데에 둔다 */
-.chip { min-height: var(--control-small); gap: var(--space-4); padding: 8px calc(16px + (var(--space-12) + var(--space-4)) / 2); background: var(--fill); color: var(--font-2); font: var(--text-label); white-space: nowrap; }
-.chipCheck { flex: none; width: var(--space-12); display: none; }
-.chip[aria-pressed="true"] { padding-inline: 16px; background: var(--primary-1); color: var(--primary-4); }
-.chip[aria-pressed="true"] .chipCheck { display: inline-block; }
+.chip { min-height: var(--control-small); gap: var(--space-4); padding: 8px 16px; background: var(--fill); color: var(--font-2); font: var(--text-label); white-space: nowrap; }
+.chip[aria-pressed="true"] { background: var(--primary-1); color: var(--primary-4); }
 .button:disabled, .chip:disabled, .chip:disabled[aria-pressed] {
   background: var(--fill); color: var(--font-disabled); border-color: transparent; cursor: default;
 }
