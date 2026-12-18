@@ -3,7 +3,7 @@ export type Artwork = {
   id: number;
   title: string;
   artist_name: string;
-  medium: "조명" | "이미지" | "영상";
+  medium: "이미지" | "영상";
   image_url: string;
   video_url: string | null;
   description: { ko?: string; en?: string; ja?: string; zh?: string };
