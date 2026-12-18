@@ -28,11 +28,12 @@
 .chips { display: flex; flex-wrap: wrap; gap: var(--space-8); }
 .fieldset { display: flex; flex-direction: column; gap: var(--space-8); margin: 0; padding: 0; border: 0; min-width: 0; }
 .fieldset legend { padding: 0; margin-bottom: var(--space-8); font: var(--text-body-bold); color: var(--font-1); }
+/* 여러 줄 칸: 바탕·테두리·포커스는 shared/ui .input과 같게 */
 .textarea {
-  width: 100%; min-height: calc(var(--control-medium) * 2); padding: var(--space-12); border: 0; border-radius: var(--radius-m);
-  background: var(--bg-1); color: var(--font-1); font: var(--text-input); resize: vertical;
+  width: 100%; min-height: calc(var(--control-medium) * 2); padding: var(--space-12) 14px; border: 1px solid transparent; border-radius: var(--radius-m);
+  background: var(--fill); color: var(--font-1); font: var(--text-input); resize: vertical;
 }
-.textarea:focus { outline: calc(var(--space-4) / 2) solid var(--primary-3); outline-offset: calc(var(--space-4) / -4); border-color: transparent; }
+.textarea:focus { outline: 2px solid var(--primary-normal); outline-offset: -1px; }
 .label { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--space-12) / 2); font: var(--text-body-bold); color: var(--font-1); }
 .hint { font: var(--text-caption); color: var(--font-3); font-weight: var(--weight-regular); }
 
