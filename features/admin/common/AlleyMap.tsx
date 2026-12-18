@@ -3,6 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
 import type { Map as MlMap, PositionAnchor } from "maplibre-gl";
+import { NaverMap } from "@/shared/NaverMap";
 import { pointAlong } from "./geo";
 import s from "./admin.module.css";
 
@@ -14,7 +15,7 @@ export type MapPoint = { id: string; at: [number, number]; kind: "device" | "sho
  * 골목 이름은 선 옆 글자(동그라미 없음), 마우스를 올린 골목만 진한 알약으로 바뀌고 나머지는 흐려진다.
  * lines·points는 처음 그릴 때만 읽으므로 부모에서 모듈 상수나 useMemo로 고정해 넘긴다.
  */
-export function AlleyMap({ lines, points, active, onPick, label, names = true }: {
+type Props = {
   lines: MapLine[];
   points?: MapPoint[];
   /** 굵게 보일 골목 ID */
@@ -25,7 +26,13 @@ export function AlleyMap({ lines, points, active, onPick, label, names = true }:
   label: string;
   /** 선 옆에 골목 이름을 띄울지. 골목 하나만 보는 상세 화면은 제목이 이름이라 끈다 */
   names?: boolean;
-}) {
+};
+
+export function AlleyMap(props: Props) {
+  return <NaverMap {...props} className={s.map} names={props.names ?? true} fallback={<OpenMap {...props} />} />;
+}
+
+function OpenMap({ lines, points, active, onPick, label, names = true }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const pins = useRef(new Map<string, HTMLElement>());
