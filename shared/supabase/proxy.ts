@@ -16,5 +16,5 @@ export async function updateSession(request: NextRequest) {
   });
   // getUser는 Supabase에 토큰을 확인받는다(쿠키만 믿지 않는다)
   const { data } = await db.auth.getUser();
-  return { response: () => response, user: data.user };
+  return { response: () => response, user: data.user, db };
 }
