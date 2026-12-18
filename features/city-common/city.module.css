@@ -30,23 +30,25 @@
 /* 지도 */
 .mapCard { position: relative; min-height: 420px; overflow: hidden; border-radius: var(--radius); background: var(--bg-2); }
 .map { position: absolute; inset: 0; }
-.pin {
-  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 3px solid var(--bg-1); border-radius: var(--pill);
-  background: var(--primary-3); color: var(--font-inverse); font: var(--text-caption-bold); cursor: pointer;
+/* 골목 이름: 기본은 선 옆 글자(흰 테두리), 마우스를 올린 골목만 진한 알약, 나머지는 흐리게 */
+.lineLabel {
+  padding: 3px 8px; border: 0; border-radius: var(--radius); background: transparent; color: var(--primary-5);
+  font: var(--text-caption-bold); white-space: nowrap; cursor: pointer; transition: opacity .15s;
+  text-shadow: 0 0 2px var(--bg-1), 0 0 2px var(--bg-1), 0 0 3px var(--bg-1), 0 0 4px var(--bg-1);
 }
-.pin[data-active] { background: var(--primary-5); transform: scale(1.15); }
-.pin:focus-visible { outline: 2px solid var(--primary-5); outline-offset: 2px; }
+.lineLabel[data-active] { background: var(--font-1); color: var(--font-inverse); text-shadow: none; }
+.map[data-picking] .lineLabel:not([data-active]) { opacity: .4; }
+.lineLabel:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
 .shopPin { padding: 2px 10px; border-radius: var(--pill); background: var(--font-1); color: var(--font-inverse); font: var(--text-small); white-space: nowrap; }
 
 /* 골목 목록(지도 옆) */
 .alleyList { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .alleyItem {
-  display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 14px; padding: 16px 20px; border-radius: var(--radius);
+  display: grid; gap: 4px; padding: 16px 20px; border-radius: var(--radius);
   background: var(--bg-1); color: var(--font-1); text-decoration: none;
 }
 .alleyItem:hover, .alleyItem[data-on] { background: var(--primary-1); }
 .alleyItem:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
-.alleyNo { grid-row: span 3; display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--pill); background: var(--primary-3); color: var(--font-inverse); font: var(--text-caption-bold); }
 .alleyName { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
 .alleyName b { font: var(--text-subtitle); }
 .alleyName span, .alleyMeta { font: var(--text-caption); color: var(--font-3); }
@@ -99,6 +101,7 @@
   .evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @container (max-width: 639px) {
+  .map :global(.maplibregl-ctrl-top-right) { display: none; } /* 휴대폰은 두 손가락 확대 */
   .screen { gap: 24px; }
   .card { padding: 20px; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -120,12 +123,11 @@
 .table tfoot td, .table tfoot th { border-top: 1px solid var(--line-2); font: var(--text-body-bold); }
 .cellLine { display: block; }
 .cellLine + .cellLine { margin-top: 4px; }
-.rowLink { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; margin: -10px 0; color: var(--font-1); text-decoration: none; }
+.rowLink { display: inline-flex; align-items: center; min-height: 44px; margin: -10px 0; color: var(--font-1); text-decoration: none; }
 .rowLink b { display: block; font: var(--text-body-bold); }
 .rowLink small { margin: 0; }
 .rowLink:hover b { color: var(--primary-3); text-decoration: underline; }
 .rowLink:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: 8px; }
-.rowLink .alleyNo { grid-row: auto; flex: none; }
 
 .rules { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .rules li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; }
@@ -182,7 +184,6 @@
 .themeGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .themeCard { display: grid; gap: 16px; align-content: start; padding: 20px; border-radius: var(--radius); background: var(--bg-1); }
 .themeCard .alleyName { align-items: center; }
-.themeCard .alleyNo { width: 28px; height: 28px; }
 .themeCard .alleyName span:last-child { flex-basis: 100%; }
 .themeTotal { background: var(--primary-1); }
 .themeTotal > b { font: var(--text-subtitle); }

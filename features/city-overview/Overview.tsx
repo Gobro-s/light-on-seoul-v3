@@ -8,7 +8,7 @@ import { useLive } from "@/shared/demo/live";
 import { AlleyMap, type MapLine } from "@/features/city-common/AlleyMap";
 import s from "@/features/city-common/city.module.css";
 
-const lines: MapLine[] = alleys.map((a, i) => ({ id: a.id, no: i + 1, name: a.name, path: a.path }));
+const lines: MapLine[] = alleys.map((a) => ({ id: a.id, name: a.name, path: a.path }));
 const exhibit = artists.filter((a) => a.kind === "exhibit");
 const prep = exhibit.filter((a) => a.track === "prep").length;
 
@@ -91,11 +91,11 @@ export function Overview() {
               lines={lines}
               active={hover}
               onPick={(id) => router.push(`/city/alleys/${id}`)}
-              label="테마길 5곳 지도. 번호를 누르면 골목 상세로 갑니다"
+              label="테마길 5곳 지도. 골목 이름을 누르면 상세로 갑니다"
             />
           </div>
           <ol className={s.alleyList}>
-            {alleys.map((a, i) => (
+            {alleys.map((a) => (
               <li key={a.id}>
                 <Link
                   href={`/city/alleys/${a.id}`}
@@ -106,7 +106,6 @@ export function Overview() {
                   onFocus={() => setHover(a.id)}
                   onBlur={() => setHover(undefined)}
                 >
-                  <span className={s.alleyNo}>{i + 1}</span>
                   <span className={s.alleyName}>
                     <b>{a.name}</b>
                     <span>

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMemo } from "react";
 import {
-  alleyById, alleys, artistById, DEVICE_SPACING_M, devicesOf, ROTATE_SEC, shopsOf, SLOTS_PER_DEVICE,
+  alleyById, artistById, DEVICE_SPACING_M, devicesOf, ROTATE_SEC, shopsOf, SLOTS_PER_DEVICE,
   themeSlides, trackLabel, won, worksOf, worksPerAlley,
 } from "@/entities/bonseon/data";
 import { useLive } from "@/shared/demo/live";
@@ -15,13 +15,12 @@ import s from "@/features/city-common/city.module.css";
 /** 1-2 골목 상세: 장비 자리, 장비별 작품 4칸, 참여 가게 */
 export function AlleyDetail({ id }: { id: string }) {
   const alley = alleyById(id)!;
-  const no = alleys.indexOf(alley) + 1;
   const list = devicesOf(id);
   const works = worksOf(id);
   const shops = shopsOf(id);
   const live = useLive();
 
-  const lines = useMemo(() => [{ id: alley.id, no, name: alley.name, path: alley.path }], [alley, no]);
+  const lines = useMemo(() => [{ id: alley.id, name: alley.name, path: alley.path }], [alley]);
   const points = useMemo<MapPoint[]>(() => {
     const at = (deviceId: string) => {
       const d = devicesOf(alley.id).find((x) => x.id === deviceId)!;
@@ -75,7 +74,7 @@ export function AlleyDetail({ id }: { id: string }) {
 
       <div className={s.split}>
         <div className={s.mapCard}>
-          <AlleyMap lines={lines} points={points} label={`${alley.name} 장비 ${list.length}대와 참여 가게 자리`} />
+          <AlleyMap lines={lines} points={points} names={false} label={`${alley.name} 장비 ${list.length}대와 참여 가게 자리`} />
         </div>
         <section className={s.section} aria-labelledby="shop-head">
           <div className={s.sectionHead}>

@@ -31,11 +31,10 @@ export function AlleyTable() {
               </tr>
             </thead>
             <tbody>
-              {alleys.map((a, i) => (
+              {alleys.map((a) => (
                 <tr key={a.id}>
                   <th scope="row">
                     <Link href={`/city/alleys/${a.id}`} className={s.rowLink}>
-                      <span className={s.alleyNo}>{i + 1}</span>
                       <span>
                         <b>{a.name}</b>
                         <small>{a.dong}</small>
@@ -108,7 +107,7 @@ export function AlleyTable() {
             unit="대"
             axis="골목"
             bars={alleys.map((a) => ({ key: a.id, label: a.name, sub: `${a.lengthM}m`, value: devicesOf(a.id).length }))}
-            source={`장비 대수 규칙(${deviceRule})으로 계산`}
+            source={`장비 대수 규칙, ${deviceRule}`}
           />
         </section>
       </div>
