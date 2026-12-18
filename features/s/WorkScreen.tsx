@@ -6,7 +6,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import {
   COMMISSION,
   goods,
-  ROTATE_MIN,
+  leftLabel,
+  ROTATE_SEC,
   SLOTS_PER_DEVICE,
   trackLabel,
   won,
@@ -17,7 +18,7 @@ import { lastScan, scanTime } from "@/shared/demo/scan";
 import { Button, CouponTicket, Icon, Tag } from "@/shared/ui";
 import type { QrView } from "./api/qr";
 import { CitizenPage, Thumb } from "./parts";
-import { addToCart, editionSize, maxQty } from "./store";
+import { addToCart, editionSize, maxQty, useSeconds } from "./store";
 import s from "./s.module.css";
 
 const artistShare = `${Math.round((1 - COMMISSION) * 100)}%`;
@@ -32,7 +33,6 @@ export function WorkScreen({ view }: { view: QrView }) {
   const more = view.sameAlley.filter((w) => w.id !== work.id && w.deviceId !== work.deviceId).slice(0, 6 - neighbors.length);
   const size = editionSize(work);
   const left = live ? maxQty(work.id, live.orders) : null;
-  const scans = live?.scans[work.id] ?? work.scans;
 
   function buy() {
     addToCart(work.id, 1, left ?? 1);
@@ -50,7 +50,8 @@ export function WorkScreen({ view }: { view: QrView }) {
               </span>
             </span>
             <figcaption>
-              {alley.name} · {ROTATE_MIN}분마다 바뀌는 그림 {SLOTS_PER_DEVICE}장 중 {work.slot}번째
+              {alley.name}
+              <ShowTime slot={work.slot} />
             </figcaption>
           </figure>
           <Suspense fallback={null}>
@@ -81,7 +82,7 @@ export function WorkScreen({ view }: { view: QrView }) {
                 <b>{artist.name}</b>
                 <p className={s.caption}>
                   {artist.field}
-                  {artist.school ? ` · ${artist.school}` : ""} · {artist.quarters === 1 ? "이번 분기 첫 참여" : `${artist.quarters}분기째 참여`}
+                  {artist.school ? ` · ${artist.school}` : ""}
                 </p>
               </div>
             </div>
@@ -89,10 +90,6 @@ export function WorkScreen({ view }: { view: QrView }) {
               포트폴리오 보기 <Icon name="다음" size={18} />
             </Link>
             <dl className={s.facts}>
-              <div>
-                <dt>이번 분기 QR</dt>
-                <dd>{scans.toLocaleString("ko-KR")}회</dd>
-              </div>
               <div>
                 <dt>전시 골목</dt>
                 <dd>{alley.name}</dd>
@@ -236,7 +233,6 @@ function VisitCoupon({ qrKey, where }: { qrKey: string; where: string }) {
 
 function ScanNote({ workId, surfaceId }: { workId: string; surfaceId: number | null }) {
   const fromApp = useSearchParams().get("from") === "app";
-  const [counted, setCounted] = useState(false);
   const sent = useRef(false); // 개발 모드(StrictMode)는 effect를 두 번 돌린다. 방문이 두 줄 쌓이지 않게 막는다
   useEffect(() => {
     if (fromApp || sent.current) return;
@@ -244,10 +240,15 @@ function ScanNote({ workId, surfaceId }: { workId: string; surfaceId: number | n
     // 방문 기록은 DB visits(관리자 동선 alley_flows가 읽음). 시연 데이터로 열린 작품은 DB 장비 번호가 없어 기록하지 않는다.
     if (surfaceId) recordVisit(surfaceId, getDeviceId()).catch((err) => console.warn("방문 기록 실패", err));
     // 작가 QR 순위·운영사 집계 시연 화면은 아직 공유 상태(/api/live)를 읽어서 그쪽에도 센다.
-    sendLive({ type: "scan", workId, deviceKey: deviceKey() })
-      .then(() => setCounted(true))
-      .catch(() => {});
+    sendLive({ type: "scan", workId, deviceKey: deviceKey() }).catch(() => {});
   }, [fromApp, workId, surfaceId]);
-  if (!counted) return null;
-  return <p className={s.notice}>QR 스캔을 작가 기록에 더했습니다. 같은 폰은 작품마다 하루 한 번만 셉니다.</p>;
+  return null; // 스캔 수는 관리자·작가 화면에서만 본다(12-19 방문객 화면에서 뺌)
+}
+
+/** 이 그림이 장비에 언제 뜨는지. 장비는 벽시계로 ROTATE_SEC마다 다음 칸으로 넘어간다(지도 화면과 같은 계산) */
+function ShowTime({ slot }: { slot: number }) {
+  const sec = useSeconds();
+  if (!sec) return null; // 서버 그림에는 시각이 없다
+  const ahead = (slot - 1 - (Math.floor(sec / ROTATE_SEC) % SLOTS_PER_DEVICE) + SLOTS_PER_DEVICE) % SLOTS_PER_DEVICE;
+  return <> · {ahead ? `${leftLabel(ahead * ROTATE_SEC - (sec % ROTATE_SEC))} 뒤 상영 예정` : "지금 상영 중"}</>;
 }

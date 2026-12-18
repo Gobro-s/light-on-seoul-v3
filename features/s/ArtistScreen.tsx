@@ -21,7 +21,7 @@ export function ArtistScreen({ artistId }: { artistId: string }) {
         </div>
         <p className={s.caption}>
           {artist.field}
-          {artist.school ? ` · ${artist.school}` : ""} · {artist.quarters === 1 ? "이번 분기 첫 참여" : `${artist.quarters}분기째 참여`}
+          {artist.school ? ` · ${artist.school}` : ""}
         </p>
         {artist.alleyId && <p className={s.body}>{alleyById(artist.alleyId)?.name} 전시</p>}
       </section>
