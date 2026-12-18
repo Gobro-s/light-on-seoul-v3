@@ -20,7 +20,7 @@
 /* 카드 */
 .card { display: flex; flex-direction: column; gap: 12px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
 .cardHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
-.notice { text-wrap: balance; padding: 12px 16px; border-radius: var(--radius); background: var(--primary-1); color: var(--primary-4); font: var(--text-caption); }
+.notice { text-wrap: balance; padding: 12px 16px; border-radius: var(--radius-m); background: var(--primary-1); color: var(--primary-4); font: var(--text-caption); }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .facts > :only-child { grid-column: 1 / -1; }
 .facts dt { font: var(--text-caption); color: var(--font-3); }
@@ -30,7 +30,7 @@
 .workPrice { text-align: end; font: var(--text-number); color: var(--font-1); }
 
 /* 머리줄 장바구니 */
-.cartLink { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius); color: var(--font-1); }
+.cartLink { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-m); color: var(--font-1); }
 .cartLink:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
 .cartCount {
   position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px;
@@ -45,9 +45,11 @@
 
 /* 좁은 화면에서도 모든 선택지를 보인다. */
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+/* 방문객 테마 칩: 목업대로 흰 알약, 고르면 진보라로 채우고 체크는 숨김 */
+.chips .themeChip { padding-inline: 20px; border-radius: var(--pill); background: var(--bg-1); }
+.chips .themeChip[aria-pressed="true"] { background: var(--primary-5); color: var(--bg-1); }
+.chips .themeChip > span[aria-hidden] { display: none; }
 /* 칩 줄 위 라벨: 입력칸 라벨(shared/ui .fieldLabel)과 같은 글자·간격 */
-.chipField { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.chipLabel { font: var(--text-body-bold); color: var(--font-2); }
 
 /* 관련 작품과 굿즈 */
 .strip {
@@ -78,7 +80,7 @@
 
 /* 목록 줄 */
 .rows { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; }
-.row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 0; color: var(--font-1); text-decoration: none; border-radius: var(--radius); }
+.row { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 6px 0; color: var(--font-1); text-decoration: none; border-radius: var(--radius-m); }
 .row:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
 .rowText { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .rowText b { font: var(--text-body-bold); }
@@ -169,8 +171,14 @@
 .empty { padding: 32px 20px; border-radius: var(--radius); background: var(--bg-1); color: var(--font-3); font: var(--text-body); text-align: center; }
 
 /* 구매 */
-.marketTools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
-.marketTools select { width: auto; max-width: 100%; margin-inline-start: auto; }
+/* 정렬: 오른쪽 위 글자 + 꺾쇠(상자 없음) */
+.marketTools { position: relative; display: flex; justify-content: flex-end; align-items: center; }
+.marketTools .sortSelect {
+  width: auto; min-height: var(--control-small); padding: 0 28px 0 8px; border: 0; background: none;
+  font: var(--text-body-bold); color: var(--font-1); text-align: right; text-align-last: right; appearance: none; cursor: pointer;
+}
+.marketTools .sortSelect:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius); }
+.marketTools svg { position: absolute; right: 0; color: var(--font-1); pointer-events: none; }
 .goodsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
 .goodsCard { display: flex; flex-direction: column; height: 100%; gap: 4px; padding-bottom: var(--card-padding); background: var(--bg-1); color: var(--font-1); text-decoration: none; border-radius: var(--radius); }
 .goodsCard:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 4px; }
@@ -180,9 +188,9 @@
 .goodsCard > span:not(:first-child) { font: var(--text-caption); color: var(--font-3); }
 .goodsCard strong { margin-top: auto; padding-top: 4px; font: var(--text-body-bold); color: var(--primary-4); }
 .priceRow:has(.qty) { align-items: center; }
-.qty { --qty-padding: 2px; display: inline-flex; align-items: center; gap: 4px; padding: var(--qty-padding); border-radius: var(--radius); background: var(--fill); }
+.qty { --qty-padding: 2px; display: inline-flex; align-items: center; gap: 4px; padding: var(--qty-padding); border-radius: var(--radius-m); background: var(--fill); }
 .qty button {
-  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: calc(var(--radius) - var(--qty-padding));
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: var(--radius-s);
   background: transparent; color: var(--font-1); font: var(--text-subtitle); cursor: pointer;
 }
 .qty button:disabled { color: var(--font-disabled); cursor: default; }
@@ -212,7 +220,7 @@
 .shopGrid { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; }
 .shopHead { display: flex; gap: 16px; align-items: center; }
 .shopGrid li { scroll-margin-top: 88px; }
-.gachaLine { padding: 10px 14px; border-radius: var(--radius); background: var(--sub-normal); font: var(--text-body-bold); color: var(--primary-4); }
+.gachaLine { padding: 10px 14px; border-radius: var(--radius-m); background: var(--fill); font: var(--text-body-bold); color: var(--font-1); }
 .frontWorks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 8px 0 0; padding: 0; list-style: none; }
 .frontWorks a { display: block; border-radius: 50%; }
 .frontWorks a:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }

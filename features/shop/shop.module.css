@@ -13,9 +13,9 @@
 
 /* 그래프: 막대·축·데이터 높이는 유지하고 바깥 흰 카드는 look.card로 통일합니다. */
 .chart { margin: 0; }
-.fill, .fillOn { display: block; width: 100%; height: var(--h); border-radius: calc(var(--space-12) / 4); background: var(--primary-2); }
+.fill, .fillOn { display: block; width: 100%; height: var(--h); border-radius: var(--radius-xs); background: var(--primary-2); }
 .fillOn { background: var(--primary-3); }
-.column { flex: 1; display: flex; align-items: flex-end; height: 100%; border-radius: calc(var(--space-12) / 4); background: var(--fill); }
+.column { flex: 1; display: flex; align-items: flex-end; height: 100%; border-radius: var(--radius-xs); background: var(--fill); }
 .plot { display: grid; grid-template-columns: auto 1fr; grid-template-rows: 1fr auto; column-gap: var(--space-8); height: calc(var(--control-medium) * 3 - var(--space-4)); }
 .yTop, .yZero { grid-column: 1; font: var(--text-small); color: var(--font-4); text-align: right; }
 .yTop { grid-row: 1; align-self: start; }
@@ -28,8 +28,8 @@
 .hbars li { display: grid; grid-template-columns: calc(var(--control-small) * 2 + var(--space-4)) minmax(0, 1fr) calc(var(--control-medium) - var(--space-8)); align-items: center; gap: calc(var(--space-20) / 2); font: var(--text-caption); color: var(--font-2); }
 .hbars li b { font: var(--text-table); font-weight: var(--weight-semibold); font-variant-numeric: tabular-nums; --tracking: var(--tracking-zero); color: var(--font-1); text-align: right; }
 .hbarNameOn { font-weight: var(--weight-bold); color: var(--primary-3); }
-.track { display: flex; height: var(--space-20); border-radius: var(--space-4); background: var(--fill); }
-.track .fill, .track .fillOn { width: var(--h); height: 100%; border-radius: var(--space-4); }
+.track { display: flex; height: var(--space-20); border-radius: var(--radius-s); background: var(--fill); }
+.track .fill, .track .fillOn { width: var(--h); height: 100%; border-radius: var(--radius-s); }
 
 /* 세로 막대(시간대) */
 .vbars { display: flex; gap: var(--space-8); height: calc(var(--space-24) * 7); }

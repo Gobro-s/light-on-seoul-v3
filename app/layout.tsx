@@ -26,6 +26,10 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1, them
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className={pretendard.variable}>
+      <head>
+        {/* KRDS 표준 서체. 못 받으면 같은 모양의 Pretendard(자체 파일)로 보인다 */}
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-gov-dynamic-subset.min.css" />
+      </head>
       <body>
         {children}
         <BackgroundLoad />

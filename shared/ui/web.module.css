@@ -4,14 +4,14 @@
 .brand {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
   min-height: 48px; margin-bottom: 24px; padding: 0 16px;
-  border-radius: var(--radius); background: var(--primary-deep); color: var(--font-inverse); text-decoration: none;
+  border-radius: var(--radius-m); background: var(--primary-deep); color: var(--font-inverse); text-decoration: none;
 }
 .brand b { font: var(--text-subtitle); }
 .brand small { font: var(--text-caption-bold); color: var(--sub-normal); }
 .nav { display: grid; gap: 4px; }
 .navItem {
   display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 12px;
-  border-radius: var(--radius); color: var(--font-2); font: var(--text-label); text-decoration: none; white-space: nowrap;
+  border-radius: var(--radius-m); color: var(--font-2); font: var(--text-label); text-decoration: none; white-space: nowrap;
 }
 .navItem svg { flex: none; }
 .navItem:hover { background: var(--fill); }
@@ -39,11 +39,11 @@
   .brand small { color: var(--font-3); }
   .burger {
     position: relative; display: block; flex: none; width: 44px; height: 44px;
-    border: 0; border-radius: var(--radius); background: none; color: var(--font-1); cursor: pointer;
+    border: 0; border-radius: var(--radius-m); background: none; color: var(--font-1); cursor: pointer;
   }
   .burger:hover { background: var(--fill); }
   .burger span {
-    position: absolute; left: 11px; width: 22px; height: 2px; border-radius: 2px; background: currentColor;
+    position: absolute; left: 11px; width: 22px; height: 2px; border-radius: var(--radius-xs); background: currentColor;
     transition: transform .3s, opacity .3s;
   }
   .burger span:nth-child(1) { top: 15px; }
