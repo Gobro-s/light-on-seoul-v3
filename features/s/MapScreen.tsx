@@ -124,9 +124,7 @@ export function MapScreen() {
                     <Thumb src={projections[work.id] ? `/s/art/${projections[work.id]}-round.webp` : work.image} round />
                     <b>{work.title}</b>
                     <span>
-                      {alley.name}
-                      <br />
-                      {artistById(work.artistId)?.name}
+                      {d.no}번 장비 · {artistById(work.artistId)?.name}
                     </span>
                   </Link>
                 );

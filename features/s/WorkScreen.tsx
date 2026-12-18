@@ -75,6 +75,10 @@ export function WorkScreen({ view }: { view: QrView }) {
             </ArtistProfile>
             <dl className={s.facts}>
               <div>
+                <dt>이번 분기 QR</dt>
+                <dd>{work.scans}회</dd>
+              </div>
+              <div>
                 <dt>전시 골목</dt>
                 <dd>{themeLabel}</dd>
               </div>

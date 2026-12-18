@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Fragment, useState } from "react";
-import { alleyById, ROTATE_MIN, shops, SLOTS_PER_DEVICE, won, works } from "@/entities/bonseon/data";
+import { alleyById, shops, won, works } from "@/entities/bonseon/data";
 import { thresholdOf, useLive } from "@/shared/demo/live";
 import { Tag, useInfinite } from "@/shared/ui";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
@@ -19,7 +19,7 @@ export function ShopsScreen() {
   return (
     <CitizenPage title="참여 가게" tab="가게">
       <AlleyChips value={alley} onChange={setAlley} />
-      <p className={`${s.notice} ${s.lines}`}>{`가게가 정한 금액을 채우면 뽑기 1회로 굿즈를 받습니다.\n가게 앞 바닥에는 장비 1대가 작품 ${SLOTS_PER_DEVICE}점을 ${ROTATE_MIN}분씩 비춥니다.`}</p>
+      <p className={s.notice}>가게가 정한 금액을 채우면 뽑기 1회로 굿즈를 받습니다.</p>
       <p className={s.caption}>{orderNote(located)}</p>
       <ul className={s.shopGrid}>
         {list.slice(0, shown).map(({ shop: sh, open, m }) => {
@@ -31,7 +31,7 @@ export function ShopsScreen() {
                 <div className={s.rowText}>
                   <b>{sh.name}</b>
                   <span>
-                    {alleyById(sh.alleyId)?.name}
+                    {alleyById(sh.alleyId)?.tag} 테마
                     {m !== null && ` · ${distanceText(m)}`}
                   </span>
                   <span>
