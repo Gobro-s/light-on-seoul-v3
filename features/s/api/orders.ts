@@ -68,23 +68,26 @@ export async function placeGuestOrder(input: { name: string; phone: string; addr
   return { ok: false, error: "주문 번호를 만들지 못했습니다. 다시 눌러 주십시오." };
 }
 
-/** 비회원 주문 조회: 주문 번호와 주문할 때 쓴 연락처가 맞아야 보여 준다 */
-export async function lookupGuestOrder(code: string, phone: string): Promise<Result<GuestOrder>> {
+export type OrderLookup = Omit<GuestOrder, "address">;
+
+/**
+ * 주문 조회: 주문 번호만으로 배송 상태·품목·금액을 보여 준다(마이 목업). 연락처·주소는 돌려주지 않는다.
+ * ponytail: 번호가 LOS-여섯 자리라 짐작할 수 있다. 주소 같은 개인 정보를 보여 주려면 번호를 길게 하거나 연락처 확인을 다시 붙일 것
+ */
+export async function lookupOrder(code: string): Promise<Result<OrderLookup>> {
   const c = String(code ?? "").trim().toUpperCase().slice(0, 20);
-  const p = digitsOf(String(phone ?? ""));
-  if (!c || !p) return { ok: false, error: "주문 번호와 연락처를 적어 주십시오." };
+  if (!c) return { ok: false, error: "주문번호를 적어 주십시오." };
   const { data, error } = await createAdminClient()
     .from("orders")
-    .select("code, at, total, address, status, tracking, order_items(item_code, qty, price)")
+    .select("code, at, total, status, tracking, order_items(item_code, qty, price)")
     .eq("code", c)
-    .eq("phone", p)
     .maybeSingle();
   if (error) return { ok: false, error: "주문을 불러오지 못했습니다. 잠시 뒤 다시 해 주십시오." };
-  if (!data) return { ok: false, error: "주문 번호와 연락처가 맞는 주문이 없습니다." };
+  if (!data) return { ok: false, error: "이 주문번호로 된 주문이 없습니다." };
   return {
     ok: true,
     value: {
-      code: data.code, at: seoul(new Date(data.at)), total: data.total, address: data.address ?? "", status: data.status as ShipStatus, tracking: data.tracking,
+      code: data.code, at: seoul(new Date(data.at)), total: data.total, status: data.status as ShipStatus, tracking: data.tracking,
       items: data.order_items.map(i => ({ id: i.item_code, qty: i.qty, price: i.price })),
     },
   };
