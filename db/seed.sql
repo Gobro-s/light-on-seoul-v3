@@ -14,16 +14,16 @@ insert into shops (id, name, alley, discount, minutes, stay, voucher, open) valu
   (5, '만둣집 마', '창동 골목 3', '만두 1판 500원 할인', 1, 15, true,  true),
   (6, '꽃집 바',   '창동 골목 3', '꽃 한 송이 10% 할인', 3, 10, false, true);
 
-insert into artworks (id, title, artist_name, image_url, verdict, description) values
-  (1, '작품 1', '작가 1', '/art/art1.svg', 'pass', '{"ko":"어두운 언덕 위로 분홍 달이 뜨고 초록 물결이 골목으로 흘러옵니다.","en":"A pink moon rises over dark hills as a green wave flows toward the alley.","ja":"暗い丘に桃色の月が昇り、緑の波が路地へ流れてきます。","zh":"粉色的月亮在暗色山丘上升起，绿色的波浪流向小巷。"}'),
-  (2, '작품 2', '작가 2', '/art/art2.svg', 'pass', '{"ko":"보랏빛 밤에 민트와 분홍 지붕 두 채가 나란히 서 있습니다.","en":"Two roofs, mint and pink, stand side by side in a violet night.","ja":"紫の夜に、ミントと桃色の屋根が二つ並んでいます。","zh":"紫色的夜里，薄荷色和粉色的两座屋顶并排而立。"}'),
-  (3, '작품 3', '작가 3', '/art/art3.svg', 'pass', '{"ko":"붉은 벽 한가운데 하늘빛 둥근 창이 열려 있습니다.","en":"A sky-blue round window opens in the middle of a red wall.","ja":"赤い壁の真ん中に、空色の丸い窓が開いています。","zh":"红墙中央开着一扇天蓝色的圆窗。"}');
+-- 빛 작품 3점: 이미지 투사, 영상 투사, 조명 설치물 하나씩.
+insert into artworks (id, title, artist_name, medium, image_url, video_url, verdict, description) values
+  (1, '작품 1', '작가 1', '이미지', '/art/art1.svg', null, 'pass', '{"ko":"어두운 언덕 위로 분홍 달이 뜨고 초록 물결이 골목으로 흘러옵니다.","en":"A pink moon rises over dark hills as a green wave flows toward the alley.","ja":"暗い丘に桃色の月が昇り、緑の波が路地へ流れてきます。","zh":"粉色的月亮在暗色山丘上升起，绿色的波浪流向小巷。"}'),
+  (2, '작품 2', '작가 2', '영상', '/art/art2.svg', '/art/art2.mp4', 'pass', '{"ko":"보랏빛 밤에 민트와 분홍 지붕 두 채가 나란히 서 있습니다.","en":"Two roofs, mint and pink, stand side by side in a violet night.","ja":"紫の夜に、ミントと桃色の屋根が二つ並んでいます。","zh":"紫色的夜里，薄荷色和粉色的两座屋顶并排而立。"}'),
+  (3, '작품 3', '작가 3', '조명', '/art/art3.svg', null, 'pass', '{"ko":"붉은 벽 한가운데 하늘빛 둥근 창이 열려 있습니다.","en":"A sky-blue round window opens in the middle of a red wall.","ja":"赤い壁の真ん中に、空色の丸い窓が開いています。","zh":"红墙中央开着一扇天蓝色的圆窗。"}');
 
--- 면 9개: 골목마다 3개(벽 2, 바닥 1). 바닥(3, 6, 9번)은 주거지 옆이라 상한이 15 cd/㎡.
--- 골목마다 첫 면(1, 4, 7번)에 작품이 걸려 있다.
-insert into surfaces (id, kind, alley, residential, artwork_id, apl, reflectance, limit_cd, points)
-select i,
-  case when i % 3 = 0 then '바닥' else '벽' end, '창동 골목 ' || ((i - 1) / 3 + 1), i % 3 = 0,
+-- 작품 자리 9개: 골목마다 3개가 빛의 길로 줄지어 선다(seq 1~3). 3번째 자리(3, 6, 9번)는 주거지 옆이라 상한이 15 cd/㎡.
+-- 골목마다 첫 자리(1, 4, 7번)에 작품이 서 있다.
+insert into surfaces (id, alley, seq, residential, artwork_id, apl, reflectance, limit_cd, points)
+select i, '창동 골목 ' || ((i - 1) / 3 + 1), (i - 1) % 3 + 1, i % 3 = 0,
   case i when 1 then 1 when 4 then 2 when 7 then 3 end, case i when 1 then 0.2713 when 4 then 0.4867 when 7 then 0.2157 else 0 end,
   case when i % 3 = 0 then 0.2 else 0.45 end, case when i % 3 = 0 then 15 else 25 end,
   case when i % 3 = 0 then '[{"x":300,"y":254},{"x":527,"y":254},{"x":713,"y":464},{"x":105,"y":464}]'::jsonb
