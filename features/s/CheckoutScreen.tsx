@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
-import { COMMISSION, won } from "@/entities/bonseon/data";
+import { won } from "@/entities/bonseon/data";
 import { useLive } from "@/shared/demo/live";
 import { Button, Stepper, TextField } from "@/shared/ui";
 import { CitizenPage, Qty, Thumb } from "./parts";
@@ -57,7 +57,6 @@ export function CartScreen() {
               <span className={s.body}>합계</span>
               <b className={s.price}>{won(total)}</b>
             </div>
-            <p className={s.caption}>결제 금액의 {Math.round((1 - COMMISSION) * 100)}%는 작가에게 갑니다.</p>
             <Button size="large" full href="/s/checkout" aria-disabled={!lines.length}>
               {lines.length}건 주문하기
             </Button>
