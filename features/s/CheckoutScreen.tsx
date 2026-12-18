@@ -37,17 +37,17 @@ export function CartScreen() {
           <ul className={s.cartList}>
             {lines.map((l) => (
               <li key={l.id} className={s.cartLine}>
-                <Thumb src={l.image} size={72} />
+                <Thumb src={l.image} size="list" />
                 <div className={s.rowText}>
                   <span>{kindLabel[l.kind]}</span>
                   <b>{l.name}</b>
                   <span className={s.rowPrice}>{won(l.price * l.qty)}</span>
-                  <div className={s.cartTools}>
-                    <Qty value={l.qty} max={live ? maxQty(l.id, live.orders) : l.qty} onChange={(n) => setCartQty(l.id, n)} />
-                    <Button mode="text" size="small" onClick={() => setCartQty(l.id, 0)}>
-                      빼기
-                    </Button>
-                  </div>
+                </div>
+                <div className={s.cartTools}>
+                  <Qty value={l.qty} max={live ? maxQty(l.id, live.orders) : l.qty} onChange={(n) => setCartQty(l.id, n)} />
+                  <Button mode="text" size="small" onClick={() => setCartQty(l.id, 0)}>
+                    삭제
+                  </Button>
                 </div>
               </li>
             ))}
@@ -59,7 +59,7 @@ export function CartScreen() {
             </div>
             <p className={s.caption}>결제 금액의 {Math.round((1 - COMMISSION) * 100)}%는 작가에게 갑니다.</p>
             <Button size="large" full href="/s/checkout" aria-disabled={!lines.length}>
-              주문하기
+              {lines.length}건 주문하기
             </Button>
           </aside>
         </div>
