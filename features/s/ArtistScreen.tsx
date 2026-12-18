@@ -4,6 +4,7 @@ import Link from "next/link";
 import { alleyById, artistById, trackLabel, works } from "@/entities/bonseon/data";
 import { Tag } from "@/shared/ui";
 import { CitizenPage, Thumb } from "./parts";
+import { workImage } from "./model/workImage";
 import s from "./s.module.css";
 
 /** 작가 포트폴리오: QR 작품 화면에서 작가를 눌러 한 단계 들어오는 곳. 이번 분기 작품을 모아 보여 준다 */
@@ -33,7 +34,7 @@ export function ArtistScreen({ artistId }: { artistId: string }) {
         <div className={s.strip}>
           {mine.map((w) => (
             <Link key={w.id} href={`/s/${w.id}?from=app`} className={s.tile}>
-              <Thumb src={w.image} />
+              <Thumb src={workImage(w)} />
               <b>{w.title}</b>
               <span>{w.medium}</span>
             </Link>

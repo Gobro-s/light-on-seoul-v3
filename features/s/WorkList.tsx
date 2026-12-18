@@ -6,6 +6,7 @@ import { alleyById, artistById, trackLabel, won, works, type Work } from "@/enti
 import { Icon, TextField, useInfinite } from "@/shared/ui";
 import { AlleyChips, Thumb } from "./parts";
 import { useHash } from "./store";
+import { workImage } from "./model/workImage";
 import s from "./s.module.css";
 
 const PAGE = 10;
@@ -52,7 +53,7 @@ export function WorkList({ items = works, saleOnly = false }: { items?: readonly
             return (
               <li key={w.id}>
                 <Link href={`/s/${w.id}?from=app`} className={s.row}>
-                  <Thumb src={w.image} size="list" />
+                  <Thumb src={workImage(w)} size="list" />
                   <span className={s.rowText}>
                     <b>{w.title}</b>
                     <span>

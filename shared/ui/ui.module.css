@@ -20,8 +20,8 @@
 .outlined:hover, .text:hover, .neutral:hover, .tonal:hover, .chip:hover { background: var(--sub-normal); color: var(--primary-deep); }
 
 /* 필터와 상태 */
-.chip { min-height: var(--control-small); gap: var(--space-4); padding: 8px 16px; background: var(--fill); color: var(--font-2); font: var(--text-label); white-space: nowrap; }
-.chip[aria-pressed="true"] { background: var(--primary-1); color: var(--primary-4); }
+.chip { min-height: var(--control-small); gap: var(--space-4); padding: 8px 16px; border: 1px solid var(--line-2); border-radius: var(--pill); background: var(--bg-1); color: var(--font-2); font: var(--text-label); white-space: nowrap; }
+.chip[aria-pressed="true"] { border-color: var(--primary-deep); background: var(--primary-deep); color: var(--font-inverse); font-weight: var(--weight-bold); }
 .button:disabled, .chip:disabled, .chip:disabled[aria-pressed] {
   background: var(--fill); color: var(--font-disabled); border-color: transparent; cursor: default;
 }
@@ -32,13 +32,13 @@
 .tag-default { background: var(--fill); color: var(--font-2); }
 .tag-accent { background: var(--sub-normal); color: var(--primary-strong); }
 .tag-muted { background: var(--fill); color: var(--font-3); }
-.tag-inverse { background: var(--primary-deep); color: var(--font-inverse); }
+.tag-inverse { border-radius: var(--pill); background: var(--primary-deep); color: var(--font-inverse); }
 
 /* 앱 머리줄 */
 .header {
   position: sticky; top: 0; z-index: 10;
   display: flex; align-items: center; gap: 4px; min-height: 56px;
-  padding: 4px 12px 4px 20px; background: var(--bg-1);
+  padding: 4px 16px; border-bottom: 1px solid var(--line-1); background: var(--bg-1);
 }
 .header h1 { flex: 1; margin: 0; font: var(--text-lead); }
 .back { display: grid; place-items: center; margin-left: -12px; width: var(--control-small); height: var(--control-small); border: 0; border-radius: var(--radius-m); background: none; color: var(--font-1); cursor: pointer; }
@@ -47,7 +47,7 @@
 /* 휴대폰은 하단 메뉴, PC는 왼쪽 메뉴 */
 .nav {
   position: fixed; inset: auto 0 0 0; z-index: 10;
-  display: flex; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); background: var(--bg-1);
+  display: flex; padding: 10px 4px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-1); background: var(--bg-1);
 }
 .navItem {
   flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
@@ -55,7 +55,7 @@
 }
 .navItem[aria-current="page"] { color: var(--primary-normal); font: var(--text-caption-bold); }
 @media (min-width: 900px) {
-  .nav { inset: 0 auto 0 0; width: 104px; flex-direction: column; gap: 8px; padding: 20px 8px; overflow-y: auto; }
+  .nav { inset: 0 auto 0 0; width: 104px; border-top: 0; border-right: 1px solid var(--line-1); flex-direction: column; gap: 8px; padding: 20px 8px; overflow-y: auto; }
   .navItem { flex: none; padding: 12px 0; font: var(--text-label); }
   .navItem:hover { background: var(--fill); }
   .navItem[aria-current="page"] { background: var(--sub-normal); color: var(--primary-deep); font: var(--text-body-bold); }
@@ -72,8 +72,8 @@
 .fieldHint { font: var(--text-caption); color: var(--font-3); }
 .fieldError { font: var(--text-caption); color: var(--error); }
 .input, .select {
-  width: 100%; min-width: 0; height: var(--control-medium); padding: 0 14px; border: 1px solid transparent; border-radius: var(--radius-m);
-  background: var(--fill); color: var(--font-1); font: var(--text-input);
+  width: 100%; min-width: 0; height: var(--control-medium); padding: 0 14px; border: 1px solid var(--line-2); border-radius: var(--radius-m);
+  background: var(--bg-1); color: var(--font-1); font: var(--text-input);
 }
 .input:focus, .select:focus { outline: 2px solid var(--primary-normal); outline-offset: -1px; }
 .input[aria-invalid="true"] { border-color: var(--error); }
@@ -85,7 +85,7 @@
 .selectButton > svg { flex: none; color: var(--font-3); }
 
 /* 대화 상자 */
-.dialog { width: min(100% - 32px, 400px); padding: var(--card-padding); border: 0; border-radius: var(--radius); background: var(--bg-1); color: var(--font-2); }
+.dialog { width: min(100% - 32px, 400px); padding: var(--card-padding); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; border: 1px solid var(--line-1); border-radius: var(--radius-xl); background: var(--bg-1); color: var(--font-2); }
 .dialog::backdrop { background: var(--backdrop); }
 /* 바텀시트: 화면 아래에 붙는다. 넓은 화면에서도 가운데 아래 480px까지 */
 .sheet { width: min(100%, 480px); max-width: 100%; margin: auto auto 0; border-radius: var(--radius-l) var(--radius-l) 0 0; padding-bottom: calc(var(--card-padding) + env(safe-area-inset-bottom)); }
@@ -109,17 +109,17 @@
 .dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--pill); background: var(--fill); font: var(--text-caption-bold); }
 .step[data-state="done"] .dot { background: var(--sub-normal); color: var(--primary-strong); }
 .step[data-state="current"] { color: var(--primary-strong); font-weight: var(--weight-bold); }
-.step[data-state="current"] .dot { background: var(--primary-normal); color: var(--font-inverse); }
+.step[data-state="current"] .dot { background: var(--sub-normal); color: var(--primary-strong); border: 1px solid var(--primary-strong); }
 
 /* 화면 틀. 입장 화면은 메뉴 자리를 비워 두지 않는다. */
 .page { min-height: 100dvh; padding-bottom: 24px; }
 .page:has(> .nav) { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
-.pageBody { display: flex; flex-direction: column; gap: var(--card-gap); padding: 20px; }
+.pageBody { display: flex; flex-direction: column; gap: var(--card-gap); padding: 24px 16px; }
 @media (min-width: 900px) {
   .page:has(> .nav) { padding: 0 0 32px 104px; }
-  .pageInner { max-width: 1080px; margin: 0 auto; }
-  .pageWide .pageInner { max-width: 1200px; }
-  .header { min-height: 72px; padding-inline: 24px; border-radius: 0 0 var(--radius) var(--radius); }
+  .pageInner { width: 100%; min-width: 0; margin: 0 auto; }
+  .pageWide .pageInner { max-width: none; }
+  .header { min-height: 72px; padding-inline: 24px; border-radius: 0; }
   .header h1 { font: var(--text-headline); }
   .pageBody { padding: 24px; }
 }
