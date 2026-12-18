@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { alleyById, artistById, devices, trackLabel, won, works } from "@/entities/bonseon/data";
+import { alleyById, artistById, trackLabel, won, works } from "@/entities/bonseon/data";
 import { Button, TextField } from "@/shared/ui";
 import { AlleyChips, Thumb } from "./parts";
 import { useHash } from "./store";
@@ -55,7 +55,6 @@ export function WorkList({ saleOnly = false }: { saleOnly?: boolean }) {
         <ul className={s.workGrid}>
           {list.slice(0, shown).map((w) => {
             const artist = artistById(w.artistId)!;
-            const no = devices.find((d) => d.id === w.deviceId)?.no;
             return (
               <li key={w.id}>
                 <Link href={`/s/${w.id}?from=app`} className={s.row}>
@@ -66,7 +65,7 @@ export function WorkList({ saleOnly = false }: { saleOnly?: boolean }) {
                       {artist.name} · {trackLabel[artist.track!]}
                     </span>
                     <span>
-                      {alleyById(w.alleyId)?.name} {no}번 장비
+                      {alleyById(w.alleyId)?.name}
                     </span>
                   </span>
                   <span className={w.price ? s.rowEnd : s.rowEndMuted}>{w.price ? won(w.price) : "전시만"}</span>

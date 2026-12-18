@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useMemo } from "react";
 import {
-  alleyById, artistById, DEVICE_SPACING_M, devicesOf, ROTATE_SEC, shopsOf, SLOTS_PER_DEVICE,
+  alleyById, artistById, DEVICE_SPACING_M, devicesOf, ROTATE_MIN, shopsOf, SLOTS_PER_DEVICE,
   themeSlides, trackLabel, won, worksOf, worksPerAlley,
 } from "@/entities/bonseon/data";
 import { slideText, themeOf, thresholdOf, useLive } from "@/shared/demo/live";
@@ -69,7 +69,7 @@ export function AlleyDetail({ id }: { id: string }) {
 
       <p className={s.ruleLine}>
         장비 대수 = {alley.lengthM}m ÷ {DEVICE_SPACING_M}m = {raw.toFixed(1)} → 올림 {Math.ceil(raw)} + 1 = <b>{list.length}대</b>. 장비 1대에
-        고보판 {SLOTS_PER_DEVICE}장이 {ROTATE_SEC}초마다 바뀝니다.
+        고보판 {SLOTS_PER_DEVICE}장이 {ROTATE_MIN}분마다 바뀝니다.
       </p>
 
       <div className={s.split}>

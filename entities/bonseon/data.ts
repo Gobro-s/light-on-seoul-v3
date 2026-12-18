@@ -10,7 +10,21 @@ export const FEE = 50_000;
 export const COMMISSION = 0.1;
 /** 장비 1대에 들어가는 고보판 수, 바뀌는 간격 */
 export const SLOTS_PER_DEVICE = 4;
-export const ROTATE_SEC = 10;
+/** 장비가 작품 하나를 비추는 시간(초). 5분씩 돌아가며 비춘다(12-19 시안) */
+export const ROTATE_SEC = 300;
+export const ROTATE_MIN = ROTATE_SEC / 60;
+
+/** 남은 초를 화면 글로. 예: 272 → "4분 32초", 32 → "32초" */
+export function leftLabel(sec: number) {
+  const m = Math.floor(sec / 60);
+  return m ? `${m}분 ${sec % 60}초` : `${sec}초`;
+}
+
+// ponytail: 작품을 보며 걷는 속도를 분당 40m로 어림(시안 383.6m → 10분). 실측 동선이 생기면 그 값으로
+/** 골목을 작품 보며 걷는 예상 시간(분) */
+export function walkMinutes(lengthM: number) {
+  return Math.ceil(lengthM / 40);
+}
 /** 장비 대수 = 골목 길이 ÷ 15m 올림 + 1 */
 export const DEVICE_SPACING_M = 15;
 export const deviceRule = "골목 길이 ÷ 15m를 올림한 값 + 1";
@@ -56,6 +70,8 @@ export type Alley = {
   lengthM: number;
   /** 서울시가 정한 골목 테마(시연용) */
   theme: string;
+  /** 테마 갈래. 방문객 화면 칩·제목에 「○○ 테마」로 쓴다. 예: 자연 */
+  tag: string;
   /** 구간 좌표 [위도, 경도]. 지도에 선으로 그린다 */
   path: [number, number][];
 };
@@ -72,6 +88,7 @@ export const alleys: Alley[] = [
     route: "도봉안심04",
     lengthM: 383.6,
     theme: "역에서 집까지, 밤의 산책",
+    tag: "자연",
     path: [[37.66951, 127.04433], [37.66607, 127.04462]],
   },
   {
@@ -82,6 +99,7 @@ export const alleys: Alley[] = [
     route: "도봉안심03",
     lengthM: 103.5,
     theme: "골목에 켜진 창문",
+    tag: "연인",
     path: [[37.66634, 127.04195], [37.6666, 127.04166], [37.66665, 127.04093]],
   },
   {
@@ -95,6 +113,7 @@ export const alleys: Alley[] = [
     route: "도봉안심06",
     lengthM: 263.5,
     theme: "공원 옆 밤 정원",
+    tag: "꿈",
     path: [[37.66737, 127.03745], [37.66663, 127.03639], [37.66651, 127.03621], [37.66632, 127.03595], [37.66615, 127.0357], [37.6658, 127.0352]],
   },
   {
@@ -108,6 +127,7 @@ export const alleys: Alley[] = [
     route: "도봉안심05",
     lengthM: 193.1,
     theme: "도깨비시장의 밤 이야기",
+    tag: "민속",
     path: [[37.66402, 127.03362], [37.66372, 127.03335], [37.66368, 127.03329], [37.66328, 127.03289], [37.66249, 127.03304]],
   },
   {
@@ -118,6 +138,7 @@ export const alleys: Alley[] = [
     route: "도봉안심10",
     lengthM: 172.1,
     theme: "쌍문동 골목의 기억",
+    tag: "청춘",
     path: [[37.65849, 127.04039], [37.65882, 127.03951], [37.65891, 127.03937], [37.65927, 127.03898], [37.65943, 127.03895]],
   },
 ];

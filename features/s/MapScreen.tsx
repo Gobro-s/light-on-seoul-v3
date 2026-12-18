@@ -1,20 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import {
+  ROTATE_MIN,
   ROTATE_SEC,
   SLOTS_PER_DEVICE,
   alleyById,
   alleySource,
   artistById,
   devicesOf,
+  leftLabel,
   shopsOf,
   themeSlides,
+  walkMinutes,
   won,
   worksOf,
 } from "@/entities/bonseon/data";
 import { slideText, themeOf, thresholdOf, useLive } from "@/shared/demo/live";
+import { Icon } from "@/shared/ui";
 import { AlleyMap } from "./AlleyMap";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
 import { useHash, useSeconds } from "./store";
@@ -43,7 +47,6 @@ export function MapScreen() {
           <AlleyMap selected={id} onSelect={setPicked} />
           <ul className={s.legend} aria-label="지도 표시">
             <li><i className={s.keyLine} />테마길</li>
-            <li><i className={s.keyDevice} />조명 장비</li>
             <li><i className={s.keyShop} />참여 가게</li>
           </ul>
           <p className={s.small}>골목 자료: {alleySource}</p>
@@ -55,9 +58,9 @@ export function MapScreen() {
           <section className={s.card} aria-labelledby="alley">
             <div className={s.titleBlock}>
               <h2 id="alley" className={s.h2}>
-                {alley.name}
+                {alley.tag} 테마
               </h2>
-              <p className={s.sub}>테마 「{themeOf(alley, live)}」</p>
+              <p className={s.sub}>작품명 「{themeOf(alley, live)}」</p>
             </div>
             <dl className={s.stats}>
               <div>
@@ -65,8 +68,8 @@ export function MapScreen() {
                 <dd>{alley.lengthM}m</dd>
               </div>
               <div>
-                <dt>장비</dt>
-                <dd>{list.length}대</dd>
+                <dt>예상 소요시간</dt>
+                <dd>{walkMinutes(alley.lengthM)}분</dd>
               </div>
               <div>
                 <dt>작품</dt>
@@ -78,7 +81,7 @@ export function MapScreen() {
               </div>
             </dl>
             <p className={s.caption}>
-              {alley.dong} · 여성안심귀갓길 {alley.route} · {alley.zones.map((z) => z.name).join(", ")} 상권
+              {alley.dong} {alley.name}
             </p>
           </section>
 
@@ -88,33 +91,34 @@ export function MapScreen() {
                 지금 비추는 작품
               </h3>
               <span className={s.caption} aria-live="off">
-                {sec ? `${wait}초 뒤 바뀝니다` : `${ROTATE_SEC}초마다 바뀝니다`}
+                {sec ? `${leftLabel(wait)} 뒤 바뀝니다` : `${ROTATE_MIN}분마다 바뀝니다`}
               </span>
             </div>
-            <div className={s.strip}>
+            <p className={s.caption}>작품 하나를 {ROTATE_MIN}분씩 돌아가며 비춥니다.</p>
+            <ArtworkPager key={id}>
               {list.map((d) => {
                 const work = works.find((w) => w.deviceId === d.id && w.slot === slot);
                 if (!work) {
                   const slide = themeSlides.find((t) => t.deviceId === d.id && t.slot === slot);
                   return (
-                    <div key={d.id} className={s.tile}>
+                    <div key={d.id} className={s.nowTile}>
                       <span className={s.slide}>{slide && slideText(slide, live)}</span>
                       <b>{slide?.title}</b>
-                      <span>{d.no}번 장비</span>
+                      <span>{alley.name}</span>
                     </div>
                   );
                 }
                 return (
-                  <Link key={d.id} href={`/s/${work.id}?from=app`} className={s.tile}>
+                  <Link key={d.id} href={`/s/${work.id}?from=app`} className={s.nowTile}>
                     <Thumb src={work.image} round />
                     <b>{work.title}</b>
                     <span>
-                      {d.no}번 장비 · {artistById(work.artistId)?.name}
+                      {alley.name} · {artistById(work.artistId)?.name}
                     </span>
                   </Link>
                 );
               })}
-            </div>
+            </ArtworkPager>
           </section>
 
           <section className={s.card} aria-labelledby="shops">
@@ -137,6 +141,7 @@ export function MapScreen() {
                         {sh.category} · {won(thresholdOf(sh, live))} 이상 사면 뽑기 1회
                       </span>
                     </span>
+                    <Icon name="다음" size={18} />
                   </Link>
                 </li>
               ))}
@@ -145,5 +150,49 @@ export function MapScreen() {
         </div>
       </div>
     </CitizenPage>
+  );
+}
+
+function ArtworkPager({ children }: { children: ReactNode[] }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+  const pages = Array.from({ length: Math.ceil(children.length / 4) }, (_, i) =>
+    children.slice(i * 4, i * 4 + 4),
+  );
+
+  function followScroll(element: HTMLDivElement) {
+    const first = element.children[0] as HTMLElement;
+    const second = element.children[1] as HTMLElement | undefined;
+    if (!second) return;
+    const stride = second.offsetLeft - first.offsetLeft;
+    setActive(Math.max(0, Math.min(pages.length - 1, Math.round(element.scrollLeft / stride))));
+  }
+
+  function showPage(index: number) {
+    const page = track.current?.children[index] as HTMLElement | undefined;
+    if (page) track.current?.scrollTo({ left: page.offsetLeft });
+  }
+
+  return (
+    <>
+      <div ref={track} className={s.nowTrack} onScroll={(e) => followScroll(e.currentTarget)}>
+        {pages.map((tiles, i) => (
+          <div key={i} className={s.nowPage} role="group" aria-label={`${i + 1}쪽`}>
+            {tiles}
+          </div>
+        ))}
+      </div>
+      <div className={s.pageDots} role="group" aria-label="작품 목록 쪽 선택">
+        {pages.map((_, i) => (
+          <button
+            key={i}
+            type="button"
+            aria-label={`${i + 1}쪽`}
+            aria-current={i === active ? "page" : undefined}
+            onClick={() => showPage(i)}
+          />
+        ))}
+      </div>
+    </>
   );
 }

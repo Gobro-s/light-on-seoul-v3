@@ -70,6 +70,7 @@ async function loadFromDb(code: string): Promise<QrView | null> {
 
   const alley: Alley = {
     id: a.code, name: a.name, dong: a.dong, zones: a.zones, route: a.route, lengthM: a.length_m, theme: a.theme,
+    tag: alleyById(a.code)?.tag ?? "",   // 테마 갈래는 DB에 없어 시연 데이터에서
     path: (a.path as [number, number][]).map(([lng, lat]) => [lat, lng]),   // DB는 [경도, 위도], 화면은 [위도, 경도]
   };
   type SameRow = { code: string; surface_slots: { slot: number; artworks: { code: string; title: string; image_url: string; artist_name: string } | null }[] };

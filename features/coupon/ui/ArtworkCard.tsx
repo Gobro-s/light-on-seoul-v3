@@ -25,7 +25,7 @@ export function ArtworkCard({ surface }: { surface: Surface }) {
       )}
       <div className={s.artMeta}>
         <p className={s.tags}>
-          <Tag tone="accent">빛의 길 {surface.seq}번째</Tag>
+          <Tag tone="accent">{surface.alley}</Tag>
           <Tag tone="muted">{MEDIUM_LABEL[art.medium]}</Tag>
         </p>
         <h2 id="artwork-title" className={s.artTitle}>{art.title}</h2>

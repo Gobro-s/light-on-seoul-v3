@@ -7,7 +7,7 @@ import s from "./coupon.module.css";
 
 /** 방문 확인 쿠폰(QR 스캔 시각)과 그 쿠폰을 쓸 수 있는 가까운 가게. 보여 주기만 한다: 손님이 사장님께 화면을 보여 주면 가게가 알아서 할인한다(받기·사용 기록 없음). */
 export function ShopCoupons({ surface, shops }: { surface: Surface; shops: Shop[] }) {
-  const where = `${surface.alley} 빛의 길 ${surface.seq}번째${surface.artwork ? ` · ${surface.artwork.title}` : ""}`;
+  const where = `${surface.alley}${surface.artwork ? ` · ${surface.artwork.title}` : ""}`;
   const [scanAt, setScanAt] = useState<Date | null>(null);
 
   useEffect(() => {
