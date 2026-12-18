@@ -169,8 +169,14 @@
 .empty { padding: 32px 20px; border-radius: var(--radius); background: var(--bg-1); color: var(--font-3); font: var(--text-body); text-align: center; }
 
 /* 구매 */
-.marketTools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); }
-.marketTools select { width: auto; max-width: 100%; margin-inline-start: auto; }
+/* 정렬: 오른쪽 위 글자 + 꺾쇠(상자 없음) */
+.marketTools { position: relative; display: flex; justify-content: flex-end; align-items: center; }
+.marketTools .sortSelect {
+  width: auto; min-height: var(--control-small); padding: 0 28px 0 8px; border: 0; background: none;
+  font: var(--text-body-bold); color: var(--font-1); text-align: right; text-align-last: right; appearance: none; cursor: pointer;
+}
+.marketTools .sortSelect:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; border-radius: var(--radius); }
+.marketTools svg { position: absolute; right: 0; color: var(--font-1); pointer-events: none; }
 .goodsGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 12px; margin: 0; padding: 0; list-style: none; }
 .goodsCard { display: flex; flex-direction: column; height: 100%; gap: 4px; padding-bottom: var(--card-padding); background: var(--bg-1); color: var(--font-1); text-decoration: none; border-radius: var(--radius); }
 .goodsCard:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 4px; }
