@@ -19,6 +19,7 @@ import { ArtistProfile, CitizenPage, Thumb } from "./parts";
 import { addToCart, distanceText, editionSize, maxQty, orderNote, useShopOrder } from "./store";
 import { workImage } from "./model/workImage";
 import s from "./s.module.css";
+import { useMyPosition } from "./store"; // 쿠폰 연출이 위치 승인 창을 기다릴 때만 쓴다
 
 /** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
 // 데이터는 서버(api/qr.ts)가 팀 DB에서, 없으면 시연 데이터에서 만들어 넘긴다.
@@ -221,8 +222,28 @@ function CouponPop({ where, scanAt }: { where: string; scanAt: Date }) {
   const [revealed, setRevealed] = useState(false);
   const ticketRef = useRef<HTMLDivElement>(null);
 
+  // 위치 승인 창이 떠 있는 동안 연출이 그 뒤에서 끝나 버리지 않게, 창에 답한 뒤(허용·거절)에 시작한다.
+  // 권한 상태를 알 수 있으면 답하는 즉시, 모르면 위치 결과(useMyPosition: undefined = 묻는 중)가 나온 뒤
+  const me = useMyPosition();
+  const [asking, setAsking] = useState(true);
   useEffect(() => {
-    if (phase === "done") return;
+    let status: PermissionStatus | undefined;
+    const settle = () => {
+      if (status && status.state !== "prompt") setAsking(false);
+    };
+    navigator.permissions?.query({ name: "geolocation" }).then((st) => {
+      status = st;
+      settle();
+      st.onchange = settle;
+    }, () => {});
+    return () => {
+      if (status) status.onchange = null;
+    };
+  }, []);
+  const ready = !asking || me !== undefined;
+
+  useEffect(() => {
+    if (!ready || phase === "done") return;
     // tokens.css의 ms 값을 CSS와 타이머가 함께 사용한다. animationend에는 의존하지 않는다.
     const tokens = getComputedStyle(document.documentElement);
     // CSS 압축이 400ms를 .4s로 바꿔 놓으므로 단위를 보고 ms로 맞춘다
@@ -247,7 +268,7 @@ function CouponPop({ where, scanAt }: { where: string; scanAt: Date }) {
       document.removeEventListener("pointerdown", dismiss);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [phase]);
+  }, [phase, ready]);
 
   useEffect(() => {
     // 가운데 연출에 가려진 노출은 세지 않는다. 이미 보이는 쿠폰도 종료 직후 한 번 나타난다.
@@ -268,7 +289,7 @@ function CouponPop({ where, scanAt }: { where: string; scanAt: Date }) {
       <div ref={ticketRef} className={revealed ? s.couponPopInline : undefined}>
         <CouponTicket where={where} scanAt={scanAt} />
       </div>
-      {phase !== "done" && createPortal(
+      {ready && phase !== "done" && createPortal(
         <div className={s.couponPopOverlay} data-leaving={phase === "leaving"}>
           <div className={s.couponPopContent}>
             <p className={s.couponPopMessage} role="status" aria-live="polite">방문 확인 쿠폰이 나왔습니다</p>
