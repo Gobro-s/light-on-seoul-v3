@@ -17,6 +17,7 @@
 
 /* 숫자 칸 */
 .stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin: 0; }
+.stats4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .stat { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 4px; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
 .stat dt { display: flex; align-items: center; gap: 6px; font: var(--text-caption); color: var(--font-3); white-space: nowrap; }
 .stat dd { text-wrap: balance; margin: 0; font: var(--text-lead); color: var(--font-1); font-variant-numeric: tabular-nums; }
@@ -98,6 +99,7 @@
 
 @container (max-width: 999px) {
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .split, .splitEven { grid-template-columns: minmax(0, 1fr); }
   .evidence { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

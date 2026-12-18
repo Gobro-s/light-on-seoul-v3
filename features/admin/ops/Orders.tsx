@@ -153,15 +153,6 @@ export function Orders() {
                 </tr>
               ))}
             </tbody>
-            <tfoot>
-              <tr>
-                <td>합계</td><td />
-                <td className={s.num}>{total.qty}</td>
-                <td className={s.num}>{won(total.amount)}</td>
-                <td className={s.num}>{won(total.artist)}</td>
-                <td className={s.num}>{won(total.ops)}</td>
-              </tr>
-            </tfoot>
           </table>
         </div>
       </section>

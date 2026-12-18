@@ -41,7 +41,7 @@ function StockBody({ shop, live, setLive, given, stock }: ShopCtx) {
           <span className={s.label}>{shop.name} 남은 재고</span>
           <strong className={s.big}>{stock === null ? "…" : `${stock}개`}</strong>
           <span className={s.muted}>
-            이번 분기 들어온 수 {inbound}개 · 지급 {given ?? "…"}회
+            이번 분기 지급 {given ?? "…"}회
           </span>
         </div>
       </section>

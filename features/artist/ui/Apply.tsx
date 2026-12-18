@@ -162,7 +162,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
       </div>
       {mine.length > 0 && (
         <div className={s.card}>
-          <h3>{nextQuarter.label} 신청 현황</h3>
+          <h3>신청 현황</h3>
           <ul className={s.list}>
             {mine.map((p) => (
               <li key={p.id}>

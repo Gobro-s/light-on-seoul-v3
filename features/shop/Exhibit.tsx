@@ -51,7 +51,7 @@ function ExhibitBody({ shop, alley, live }: ShopCtx) {
           </div>
         </dl>
         <p className={s.muted}>
-          {alley.route} 귀갓길 {alley.lengthM}m에 장비 {list.length}대가 서 있고, 장비마다 작품을 {ROTATE_SEC}초씩 바꿔 비춥니다.
+          {alley.route} 귀갓길 {alley.lengthM}m, 장비마다 작품을 {ROTATE_SEC}초씩 바꿔 비춥니다.
         </p>
       </section>
 

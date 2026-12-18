@@ -105,7 +105,7 @@ export function Calls() {
         <div className={s.sectionHead}>
           <h2 id="theme-head">골목 테마와 뽑는 작가</h2>
           <p>
-            전시 작가 수는 골목 길이에 비례합니다. 예비작가 {PREP_SHARE * 100}% · 청년작가 {100 - PREP_SHARE * 100}%
+            전시 작가 수는 골목 길이에 비례합니다.
           </p>
         </div>
         <ol className={s.themeGrid}>

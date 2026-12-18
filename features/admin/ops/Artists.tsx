@@ -22,7 +22,6 @@ export function Artists() {
   const byFilter = (a: Artist, k: (typeof kinds)[number]) =>
     (k === "전체" || kindOf(a) === k) && (alleyId === "all" || a.alleyId === alleyId) && a.name.includes(query.trim());
   const shown = artists.filter((a) => byFilter(a, kind));
-  const shownFee = shown.reduce((sum, a) => sum + feeDue(a), 0);
 
   return (
     <div className={s.page}>
@@ -61,7 +60,7 @@ export function Artists() {
         <div className={`${s.chips} ${s.gap}`}>
           {kinds.map((k) => (
             <Chip key={k} selected={kind === k} onClick={() => { setKind(k); setLimit(PAGE); }}>
-              {k} <span className={s.count}>{artists.filter((a) => byFilter(a, k)).length}</span>
+              {k}
             </Chip>
           ))}
         </div>
@@ -69,7 +68,7 @@ export function Artists() {
 
       <section className={s.card}>
         <div className={s.cardHead}>
-          <h2>{shown.length}명 · 참가비 {won(shownFee)}</h2>
+          <h2>{shown.length}명</h2>
           <p>{quarter.label} · 예비작가는 작가별 첫 참여 분기만 면제합니다</p>
         </div>
         {shown.length === 0 ? (

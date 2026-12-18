@@ -32,14 +32,14 @@ export function Overview() {
         <div className={s.sectionHead}>
           <h2 id="q-head">이번 분기 숫자</h2>
           <p>
-            {quarter.label} {quarter.period} · 스캔·판매·뽑기는 2초마다 새로 읽습니다
+            {quarter.period} · 스캔·판매·뽑기는 2초마다 새로 읽습니다
           </p>
         </div>
         <dl className={s.stats}>
           <div className={s.stat}>
             <dt>전시 작품</dt>
             <dd>{count(sum(alleys.map((a) => worksPerAlley(a.id))), "점")}</dd>
-            <small>골목 {alleys.length}곳 · 장비 {devices.length}대</small>
+            <small>장비 {devices.length}대</small>
           </div>
           <div className={s.stat}>
             <dt>전시 작가</dt>

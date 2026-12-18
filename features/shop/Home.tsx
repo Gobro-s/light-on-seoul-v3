@@ -85,7 +85,7 @@ function HomeBody({ shop, alley, threshold, given, stock }: ShopCtx) {
             <dd>{won(threshold)}</dd>
           </div>
         </dl>
-        <p className={s.muted}>손님이 {won(threshold)} 이상 사면 뽑기 1회를 드립니다. 굿즈는 서울시가 사서 넣어 줍니다.</p>
+        <p className={s.muted}>손님이 기준 금액 이상 사면 뽑기 1회를 드립니다. 굿즈는 서울시가 사서 넣어 줍니다.</p>
         <Button href="/shop/gacha" size="large" full>
           뽑기 지급하기
         </Button>
