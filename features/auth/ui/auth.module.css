@@ -1,0 +1,8 @@
+/* 기능만. 모양은 디자이너가 다듬는다. 값은 tokens.css 변수만 쓴다. */
+.form { display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 400px; }
+.fieldset { margin: 0; padding: 0; border: 0; }
+.legend { margin-bottom: 8px; font: var(--text-body-bold); }
+.chips { display: flex; gap: 8px; }
+.error { margin: 0; color: #b3261e; font: var(--text-caption-bold); }
+.muted { margin: 0; color: var(--font-3); font: var(--text-caption); }
+.meBar { display: flex; align-items: center; justify-content: space-between; gap: 12px; font: var(--text-caption); color: var(--font-2); }
