@@ -21,7 +21,6 @@ import { ArtistProfile, CitizenPage, Thumb } from "./parts";
 import { addToCart, editionSize, maxQty, useSeconds } from "./store";
 import s from "./s.module.css";
 
-
 /** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
 // 데이터는 서버(api/qr.ts)가 팀 DB에서, 없으면 시연 데이터에서 만들어 넘긴다.
 export function WorkScreen({ view }: { view: QrView }) {

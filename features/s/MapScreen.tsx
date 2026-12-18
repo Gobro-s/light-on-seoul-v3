@@ -24,6 +24,16 @@ import { AlleyChips, CitizenPage, Thumb } from "./parts";
 import { useHash, useSeconds } from "./store";
 import s from "./s.module.css";
 
+// 지도에서만 현장 투사 예시를 사용한다. 작품 목록과 구매 화면은 원작을 사용한다.
+const projections: Partial<Record<string, string>> = {
+  w140: "05-ginkgo",
+  w141: "04-cosmos",
+  w145: "02-stream",
+  w146: "01-fern",
+  w147: "06-deer",
+  w151: "03-bamboo",
+};
+
 /** 테마길 5곳 지도와 고른 골목의 테마·지금 비추는 작품·참여 가게 */
 export function MapScreen() {
   const live = useLive();
@@ -110,7 +120,7 @@ export function MapScreen() {
                 }
                 return (
                   <Link key={d.id} href={`/s/${work.id}?from=app`} className={s.nowTile}>
-                    <Thumb src={work.image} round />
+                    <Thumb src={projections[work.id] ? `/s/art/${projections[work.id]}-round.webp` : work.image} round />
                     <b>{work.title}</b>
                     <span>
                       {alley.name}
