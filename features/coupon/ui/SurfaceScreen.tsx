@@ -3,7 +3,7 @@ import { Header, Page } from "@/shared/ui";
 import { getSurfaceView } from "../api/surface";
 import { ArtworkCard } from "./ArtworkCard";
 import { ShopCoupons } from "./ShopCoupons";
-import { VisitBeacon } from "./VisitBeacon";
+import { VisitBeacon } from "@/entities/visit";
 
 /** QR 면 화면 전체. 주소의 면 번호와 쿠키를 읽으므로 페이지에서 Suspense로 감싼다. */
 export async function SurfaceScreen({ id }: { id: Promise<string> }) {

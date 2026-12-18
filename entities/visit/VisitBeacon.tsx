@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
-import { recordVisit } from "../api/coupons";
-import { getDeviceId } from "../model/device";
+import { recordVisit } from "./api";
+import { getDeviceId } from "./device";
 
 /** 화면을 열 때 방문을 한 번 기록한다. 그리는 것은 없다. 기록이 실패해도 방문객 화면은 멈추지 않는다. */
 export function VisitBeacon({ surfaceId }: { surfaceId: number }) {

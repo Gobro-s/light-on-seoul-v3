@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
-import { workById } from "@/entities/bonseon/data";
+import { getQrView } from "@/features/citizen-app/api/qr";
 import { WorkScreen } from "@/features/citizen-app/WorkScreen";
 import { SurfaceLoading, SurfaceScreen } from "@/features/coupon";
 
@@ -17,6 +17,7 @@ export default function SurfacePage({ params }: PageProps<"/s/[id]">) {
 async function Qr({ id }: { id: Promise<string> }) {
   const v = await id;
   if (/^\d+$/.test(v)) return <SurfaceScreen id={Promise.resolve(v)} />;
-  if (!workById(v)) notFound();
-  return <WorkScreen workId={v} />;
+  const view = await getQrView(v);
+  if (!view) notFound();
+  return <WorkScreen view={view} />;
 }
