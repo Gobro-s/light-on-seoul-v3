@@ -1,4 +1,4 @@
-import { Tag } from "@/shared/ui";
+import { Button, Tag } from "@/shared/ui";
 import type { Surface } from "../model/types";
 import s from "./coupon.module.css";
 
@@ -32,6 +32,11 @@ export function ArtworkCard({ surface }: { surface: Surface }) {
         <p className={s.muted}>{art.artist_name}</p>
       </div>
       {art.description.ko && <p>{art.description.ko}</p>}
+      {art.portfolio_url && (
+        <Button href={art.portfolio_url} mode="outlined" full target="_blank" rel="noopener">
+          {art.artist_name} 포트폴리오 보기
+        </Button>
+      )}
     </section>
   );
 }

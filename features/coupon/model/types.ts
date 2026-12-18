@@ -6,6 +6,7 @@ export type Artwork = {
   medium: "이미지" | "영상";
   image_url: string;
   video_url: string | null;
+  portfolio_url: string | null;
   description: { ko?: string; en?: string; ja?: string; zh?: string };
 };
 
