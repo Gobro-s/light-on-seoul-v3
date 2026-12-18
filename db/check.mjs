@@ -208,14 +208,14 @@ await ok("초기화는 관리자만, seed 직후와 같아진다", async () => {
 });
 // 본선 시연 데이터(db/bonseon.sql). 팀 검사가 끝난 뒤에 넣는다(팀 검사는 seed 줄 수를 그대로 센다).
 await db.exec(sql("bonseon.sql"));
-await ok("본선 데이터: 골목 5·장비 81·작품 314·가게 15·굿즈 12가 들어가고 초기화해도 남으며, 주문·작가·신청은 서버만 본다", async () => {
+await ok("본선 데이터: 골목 5·장비 81·작품 314·가게 53·굿즈 12가 들어가고 초기화해도 남으며, 주문·작가·신청은 서버만 본다", async () => {
   const count = async (t, w = "code is not null") => (await db.query(`select count(*)::int n from ${t} where ${w}`)).rows[0].n;
   const all = () => Promise.all(["alleys", "surfaces", "artworks", "shops", "goods"].map(t => count(t)));
-  assert.deepEqual(await all(), [5, 81, 314, 15, 12]);
+  assert.deepEqual(await all(), [5, 81, 314, 53, 12]);
   const hung = await count("surfaces", "code is not null and artwork_id is not null");
   assert.equal(hung, await count("surface_slots", "slot = 1"));
   await as("admin", "select reset_demo()");
-  assert.deepEqual(await all(), [5, 81, 314, 15, 12]);
+  assert.deepEqual(await all(), [5, 81, 314, 53, 12]);
   assert.equal(await count("surfaces", "code is not null and artwork_id is not null"), hung);
   assert.equal((await db.query("select commission from orders where code = 'LOS-1201'")).rows[0].commission, 1800);
   for (const t of ["artists", "orders", "order_items", "artist_applications"]) await denied("anon", `select * from ${t}`);

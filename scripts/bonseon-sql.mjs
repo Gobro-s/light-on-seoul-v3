@@ -3,7 +3,7 @@
 import { writeFileSync } from "node:fs";
 
 const d = await import("../entities/bonseon/data.ts");
-const { pointAlong } = await import("../features/admin/common/geo.ts");
+const { pointAlong } = d;
 
 const q = (v) => (v === undefined || v === null ? "null" : typeof v === "number" ? String(v) : `'${String(v).replaceAll("'", "''")}'`);
 const j = (v) => `${q(JSON.stringify(v))}::jsonb`;
@@ -42,11 +42,10 @@ const out = [
     1000 + num(g.id), q(d.artistById(g.artistId).name), q(g.name), q(g.image), q("선정"),
     q(g.id), q(g.artistId), q(g.type), g.price, g.cityBought, g.onlineStock, g.onlineSold, q(g.description),
   ])),
-  // QR 화면 할인권: 할인은 data.ts, 장비에서 걸어서 2~4분(시연 값)
-  rows("shops (id, name, alley, lat, lng, open, code, category, image_url, gacha_threshold, gacha_stock, gacha_given, near_surface_id, discount, minutes)", d.shops.map((s, i) => {
-    const [lat, lng] = at(d.devices.find((dv) => dv.id === s.nearDeviceId));
-    return [100 + num(s.id), q(s.name), q(alleyName(s.alleyId)), lat, lng, "true", q(s.id), q(s.category), q(s.image), s.gachaThreshold, s.gachaStock, s.givenThisQuarter, surfaceId.get(s.nearDeviceId), q(s.discount), 2 + (i % 3)];
-  })),
+  // 실제 가게(카카오맵 위치). 할인은 data.ts 시연 값, 걸어서 걸리는 분은 골목까지 거리를 분속 80m로 나눈 값
+  rows("shops (id, name, alley, lat, lng, open, code, category, image_url, gacha_threshold, gacha_stock, gacha_given, near_surface_id, discount, minutes)", d.shops.map((s) => [
+    100 + num(s.id), q(s.name), q(alleyName(s.alleyId)), s.lat, s.lng, "true", q(s.id), q(s.category), q(s.image), s.gachaThreshold, s.gachaStock, s.givenThisQuarter, surfaceId.get(s.nearDeviceId), q(s.discount), Math.max(1, Math.ceil(s.alleyM / 80)),
+  ])),
   // 다음 분기 공모: 골목마다 전시 하나(번호 11~15), 굿즈 하나(16). 팀 시연 공모(1·2)와 겹치지 않는 1~100 안 번호라 초기화에도 남는다.
   rows("calls (id, kind, title, theme, alley, starts_on, ends_on, deadline, slots)", [
     ...d.alleys.map((a, i) => [11 + i, q("전시"), q(`${d.nextQuarter.label} ${a.name} 전시`), q(a.theme), q(a.name), q("2027-01-01"), q("2027-03-31"), q("2026-12-10"), d.worksPerAlley(a.id)]),

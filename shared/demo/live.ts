@@ -24,11 +24,19 @@ function publish(text: string) {
   listeners.forEach((l) => l());
 }
 
+let skew = 0; // 서버 시계 - 이 기기 시계(ms). 폴링 응답의 Date 헤더로 맞춘다(1초 단위)
+/** 서버 기준 지금(ms). 기기 시계가 틀려도 가게 영업 여부를 서버 시각으로 본다. 첫 응답 전에는 기기 시계 */
+export const serverNow = () => Date.now() + skew;
+
 function load() {
   if (document.hidden) return;
   const seq = pushed;
   fetch("/api/live", { cache: "no-store" })
-    .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+    .then((r) => {
+      const at = Date.parse(r.headers.get("date") ?? "");
+      if (at) skew = at - Date.now();
+      return r.ok ? r.text() : Promise.reject(r.status);
+    })
     .then((text) => seq === pushed && publish(text))
     .catch(() => {});
 }

@@ -21,7 +21,7 @@ import { slideText, themeOf, thresholdOf, useLive } from "@/shared/demo/live";
 import { Icon } from "@/shared/ui";
 import { AlleyMap } from "./AlleyMap";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
-import { useHash, useSeconds } from "./store";
+import { useHash, useSeconds, useShopOrder } from "./store";
 import s from "./s.module.css";
 
 // 지도에서만 현장 투사 예시를 사용한다. 작품 목록과 구매 화면은 원작을 사용한다.
@@ -45,6 +45,7 @@ export function MapScreen() {
   const list = devicesOf(id);
   const works = worksOf(id);
   const shops = shopsOf(id);
+  const { rows: nearShops } = useShopOrder(shops);
 
   const sec = useSeconds();
   const slot = (Math.floor(sec / ROTATE_SEC) % SLOTS_PER_DEVICE) + 1;
@@ -143,14 +144,14 @@ export function MapScreen() {
               </Link>
             </div>
             <ul className={s.rows}>
-              {shops.map((sh) => (
+              {nearShops.slice(0, 4).map(({ shop: sh, open }) => (
                 <li key={sh.id}>
                   <Link href={`/s/shops#${sh.id}`} className={s.row}>
                     <Thumb src={sh.image} size={56} />
                     <span className={s.rowText}>
                       <b>{sh.name}</b>
                       <span>
-                        {sh.category} · {won(thresholdOf(sh, live))} 이상 사면 뽑기 1회
+                        {open === null ? sh.category : open ? "영업 중" : "지금 닫음"} · {won(thresholdOf(sh, live))} 이상 사면 뽑기 1회
                       </span>
                     </span>
                     <Icon name="다음" size={18} />

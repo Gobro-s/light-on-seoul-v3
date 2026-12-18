@@ -18,7 +18,7 @@ import { lastScan, scanTime } from "@/shared/demo/scan";
 import { Button, CouponTicket, Icon, Tag } from "@/shared/ui";
 import type { QrView } from "./api/qr";
 import { ArtistProfile, CitizenPage, Thumb } from "./parts";
-import { addToCart, editionSize, maxQty, useSeconds } from "./store";
+import { addToCart, distanceText, editionSize, maxQty, orderNote, useSeconds, useShopOrder } from "./store";
 import s from "./s.module.css";
 
 /** 바닥 작품 QR이 여는 페이지: 작품·작가(포트폴리오) → 작품 설명 → 방문 확인 쿠폰 → 쿠폰 쓰는 가게 → 구매 */
@@ -26,6 +26,7 @@ import s from "./s.module.css";
 export function WorkScreen({ view }: { view: QrView }) {
   const router = useRouter();
   const live = useLive();
+  const { rows: nearShops, located } = useShopOrder(view.shops);
   const { work, artist, alley, device } = view;
   const place = alleyById(alley.id) ?? alley;
   const themeLabel = place.tag ? `${place.tag} 테마` : place.name;
@@ -119,15 +120,23 @@ export function WorkScreen({ view }: { view: QrView }) {
             <h3 id="coupon-shops" className={s.h3}>
               이 쿠폰을 쓸 수 있는 가게
             </h3>
-            <p className={s.caption}>{alley.name} 참여 가게입니다.</p>
+            <p className={s.caption}>{`${alley.name} 참여 가게입니다. ${orderNote(located)}`}</p>
             <dl className={s.facts}>
-              {view.shops.map((sh) => (
+              {nearShops.slice(0, 4).map(({ shop: sh, open, m }) => (
                 <div key={sh.id}>
-                  <dt>{sh.name} · {sh.category}</dt>
+                  <dt>
+                    {sh.name} · {open === null ? sh.category : open ? "영업 중" : "지금 닫음"}
+                    {m !== null && ` · ${distanceText(m)}`}
+                  </dt>
                   <dd>{sh.discount}</dd>
                 </div>
               ))}
             </dl>
+            {view.shops.length > 4 && (
+              <Link className={s.more} href="/s/shops">
+                가게 {view.shops.length}곳 모두 보기
+              </Link>
+            )}
           </section>
 
           <section className={s.card} aria-labelledby="buy">
