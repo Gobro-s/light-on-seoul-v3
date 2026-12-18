@@ -287,10 +287,16 @@ export type Work = {
 };
 
 /** 장비 1~4번 칸은 모두 그 장비 작가의 작품(마지막 장비는 2점 + 테마·QR 안내). k = 골목 안 작품 순서 */
-/** 원화를 받은 작품(자연 테마 w001~w006, 12-19 팀원 제공). 순서는 작품 번호 순 */
-const originals = ["01-fern", "02-stream", "03-bamboo", "04-cosmos", "05-ginkgo", "06-deer"];
-/** 원화를 받은 작품인지(지도 첫 화면에 먼저 보여 줄 때 씀) */
-export const isNatureOriginal = (w: { image: string }) => w.image.startsWith("/s/art/nature/");
+/** 원화를 받은 작품(자연 테마 w001~w006, 12-19 팀원 제공). 순서는 작품 번호 순.
+ *  제목·설명은 시연용으로 그림을 보고 지은 것(DB artworks에도 같은 값, db/migrations/2026-12-19f_nature_originals.sql) */
+const originals: { file: string; title?: string; description?: string }[] = [
+  { file: "01-fern", title: "반딧불 고사리길", description: "방학천 둑길을 따라 걷다 보면 풀숲에서 반딧불 같은 불빛이 깜빡입니다. 김하린 작가는 고사리 잎이 소용돌이치는 길을 그려 역에서 집까지 가는 발밑에 작은 숲을 깔았습니다. 바닥에 비친 잎 사이로 걸으면 풀숲 한가운데를 지나는 기분이 듭니다." },
+  { file: "02-stream", title: "밤 물길을 거슬러", description: "밤이 되면 방학천 물빛은 검푸르게 깊어집니다. 물살을 거슬러 오르는 붉은 물고기 두 마리는 늦은 귀갓길을 함께 걷는 사람들을 닮았습니다. 바닥에 흐르는 물결을 따라 걸으면 물고기와 같은 방향으로 집에 가게 됩니다." },
+  { file: "03-bamboo", title: "보름달 대숲", description: "골목 끝 담장 너머로 보름달이 걸리는 밤이 있습니다. 김하린 작가는 대숲 사이로 비치는 달빛을 수묵처럼 번지게 그렸습니다. 서늘한 초록빛이 바닥에 깔리면 골목 끝이 조용한 대숲으로 바뀝니다." },
+  { file: "04-cosmos", title: "코스모스 바람길", description: "가을밤 버스 정류장 옆 화단에는 코스모스가 바람에 한쪽으로 눕습니다. 작가는 꽃잎이 정류장에서 골목 안쪽으로 날아가는 길을 그렸습니다. 버스에서 내려 꽃잎이 흩날리는 쪽으로 걸으면 집으로 이어집니다." },
+  { file: "05-ginkgo", title: "은행잎 귀갓길", description: "늦가을 가로등 아래에는 은행잎이 금빛 강처럼 쌓입니다. 이하린 작가는 판화로 찍어 낸 은행잎을 겹겹이 이어 굽이치는 빛의 길을 만들었습니다. 어두운 바닥 위로 노란 길이 열리면 가로등 하나하나가 길잡이가 됩니다." },
+  { file: "06-deer" },
+];
 
 export const works: Work[] = alleys.flatMap((alley) => {
   const crew = exhibitArtists.filter((x) => x.alleyId === alley.id);
@@ -299,15 +305,15 @@ export const works: Work[] = alleys.flatMap((alley) => {
   const device = devicesOf(alley.id)[Math.floor(k / SLOTS_PER_DEVICE)];
   return {
     id: `w${String(i + 1).padStart(3, "0")}`,
-    title: `${titleHead[i % titleHead.length]}의 ${titleTail[Math.floor(i / titleHead.length) % titleTail.length]}`,
+    title: originals[i]?.title ?? `${titleHead[i % titleHead.length]}의 ${titleTail[Math.floor(i / titleHead.length) % titleTail.length]}`,
     artistId: artist.id,
     alleyId: alley.id,
     deviceId: device.id,
     slot: (k % SLOTS_PER_DEVICE) + 1,
     // 작품 그림은 제목 앞말 18종에 하나씩(public/s/art). 원화를 받은 작품은 그 파일(DB artworks.image_url도 같음)
-    image: originals[i] ? `/s/art/nature/${originals[i]}.webp` : `/s/art/${String((i % titleHead.length) + 1).padStart(2, "0")}.jpg`,
+    image: originals[i] ? `/s/art/nature/${originals[i].file}.webp` : `/s/art/${String((i % titleHead.length) + 1).padStart(2, "0")}.jpg`,
     medium: `${artist.field}, 유리 고보 바닥 투사`,
-    description: `"${alley.theme}" 테마 작품. ${alley.name}에서 본 밤 장면을 ${artist.field}로 옮겼습니다.`,
+    description: originals[i]?.description ?? `"${alley.theme}" 테마 작품. ${alley.name}에서 본 밤 장면을 ${artist.field}로 옮겼습니다.`,
     price: i % 5 === 4 ? 0 : 90_000 + (i % 7) * 55_000,
     edition: i % 2 === 0 ? "원화 1점" : "판화 에디션 20점",
     // 시연용: 장비 자리와 작품마다 다르게 흩어 놓은 값
