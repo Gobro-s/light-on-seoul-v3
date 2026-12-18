@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { alleys } from "@/entities/bonseon/data";
 import { BottomNav, Chip, Header, Icon, Page, type IconName, type NavTab } from "@/shared/ui";
 import { useCart } from "./store";
@@ -58,20 +58,24 @@ export function ArtistProfile({ name, children }: { name: string; children: Reac
   );
 }
 
-/** 골목 고르기 칩 줄. value "all" = 전체 */
+/** 골목 고르기 칩 줄. 위에 「테마」 라벨, 칩은 테마 이름만. value "all" = 전체 */
 export function AlleyChips({ value, onChange, all = true }: { value: string; onChange: (id: string) => void; all?: boolean }) {
+  const labelId = useId();
   return (
-    <div className={s.chips} role="group" aria-label="골목 고르기">
-      {all && (
-        <Chip selected={value === "all"} onClick={() => onChange("all")}>
-          전체
-        </Chip>
-      )}
-      {alleys.map((a) => (
-        <Chip key={a.id} selected={value === a.id} onClick={() => onChange(a.id)}>
-          {a.tag} 테마
-        </Chip>
-      ))}
+    <div className={s.chipField} role="group" aria-labelledby={labelId}>
+      <span id={labelId} className={s.chipLabel}>테마</span>
+      <div className={s.chips}>
+        {all && (
+          <Chip selected={value === "all"} onClick={() => onChange("all")}>
+            전체
+          </Chip>
+        )}
+        {alleys.map((a) => (
+          <Chip key={a.id} selected={value === a.id} onClick={() => onChange(a.id)}>
+            {a.tag}
+          </Chip>
+        ))}
+      </div>
     </div>
   );
 }
