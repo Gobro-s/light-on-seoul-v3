@@ -40,7 +40,7 @@ export function MyScreen() {
         </h2>
         <p className={s.caption}>주문 완료 화면이나 문자로 받은 주문번호를 넣어 주세요.</p>
         <form onSubmit={find} noValidate className={s.formCol}>
-          <TextField label="주문번호" hint="예: LOS-123456" value={code} maxLength={20} onChange={(e) => setCode(e.target.value)} />
+          <TextField label="주문번호" hint="예: LOS-1219-7K4Q2M" value={code} maxLength={20} onChange={(e) => setCode(e.target.value)} />
           {error && (
             <p className={s.error} role="alert">
               {error}

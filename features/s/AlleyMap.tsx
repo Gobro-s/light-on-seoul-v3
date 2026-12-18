@@ -52,6 +52,7 @@ const geo = {
     }),
   },
 };
+// 가게 점을 선 위에 찍으므로 범위는 골목 선만으로 충분하다
 const allBounds = bounds(alleys.flatMap((a) => a.path));
 
 // 장비 점은 운영용이라 방문객 지도에는 가게만 찍는다

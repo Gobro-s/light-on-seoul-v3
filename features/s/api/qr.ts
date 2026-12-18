@@ -13,7 +13,7 @@ export type QrView = {
   artist: Pick<Artist, "id" | "name" | "field" | "school" | "quarters" | "track">;
   alley: Alley;
   device: Device;
-  shops: Pick<Shop, "id" | "name" | "category" | "discount">[];
+  shops: Shop[];
   sameAlley: SameAlleyWork[];
 };
 
@@ -59,13 +59,13 @@ async function loadFromDb(code: string): Promise<QrView | null> {
   if (!art || !slot?.surfaces) return null;
   const surface = slot.surfaces;
 
-  const [alleyRes, artistRes, shopsRes, sameRes] = await Promise.all([
+  // 가게는 실제 위치·영업시간이 시연 데이터(data.ts)에만 있어 거기서 읽는다
+  const [alleyRes, artistRes, sameRes] = await Promise.all([
     db.from("alleys").select("code, name, dong, zones, route, length_m, theme, path").eq("name", surface.alley).single(),
     db.from("artists").select("code, name, field, school, quarters, track").eq("code", art.artist_code).single(),
-    db.from("shops").select("code, name, category, discount").eq("alley", surface.alley).not("code", "is", null).order("code"),
     db.from("surfaces").select("code, surface_slots(slot, artworks(code, title, image_url, artist_name))").eq("alley", surface.alley).not("code", "is", null).order("seq"),
   ]);
-  for (const r of [alleyRes, artistRes, shopsRes, sameRes]) if (r.error) throw r.error;
+  for (const r of [alleyRes, artistRes, sameRes]) if (r.error) throw r.error;
   const a = alleyRes.data!, who = artistRes.data!;
 
   const alley: Alley = {
@@ -90,7 +90,7 @@ async function loadFromDb(code: string): Promise<QrView | null> {
     artist: { id: who.code, name: who.name, field: who.field ?? "", school: who.school ?? undefined, quarters: who.quarters, track: who.track === "예비" ? "prep" : who.track === "청년" ? "youth" : undefined },
     alley,
     device: { id: surface.code, alleyId: a.code, no: surface.seq, positionM: surface.position_m },
-    shops: (shopsRes.data ?? []).map(s => ({ id: s.code, name: s.name, category: s.category ?? "", discount: s.discount ?? "" })),
+    shops: shopsOf(a.code),
     sameAlley,
   };
 }

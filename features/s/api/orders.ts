@@ -1,8 +1,9 @@
 "use server";
-// 비회원 구매. 가입 없이 이름·연락처·주소만 받는다(12-19 결정). 카드 결제는 시연이라 없다.
+// 구매. 가입 없이 이름·연락처·주소만 받는다(12-19 결정). 카드 결제는 시연이라 없다.
 // 연락처·주소는 DB orders에만 두고(서버만 읽음), 공개 상태(/api/live)에는 가린 이름·연락처만 보낸다.
 import { catalogItem, type OrderItem } from "@/entities/bonseon/data";
 import { applyLive, liveState } from "@/shared/demo/live-server";
+import { randomInt } from "node:crypto";
 import { createAdminClient } from "@/shared/supabase/admin";
 import { maxQty } from "../model/stock";
 
@@ -46,8 +47,8 @@ export async function placeGuestOrder(input: { name: string; phone: string; addr
 
   const db = createAdminClient();
   for (let tries = 0; tries < 3; tries++) {
-    const code = `LOS-${Math.floor(100000 + Math.random() * 900000)}`;
     const at = new Date();
+    const code = newCode(at);
     const { error } = await db.from("orders").insert({ code, at: at.toISOString(), buyer_mode: "비회원", buyer_name: maskName(name), total, phone, address });
     if (error?.code === "23505") continue; // 번호가 겹치면 다시 뽑는다
     if (error) {
@@ -68,11 +69,15 @@ export async function placeGuestOrder(input: { name: string; phone: string; addr
   return { ok: false, error: "주문 번호를 만들지 못했습니다. 다시 눌러 주십시오." };
 }
 
+/** 주문번호 "LOS-1219-7K4Q2M": 서울 날짜 + 헷갈리는 글자(0·O·1·I)를 뺀 32자 중 6자. 하루 약 10억 가지라 짐작하기 어렵다 */
+const CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const newCode = (at: Date) => `LOS-${seoul(at).slice(5, 10).replace("-", "")}-${Array.from({ length: 6 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("")}`;
+
 export type OrderLookup = Omit<GuestOrder, "address">;
 
 /**
  * 주문 조회: 주문 번호만으로 배송 상태·품목·금액을 보여 준다(마이 목업). 연락처·주소는 돌려주지 않는다.
- * ponytail: 번호가 LOS-여섯 자리라 짐작할 수 있다. 주소 같은 개인 정보를 보여 주려면 번호를 길게 하거나 연락처 확인을 다시 붙일 것
+ * ponytail: 조회 횟수 제한 없음. 번호가 하루 약 10억 가지라 시연에선 충분, 실제 운영이면 IP당 조회 횟수를 막는다.
  */
 export async function lookupOrder(code: string): Promise<Result<OrderLookup>> {
   const c = String(code ?? "").trim().toUpperCase().slice(0, 20);
