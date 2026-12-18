@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { artistById, goods, won, works } from "@/entities/bonseon/data";
-import { Chip, Dropdown } from "@/shared/ui";
+import { Chip, Dropdown, useInfinite } from "@/shared/ui";
 import { CitizenPage, Thumb } from "./parts";
 import { WorkList } from "./WorkList";
 import s from "./s.module.css";
@@ -27,6 +27,9 @@ export function MarketScreen() {
     return [...items].sort((a, b) => order === "낮은 가격순" ? a.price - b.price : b.price - a.price);
   }
 
+  const goodsList = sorted(goods);
+  const [shownGoods, moreGoods] = useInfinite(goodsList.length, 6, order, "card");
+
   return (
     <CitizenPage title="구매" tab="구매">
       <div className={s.marketTools}>
@@ -44,7 +47,7 @@ export function MarketScreen() {
         <>
           <p className={`${s.notice} ${s.lines}`}>{"골목 테마로 만든 굿즈 작가 상품을 온라인으로 팝니다.\n참여 가게에서 일정 금액 이상 사면 뽑기로도 받습니다."}</p>
           <ul className={s.goodsGrid}>
-            {sorted(goods).map((g) => (
+            {goodsList.slice(0, shownGoods).map((g) => (
               <li key={g.id}>
                 <Link href={`/s/market/${g.id}`} className={s.goodsCard}>
                   <Thumb src={g.image} alt="" />
@@ -55,6 +58,7 @@ export function MarketScreen() {
               </li>
             ))}
           </ul>
+          {moreGoods}
         </>
       ) : (
         <WorkList items={sorted(works)} saleOnly />

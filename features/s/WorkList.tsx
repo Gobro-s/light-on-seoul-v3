@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { alleyById, artistById, trackLabel, won, works, type Work } from "@/entities/bonseon/data";
-import { Button, Icon, TextField } from "@/shared/ui";
+import { Icon, TextField, useInfinite } from "@/shared/ui";
 import { AlleyChips, Thumb } from "./parts";
 import { useHash } from "./store";
 import s from "./s.module.css";
 
-const PAGE = 5;
+const PAGE = 10;
 
 /** 작품 314점을 골목 고르기·검색으로 좁혀 보는 목록. saleOnly면 판매 중인 작품만 */
 export function WorkList({ items = works, saleOnly = false }: { items?: readonly Work[]; saleOnly?: boolean }) {
@@ -16,7 +16,6 @@ export function WorkList({ items = works, saleOnly = false }: { items?: readonly
   const [picked, setPicked] = useState<string | null>(null);
   const alley = picked ?? (alleyById(hash) ? hash : "all");
   const [query, setQuery] = useState("");
-  const [shown, setShown] = useState(PAGE);
   const q = query.trim();
 
   const list = items.filter((w) => {
@@ -24,6 +23,7 @@ export function WorkList({ items = works, saleOnly = false }: { items?: readonly
     if (saleOnly && w.price === 0) return false;
     return !q || w.title.includes(q) || (artistById(w.artistId)?.name.includes(q) ?? false);
   });
+  const [shown, more] = useInfinite(list.length, PAGE, `${alley}|${q}`);
 
   return (
     <>
@@ -34,19 +34,13 @@ export function WorkList({ items = works, saleOnly = false }: { items?: readonly
             hint="예: 가로등"
             type="search"
             value={query}
-            onChange={(e) => {
-              setQuery(e.target.value);
-              setShown(PAGE);
-            }}
+            onChange={(e) => setQuery(e.target.value)}
           />
           <span className={s.searchIcon}><Icon name="검색" /></span>
         </div>
         <AlleyChips
           value={alley}
-          onChange={(id) => {
-            setPicked(id);
-            setShown(PAGE);
-          }}
+          onChange={setPicked}
         />
       </div>
       <p className={s.caption} aria-live="polite">
@@ -76,11 +70,7 @@ export function WorkList({ items = works, saleOnly = false }: { items?: readonly
           })}
         </ul>
       )}
-      {list.length > shown && (
-        <Button mode="outlined" full onClick={() => setShown((count) => count + PAGE)}>
-          더 보기
-        </Button>
-      )}
+      {more}
     </>
   );
 }
