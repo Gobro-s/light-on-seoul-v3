@@ -57,8 +57,8 @@
 .workLayout { display: flex; flex-direction: column; gap: 16px; }
 .workArt, .workInfo { display: flex; flex-direction: column; gap: 16px; }
 .gobo { display: flex; flex-direction: column; gap: 8px; margin: 0; }
-.goboStage { display: grid; place-items: center; aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--surface-dark); }
-.goboLight { display: block; width: 66%; max-width: 320px; }
+.original { background: var(--bg-1); border: 1px solid var(--line-1); }
+.original img { object-fit: contain; }
 .gobo figcaption { font: var(--text-caption); color: var(--font-3); }
 .artist .caption, .rowText > span, .rowText b { text-wrap: balance; }
 .artist { display: flex; align-items: center; gap: 12px; }

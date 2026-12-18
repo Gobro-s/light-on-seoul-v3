@@ -40,15 +40,11 @@ export function WorkScreen({ view }: { view: QrView }) {
   }
 
   return (
-    <CitizenPage title="바닥 작품" tab="작품">
+    <CitizenPage title="작품 상세" tab="작품">
       <div className={s.workLayout}>
         <div className={s.workArt}>
           <figure className={s.gobo}>
-            <span className={s.goboStage}>
-              <span className={s.goboLight}>
-                <Thumb src={work.image} alt={`${work.title}, ${artist.name}`} round priority />
-              </span>
-            </span>
+            <Thumb src={work.image} alt={`${work.title}, ${artist.name}`} original priority />
             <figcaption>
               {alley.name}
               <ShowTime slot={work.slot} />
@@ -187,7 +183,7 @@ export function WorkScreen({ view }: { view: QrView }) {
         <div className={s.strip}>
           {[...neighbors, ...more].map((w) => (
             <Link key={w.id} href={`/s/${w.id}?from=app`} className={s.tile}>
-              <Thumb src={w.image} />
+              <Thumb src={w.image} original />
               <b>{w.title}</b>
               <span>{w.artistName}</span>
             </Link>

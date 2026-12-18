@@ -58,7 +58,7 @@ export function WorkList({ saleOnly = false }: { saleOnly?: boolean }) {
             return (
               <li key={w.id}>
                 <Link href={`/s/${w.id}?from=app`} className={s.row}>
-                  <Thumb src={w.image} size={72} />
+                  <Thumb src={w.image} size={72} original={!saleOnly} />
                   <span className={s.rowText}>
                     <b>{w.title}</b>
                     <span>
