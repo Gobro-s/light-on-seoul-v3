@@ -18,7 +18,6 @@ export function Choice({ on, onClick, title, lines }: { on: boolean; onClick: ()
         <b>{title}</b>
         {lines.map((l) => <span key={l}>{l}</span>)}
       </span>
-      <span className={s.check}><Icon name="완료" size={16} /></span>
     </button>
   );
 }
@@ -32,10 +31,10 @@ export function Row({ k, v }: { k: string; v: string }) {
   );
 }
 
-export function Notice({ icon = "완료", children }: { icon?: IconName; children: ReactNode }) {
+export function Notice({ icon, children }: { icon?: IconName; children: ReactNode }) {
   return (
     <div className={`${look.notice} ${s.notice}`} role="status">
-      <Icon name={icon} size={20} />
+      {icon && <Icon name={icon} size={20} />}
       <div>{children}</div>
     </div>
   );
