@@ -1,42 +1,66 @@
 /* 운영사 웹 화면. 값은 tokens.css 변수만. 면 구분은 흰 카드와 회색 바탕의 명도 차이, 그림자 없음 */
-.page { display: grid; gap: 16px; min-width: 0; word-break: keep-all; overflow-wrap: break-word; }
-.card { min-width: 0; padding: 24px; border-radius: var(--radius); background: var(--bg-1); }
+.page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--card-gap); min-width: 0; }
+.card { min-width: 0; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
 .cardHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 16px; }
 .cardHead h2 { margin: 0; font: var(--text-title); }
-.cardHead p, .note { margin: 0; font: var(--text-caption); color: var(--font-3); }
+.cardHead p, .note { text-wrap: balance; margin: 0; font: var(--text-caption); color: var(--font-3); }
 .link { font: var(--text-body-bold); color: var(--primary-3); text-decoration: none; white-space: nowrap; }
 .link:hover { text-decoration: underline; }
 
 /* 숫자 칸 */
 .kpis { display: grid; grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 16px; }
-.kpi { display: grid; align-content: start; gap: 4px; min-width: 0; padding: 20px 24px; border-radius: var(--radius); background: var(--bg-1); color: inherit; text-decoration: none; }
+.kpi { display: grid; align-content: start; gap: 4px; min-width: 0; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); color: inherit; text-decoration: none; }
 a.kpi:hover { background: var(--primary-1); }
 .kpi > span { font: var(--text-body); color: var(--font-3); }
-.kpi > b { font: 700 28px/1.3 var(--font); font-variant-numeric: tabular-nums; }
-.kpi > small { font: var(--text-caption); color: var(--font-3); }
+.kpi > b { font: var(--text-headline); color: var(--font-1); font-variant-numeric: tabular-nums; }
+.kpi > small { text-wrap: balance; font: var(--text-caption); color: var(--font-4); }
 
-.two { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.two { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr); gap: 16px; align-items: start; }
 .side { position: sticky; top: 16px; }
 
 /* 표: 숫자 비교에만 */
-.tableWrap { overflow-x: auto; }
-.table { width: 100%; min-width: 600px; border-collapse: collapse; font: var(--text-body); }
-.table th { padding: 10px 12px; background: var(--bg-2); color: var(--font-3); font: var(--text-caption-bold); text-align: left; white-space: nowrap; }
+.tableWrap { container-type: inline-size; }
+.table { width: 100%; border-collapse: collapse; font: var(--text-body); }
+.table th { padding: 10px 8px; background: var(--bg-2); color: var(--font-3); font: var(--text-caption-bold); text-align: left; white-space: nowrap; }
 .table th:first-child { border-radius: 8px 0 0 8px; }
 .table th:last-child { border-radius: 0 8px 8px 0; }
-.table td { padding: 12px; border-bottom: 1px solid var(--line-1); vertical-align: middle; }
-.table tfoot td { border-bottom: 0; font: var(--text-body-bold); }
+.table td { padding: 14px 8px; vertical-align: middle; text-wrap: balance; }
+.table tbody tr:nth-child(even) { background: var(--fill); }
+.table tfoot td { background: var(--sub-normal); font: var(--text-body-bold); }
 .table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table .nowrap { white-space: nowrap; }
-.sub { display: block; font: var(--text-caption); color: var(--font-3); }
+.table .barCell { min-width: 0; }
+.sub { display: block; text-wrap: balance; font: var(--text-caption); color: var(--font-3); }
 .strong { font: var(--text-body-bold); }
+
+/* 머리와 각 행을 같은 격자로 접어 열 순서와 모든 값을 유지한다. */
+@container (max-width: 620px) {
+  .table, .table thead, .table tbody, .table tfoot { display: block; }
+  .table tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center; gap: 8px 12px; padding: 12px; border-radius: var(--radius);
+  }
+  .table thead { background: var(--sub-normal); border-radius: var(--radius); }
+  .table tr > :is(th, td) { padding: 0; min-width: 0; background: none; white-space: normal; text-align: left; text-wrap: balance; }
+  .table tr > :nth-child(even) { text-align: right; }
+  .table tr > :nth-child(odd):last-child { grid-column: 1 / -1; }
+  .table .bar { min-width: 0; }
+  .table .checkCell { margin: 0; }
+  .table tr > :nth-child(even) .tags { justify-content: flex-end; }
+  .table .barCell { justify-content: flex-end; }
+  .table tfoot { background: var(--sub-normal); border-radius: var(--radius); }
+}
+@container (min-width: 480px) and (max-width: 620px) {
+  .table tr:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .table tr:has(> :nth-child(6):last-child) > * { text-align: left; }
+}
 
 /* 거르기 줄 */
 .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; }
 .filters > .grow { flex: 1 1 240px; min-width: 0; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chips button { white-space: nowrap; }
-.count { color: var(--font-3); font-size: 13px; }
+.count { color: var(--font-3); font: var(--text-caption); }
 [aria-pressed="true"] .count { color: inherit; }
 
 /* 막대: 보라 막대 + 옅은 바탕 막대 */
@@ -48,34 +72,37 @@ a.kpi:hover { background: var(--primary-1); }
 /* 목록 줄 */
 .rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .row { display: flex; align-items: center; gap: 12px 16px; min-height: 56px; padding: 12px 16px; border-radius: var(--radius); background: var(--bg-2); }
-.row > .grow { flex: 1; min-width: 0; }
+.row > .grow { flex: 1 1 160px; min-width: 0; }
 .rank { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: var(--pill); background: var(--primary-1); color: var(--primary-3); font: var(--text-caption-bold); }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tags { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .more { display: flex; justify-content: center; margin-top: 16px; }
 
 /* 정보 목록 */
 .facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 20px; margin: 0; }
 .facts dt { color: var(--font-3); white-space: nowrap; }
 .facts dd { margin: 0; }
-.box { padding: 16px 20px; border-radius: var(--radius); background: var(--primary-1); }
+.box { padding: var(--card-padding); border-radius: var(--radius); background: var(--primary-1); }
 .box > b { display: block; margin-bottom: 4px; color: var(--primary-4); font: var(--text-subtitle); }
 .box p { margin: 0; }
-.grayBox { padding: 16px 20px; border-radius: var(--radius); background: var(--bg-2); }
+.grayBox { padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-2); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .check { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
 
+@media (max-width: 1359px) {
+  .two:has(.tableWrap) { grid-template-columns: minmax(0, 1fr); }
+  .two:has(.tableWrap) .side { position: static; }
+}
 @media (max-width: 1199px) {
   .two { grid-template-columns: minmax(0, 1fr); }
   .side { position: static; }
-}
-@media (max-width: 1023px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpis > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (max-width: 599px) {
-  .card { padding: 20px 16px; }
-  .kpi { padding: 16px; }
-  .kpi > b { font-size: 22px; }
+  .kpis { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .kpi { grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 8px; }
+  .kpi > b { font: var(--text-lead); }
+  .kpi > small { grid-column: 1 / -1; }
   .row { flex-wrap: wrap; }
   .facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .facts dd { margin-bottom: 10px; }
@@ -106,7 +133,7 @@ a.kpi:hover { background: var(--primary-1); }
 .slotNo { flex: 0 0 16px; color: var(--font-4); font: var(--text-caption-bold); text-align: center; }
 .thumb { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
 .thumbGuide { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 6px; background: var(--primary-1); color: var(--primary-3); }
-.ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ellipsis { text-wrap: balance; }
 
 .checkCell { display: grid; place-items: center; width: 44px; height: 44px; margin: -12px 0; cursor: pointer; }
 .checkCell input { width: 20px; height: 20px; accent-color: var(--primary-3); cursor: pointer; }
