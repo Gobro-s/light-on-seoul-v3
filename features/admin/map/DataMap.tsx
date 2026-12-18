@@ -10,6 +10,7 @@ import {
 } from "@/entities/bonseon/publicData";
 import { osmLayer, osmSource } from "@/features/admin/common/AlleyMap";
 import { pointAlong } from "@/features/admin/common/geo";
+import { authError, clientId, loadMaps, type MapView, type Overlay } from "@/shared/NaverMap";
 import s from "@/features/admin/common/admin.module.css";
 
 /** 켜고 끄는 공공데이터 범주. ids는 그 범주가 켜고 끄는 지도 층 */
@@ -34,7 +35,28 @@ function boundsOf(points: [number, number][]): LngLatBoundsLike {
   const lngs = points.map((p) => p[1]);
   return [[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]];
 }
-const ALL = boundsOf(publicZones.flatMap((z) => z.ring));
+const ALL_POINTS = publicZones.flatMap((z) => z.ring);
+const ALL = boundsOf(ALL_POINTS);
+
+/** 네이버 지도에 올린 것들. 범주별 층과 귀갓길 선(색·굵기를 바꿈) */
+type Naver = {
+  view: MapView;
+  layers: Record<LayerKey, Overlay[]>;
+  routes: { street: string; line: Overlay }[];
+  fit: (points: [number, number][]) => void;
+};
+
+/** 지도 위 HTML 표시: 크기 0 칸 안에서 transform으로 자리를 맞춘다(네이버 표시는 고정 anchor만 받음) */
+function anchored(el: HTMLElement, transform: string) {
+  const wrap = document.createElement("div");
+  wrap.style.cssText = "position:relative;width:0;height:0";
+  el.style.position = "absolute";
+  el.style.left = "0";
+  el.style.top = "0";
+  el.style.transform = transform;
+  wrap.appendChild(el);
+  return wrap;
+}
 
 function valueOf(c: Candidate, by: Criterion) {
   if (by === "night") return `${c.nightStores}곳`;
@@ -56,7 +78,10 @@ export function DataMap() {
   const map = useRef<MlMap | null>(null);
   const pins = useRef(new Map<string, HTMLButtonElement>());
   const badges = useRef(new Map<string, HTMLElement>());
-  const padding = useRef<PaddingOptions>({ top: 40, right: 40, bottom: 40, left: 40 });
+  const padding = useRef<Required<PaddingOptions>>({ top: 40, right: 40, bottom: 40, left: 40 });
+  const naver = useRef<Naver | null>(null);
+  // 네이버 지도가 기본, 키가 없거나 인증·연결이 안 되면 OpenStreetMap
+  const [engine, setEngine] = useState<"naver" | "osm">(clientId ? "naver" : "osm");
   const [ready, setReady] = useState(false);
   const [on, setOn] = useState<Record<LayerKey, boolean>>({ alley: true, market: true, route: true, night: false, safety: false, rank: true });
   const [by, setBy] = useState<Criterion>("total");
@@ -64,6 +89,98 @@ export function DataMap() {
   const ranked = useMemo(() => rankCandidates(by), [by]);
 
   useEffect(() => {
+    if (engine !== "naver") return;
+    let cancelled = false;
+    let view: MapView | undefined;
+    const pinEls = pins.current;
+    const badgeEls = badges.current;
+    const toOsm = () => { if (!cancelled) setEngine("osm"); };
+    window.addEventListener(authError, toOsm);
+    let observer: ResizeObserver | undefined;
+    loadMaps().then((api) => {
+      const host = box.current;
+      if (cancelled || !host) return;
+      const css = getComputedStyle(document.documentElement);
+      const v = (name: string) => css.getPropertyValue(name).trim();
+      const p = panel.current;
+      if (p?.open && getComputedStyle(p).position === "absolute") padding.current.left = p.offsetWidth + 36;
+      const at = ([lat, lng]: [number, number]) => new api.LatLng(lat, lng);
+      const map = new api.Map(host, { center: at(ALL_POINTS[0]), zoom: 15, zoomControl: true, zoomControlOptions: { position: api.Position.TOP_RIGHT }, scrollWheel: false }); // 왼쪽 위는 공공데이터 칸
+      view = map;
+      const fit = (points: [number, number][]) => {
+        const b = new api.LatLngBounds();
+        points.forEach((pt) => b.extend(at(pt)));
+        map.fitBounds(b, padding.current);
+        if (map.getZoom() > 17) map.setZoom(17);
+      };
+      const zone = (kind: "골목상권" | "전통시장", color: string, opacity: number) =>
+        publicZones.filter((z) => z.kind === kind).map((z) => new api.Polygon({
+          map, paths: [z.ring.map(at)], fillColor: color, fillOpacity: opacity, strokeColor: color, strokeWeight: 1.5, strokeOpacity: 0.8, clickable: false,
+        }));
+      const night = publicZones.map((z) => {
+        const r = 4 + (z.nightStores * 18) / 111; // OpenStreetMap 쪽과 같은 크기(0곳 4px ~ 111곳 22px)
+        const dot = document.createElement("span");
+        dot.style.cssText = `display:block;width:${r * 2}px;height:${r * 2}px;border-radius:50%;background:color-mix(in srgb, var(--map-night) 45%, transparent);border:1.5px solid var(--map-night)`;
+        return new api.Marker({ position: at(z.at), clickable: false, icon: { content: dot, anchor: new api.Point(r, r) } });
+      });
+      const round = { strokeLineCap: "round", strokeLineJoin: "round" };
+      const halos = routeSegs.map((sg) => new api.Polyline({ map, path: sg.path.map(at), strokeColor: v("--bg-1"), strokeWeight: 10, ...round }));
+      const routes = routeSegs.map((sg) => {
+        const line = new api.Polyline({ map, path: sg.path.map(at), strokeColor: v("--primary-3"), strokeWeight: 5, clickable: true, ...round });
+        api.Event.addListener(line, "click", () => setPick(flip(sg.street)));
+        return { street: sg.street, line };
+      });
+      const pinsOn: Overlay[] = [];
+      const badgesOn: Overlay[] = [];
+      for (const c of candidates) {
+        const pos = at(midOf(c));
+        const pin = document.createElement("button");
+        pin.type = "button";
+        pin.className = s.rankPin;
+        pin.addEventListener("click", () => setPick(flip(c.street)));
+        pinsOn.push(new api.Marker({ map, position: pos, icon: { content: anchored(pin, "translate(-50%, calc(-100% - 6px))"), anchor: new api.Point(0, 0) } }));
+        pinEls.set(c.street, pin);
+        const badge = document.createElement("span");
+        badge.className = s.safetyTag;
+        badge.textContent = `${c.cctv}·${c.bells ?? "-"}`;
+        badge.setAttribute("aria-label", `${c.street} CCTV ${c.cctv}대, 안심벨 ${c.bells ?? "자료 없음"}`);
+        badgesOn.push(new api.Marker({ map, position: pos, icon: { content: anchored(badge, "translate(-50%, 6px)"), anchor: new api.Point(0, 0) } }));
+        badgeEls.set(c.street, badge);
+      }
+      naver.current = {
+        view: map,
+        layers: {
+          alley: zone("골목상권", v("--map-alley"), 0.16), market: zone("전통시장", v("--map-market"), 0.18),
+          route: [...halos, ...routes.map((r) => r.line)], night, safety: badgesOn, rank: pinsOn,
+        },
+        routes,
+        fit,
+      };
+      fit(ALL_POINTS);
+      observer = new ResizeObserver(() => {
+        if (!host.clientWidth || !host.clientHeight) return;
+        map.setSize(new api.Size(host.clientWidth, host.clientHeight));
+        fit(ALL_POINTS);
+      });
+      observer.observe(host);
+      setReady(true);
+    }).catch(toOsm);
+    return () => {
+      cancelled = true;
+      window.removeEventListener(authError, toOsm);
+      observer?.disconnect();
+      naver.current = null;
+      setReady(false);
+      pinEls.clear();
+      badgeEls.clear();
+      try {
+        view?.destroy(); // 네이버 스크립트가 정리 중 자체 오류를 던질 때가 있다(shared/NaverMap과 같음)
+      } catch {}
+    };
+  }, [engine]);
+
+  useEffect(() => {
+    if (engine !== "osm") return;
     let cancelled = false;
     const pinEls = pins.current;
     const badgeEls = badges.current;
@@ -161,15 +278,22 @@ export function DataMap() {
       cancelled = true;
       map.current?.remove();
       map.current = null;
+      setReady(false);
       pinEls.clear();
       badgeEls.clear();
     };
-  }, []);
+  }, [engine]);
 
   // 범주 켜고 끄기
   useEffect(() => {
+    if (!ready) return;
+    const nv = naver.current;
+    if (nv) {
+      for (const l of LAYERS) for (const o of nv.layers[l.key]) o.setMap(on[l.key] ? nv.view : null);
+      return;
+    }
     const m = map.current;
-    if (!ready || !m) return;
+    if (!m) return;
     for (const l of LAYERS) for (const id of l.ids) m.setLayoutProperty(id, "visibility", on[l.key] ? "visible" : "none");
     for (const el of pins.current.values()) el.style.display = on.rank ? "" : "none";
     for (const el of badges.current.values()) el.style.display = on.safety ? "" : "none";
@@ -178,7 +302,7 @@ export function DataMap() {
   // 우선순위 번호·선 색, 고른 골목 강조
   useEffect(() => {
     const m = map.current;
-    if (!ready || !m) return;
+    if (!ready || !(m || naver.current)) return;
     ranked.forEach((c, i) => {
       const el = pins.current.get(c.street);
       if (!el) return;
@@ -190,10 +314,26 @@ export function DataMap() {
     });
     const css = getComputedStyle(document.documentElement);
     const v = (name: string) => css.getPropertyValue(name).trim();
+    const nv = naver.current;
+    if (nv) {
+      const tier = new Map(ranked.map((c, i) => [c.street, tierOf(i)]));
+      const colors = [v("--primary-5"), v("--primary-3"), v("--primary-2")];
+      for (const { street, line } of nv.routes) {
+        const t = on.rank ? tier.get(street) : undefined;
+        const picked = street === pick;
+        line.setOptions({
+          strokeColor: t ? colors[t - 1] : v("--primary-3"),
+          strokeWeight: pick && picked ? 9 : t ? [7, 5, 4][t - 1] : 5,
+          strokeOpacity: pick && !picked ? 0.35 : 1,
+        });
+      }
+      return;
+    }
     const byTier = (vals: [unknown, unknown, unknown], rest: unknown) =>
       (on.rank ? ["match", ["get", "street"], ...ranked.flatMap((c, i) => [c.street, vals[tierOf(i) - 1]]), rest] : rest) as ExpressionSpecification;
     const width = byTier([7, 5, 4], 5);
     const picked = ["==", ["get", "street"], pick ?? ""] as ExpressionSpecification;
+    if (!m) return;
     m.setPaintProperty("route-line", "line-color", byTier([v("--primary-5"), v("--primary-3"), v("--primary-2")], v("--primary-3")));
     m.setPaintProperty("route-line", "line-width", pick ? ["case", picked, 9, width] : width);
     m.setPaintProperty("route-line", "line-opacity", pick ? ["case", picked, 1, 0.35] : 1);
@@ -202,8 +342,9 @@ export function DataMap() {
   // 고른 골목으로 지도 옮기기
   useEffect(() => {
     const m = map.current;
-    if (!ready || !m) return;
     const c = candidates.find((x) => x.street === pick);
+    if (ready && naver.current) naver.current.fit(c ? c.segs.flatMap((sg) => sg.path) : ALL_POINTS);
+    if (!ready || !m) return;
     m.fitBounds(c ? boundsOf(c.segs.flatMap((sg) => sg.path)) : ALL, { padding: padding.current, maxZoom: 17 });
     const ol = list.current;
     if (c && ol && ol.scrollHeight > ol.clientHeight) ol.querySelector(`[data-street="${c.street}"]`)?.scrollIntoView({ block: "nearest" });
@@ -237,7 +378,7 @@ export function DataMap() {
             </div>
           </details>
           <div className={`${s.mapCard} ${s.dataMapCard}`}>
-            <div ref={box} className={s.map} role="region" aria-label="공공데이터 지도. 번호나 골목 선을 누르면 목록에서 그 골목을 표시합니다" />
+            <div key={engine} ref={box} className={s.map} role="region" aria-label="공공데이터 지도. 번호나 골목 선을 누르면 목록에서 그 골목을 표시합니다" />
           </div>
           <ul className={s.legend}>
             {on.rank && <li><span className={s.legendPin}>1</span>우선순위({label})</li>}
