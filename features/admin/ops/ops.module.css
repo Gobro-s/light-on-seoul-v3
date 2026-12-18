@@ -109,7 +109,7 @@ a.kpi:hover { background: var(--primary-1); }
 }
 
 /* 작은 바탕 칸 */
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 12px; }
 .tile { display: grid; align-content: start; gap: 2px; min-width: 0; padding: 16px; border-radius: var(--radius); background: var(--bg-2); }
 .tile > b { font: var(--text-subtitle); }
 .mini { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; margin: 10px 0 0; font: var(--text-body); }
@@ -124,7 +124,7 @@ a.kpi:hover { background: var(--primary-1); }
 .rowButton:focus-visible { outline: 2px solid var(--primary-3); outline-offset: 2px; }
 
 /* 장비별 배치표 */
-.devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .device { min-width: 0; padding: 12px; border-radius: var(--radius); background: var(--bg-2); }
 .deviceHead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 4px 8px; }
 .slots { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }

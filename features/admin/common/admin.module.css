@@ -163,7 +163,7 @@
 .shopCount small { font: var(--text-small); color: var(--font-3); white-space: nowrap; }
 .shopCount b { font: var(--text-title); font-variant-numeric: tabular-nums; }
 
-.devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.devices { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .device { display: grid; gap: 12px; align-content: start; padding: var(--card-padding); border-radius: var(--radius); background: var(--bg-1); }
 .deviceHead { display: flex; align-items: baseline; justify-content: space-between; }
 .deviceHead b { font: var(--text-body-bold); }
@@ -238,7 +238,7 @@
 .filterRow { display: grid; grid-template-columns: 48px minmax(0, 1fr); align-items: center; gap: 12px; }
 .filterLabel { font: var(--text-body-bold); color: var(--font-2); }
 .search { max-width: 360px; }
-.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .person {
   position: relative; display: grid; gap: 4px; min-height: 100%; padding: 16px 44px 16px 20px; border-radius: var(--radius);
   background: var(--bg-1); color: var(--font-1); text-decoration: none;
