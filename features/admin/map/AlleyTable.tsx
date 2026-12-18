@@ -92,6 +92,10 @@ export function AlleyTable() {
             <span>장비 칸 수에서 마지막 장비의 두 칸(테마 안내, QR 안내)을 뺀 수</span>
           </li>
           <li>
+            <b>전시 작가</b>
+            <span>장비 1대에 작가 1명, 작품 {SLOTS_PER_DEVICE}점(마지막 장비는 2점)</span>
+          </li>
+          <li>
             <b>작가 갈래</b>
             <span>
               예비작가 {PREP_SHARE * 100}% · 청년작가 {100 - PREP_SHARE * 100}%

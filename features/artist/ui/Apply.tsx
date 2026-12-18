@@ -6,8 +6,12 @@ import { Button, Chip, Icon, Stepper, Tag, TextField } from "@/shared/ui";
 import {
   alleyById,
   alleys,
+  devicesOf,
   feeDue,
+  feeUnit,
   nextQuarter,
+  ROTATE_MIN,
+  SLOTS_PER_DEVICE,
   split,
   trackLabel,
   won,
@@ -24,6 +28,8 @@ import s from "../artist.module.css";
 const exhibitSteps = ["골목", "갈래", "자격", "작품", "참가비"] as const;
 const goodsSteps = ["상품", "참가비"] as const;
 const sampleImage = "/demo/art-1.jpg";
+/** 작품 칸마다 다른 예시 그림(public/s/art) */
+const sampleArt = (k: number) => `/s/art/${String(k + 1).padStart(2, "0")}.jpg`;
 const payNote = "시연용 결제입니다. 실제 결제나 카드 정보 입력은 없습니다.";
 
 const trackText: Record<Track, string> = {
@@ -68,6 +74,8 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
   const [solo, setSolo] = useState<Solo | "">(artist?.kind === "exhibit" ? "0" : "");
   const [proofs, setProofs] = useState<string[]>([]);
   const [image, setImage] = useState("");
+  /** 전시 작가: 조명 1대에 올릴 작품 4점 */
+  const [pieces, setPieces] = useState(() => Array.from({ length: SLOTS_PER_DEVICE }, () => ({ image: "", title: "" })));
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [price, setPrice] = useState("");
@@ -103,12 +111,16 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
 
   const canNext = goodsMode
     ? [!!image && !!title && priceN > 0 && Number(qty) > 0, true][step]
-    : [!!alleyId, !!track, check.ok && (!!artist || (!!name.trim() && !!phone.trim())), !!image && !!title, true][step];
+    : [!!alleyId, !!track, check.ok && (!!artist || (!!name.trim() && !!phone.trim())), pieces.every((p) => !!p.image && !!p.title.trim()), true][step];
 
-  function pickFile(e: ChangeEvent<HTMLInputElement>, to: "image" | "proof") {
+  const setPiece = (k: number, v: Partial<(typeof pieces)[number]>) => setPieces((ps) => ps.map((p, i) => (i === k ? { ...p, ...v } : p)));
+
+  /** to: 상품 사진 "image", 증빙 "proof", 작품 칸 번호 */
+  function pickFile(e: ChangeEvent<HTMLInputElement>, to: "image" | "proof" | number) {
     const files = Array.from(e.target.files ?? []);
     if (!files.length) return;
-    if (to === "image") setImage(URL.createObjectURL(files[0]));
+    if (typeof to === "number") setPiece(to, { image: URL.createObjectURL(files[0]) });
+    else if (to === "image") setImage(URL.createObjectURL(files[0]));
     else setProofs((p) => [...p, ...files.map((f) => f.name)]);
     e.target.value = "";
   }
@@ -131,7 +143,8 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
           firstShow: shown ? firstShow : undefined,
           soloShows: solo === "2+" ? 2 : Number(solo),
           proof: proofs.length ? `파일 ${proofs.length}개(시연에서는 보내지 않음)` : "",
-          title,
+          title: goodsMode ? title : pieces[0].title.trim(),
+          works: goodsMode ? undefined : pieces.map((p) => ({ title: p.title.trim() })),
           description: desc,
           price: priceN,
           fee,
@@ -155,7 +168,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
         <dl className={s.rows}>
           {!goodsMode && <Row k="골목" v={alley ? alley.name : "고르기 전"} />}
           {!goodsMode && <Row k="갈래" v={track ? trackLabel[track] : "고르기 전"} />}
-          <Row k={goodsMode ? "상품" : "작품"} v={title || "올리기 전"} />
+          <Row k={goodsMode ? "상품" : "작품"} v={goodsMode ? title || "올리기 전" : `${pieces.filter((p) => p.image && p.title.trim()).length}/${SLOTS_PER_DEVICE}점`} />
           {priceN > 0 && <Row k="판매가" v={won(priceN)} />}
           <Row k="참가비" v={goodsMode || track ? won(fee) : "갈래를 고르면 나옵니다"} />
         </dl>
@@ -197,7 +210,7 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
             <div className={s.choices}>
               {alleys.map((a) => (
                 <Choice key={a.id} on={alleyId === a.id} onClick={() => setAlleyId(a.id)} title={a.name}
-                  lines={[`테마 「${themeOf(a, live)}」`, `${a.dong} · ${a.route} · ${a.lengthM}m · 작품 ${worksPerAlley(a.id)}점`]} />
+                  lines={[`테마 「${themeOf(a, live)}」`, `${a.dong} · ${a.route} · ${a.lengthM}m · 작가 ${devicesOf(a.id).length}명 · 작품 ${worksPerAlley(a.id)}점`]} />
               ))}
             </div>
           </Section>
@@ -270,37 +283,57 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
         )}
 
         {((!goodsMode && step === 3) || (goodsMode && step === 0)) && (
-          <Section title={goodsMode ? "상품을 올립니다" : "작품을 올립니다"}>
-            <div className={s.media}>
-              {image ? (
-                goodsMode ? (
-                  <Image className={s.thumb} src={image} alt="고른 상품 사진" width={400} height={300} unoptimized />
-                ) : (
-                  <figure className={s.floor}>
-                    <Image src={image} alt="고른 작품 미리보기" width={240} height={240} unoptimized />
-                    <figcaption>바닥에 비친 모습(둥근 고보 조명)</figcaption>
-                  </figure>
-                )
-              ) : (
-                <div className={`${s.card} ${s.muted}`}>{goodsMode ? "상품 사진" : "작품 파일"}을 고르면 미리보기가 나옵니다.</div>
-              )}
-              <div className={s.col}>
-                <div className={s.pair}>
-                  <label className={s.fileBtn}>
-                    <Button mode="outlined" full tabIndex={-1} aria-hidden><Icon name="더하기" size={20} />파일 고르기</Button>
-                    <input type="file" accept="image/*" aria-label={goodsMode ? "상품 사진 고르기" : "작품 파일 고르기"} onChange={(e) => pickFile(e, "image")} />
-                  </label>
-                  <Button mode="tonal" full onClick={() => setImage(sampleImage)}>예시 그림 쓰기</Button>
+          <Section title={goodsMode ? "상품을 올립니다" : `작품 ${SLOTS_PER_DEVICE}점을 올립니다`}>
+            {goodsMode ? (
+              <>
+                <div className={s.media}>
+                  {image ? (
+                    <Image className={s.thumb} src={image} alt="고른 상품 사진" width={400} height={300} unoptimized />
+                  ) : (
+                    <div className={`${s.card} ${s.muted}`}>상품 사진을 고르면 미리보기가 나옵니다.</div>
+                  )}
+                  <div className={s.col}>
+                    <div className={s.pair}>
+                      <label className={s.fileBtn}>
+                        <Button mode="outlined" full tabIndex={-1} aria-hidden><Icon name="더하기" size={20} />파일 고르기</Button>
+                        <input type="file" accept="image/*" aria-label="상품 사진 고르기" onChange={(e) => pickFile(e, "image")} />
+                      </label>
+                      <Button mode="tonal" full onClick={() => setImage(sampleImage)}>예시 그림 쓰기</Button>
+                    </div>
+                    <p className={s.small}>사진 1장, 정면이 보이게 올립니다.</p>
+                  </div>
                 </div>
-                <p className={s.small}>{goodsMode ? "사진 1장, 정면이 보이게 올립니다." : "고보판으로 만들어 바닥에 비춥니다. 가는 선은 뭉개질 수 있습니다."}</p>
-              </div>
-            </div>
-            <TextField label={goodsMode ? "상품 이름" : "작품 제목"} hint={goodsMode ? "예: 골목 불빛 아크릴 키링" : "예: 방학천의 불빛"} value={title} onChange={(e) => setTitle(e.target.value)} />
+                <TextField label="상품 이름" hint="예: 골목 불빛 아크릴 키링" value={title} onChange={(e) => setTitle(e.target.value)} />
+              </>
+            ) : (
+              <>
+                <p className={s.small}>작가 1명이 조명 1대를 맡아 작품 {SLOTS_PER_DEVICE}점을 {ROTATE_MIN}분마다 바꿔 비춥니다. 고보판으로 만들어 바닥에 비추니 가는 선은 뭉개질 수 있습니다.</p>
+                <ol className={s.pieces}>
+                  {pieces.map((p, k) => (
+                    <li key={k} className={s.piece}>
+                      {p.image ? (
+                        <figure className={`${s.floor} ${s.pieceView}`}>
+                          <Image src={p.image} alt={`${k + 1}번 작품 미리보기`} width={160} height={160} unoptimized />
+                        </figure>
+                      ) : (
+                        <div className={`${s.floor} ${s.pieceView}`}>{k + 1}번 작품</div>
+                      )}
+                      <label className={s.fileBtn}>
+                        <Button mode="outlined" full tabIndex={-1} aria-hidden><Icon name="더하기" size={20} />파일 고르기</Button>
+                        <input type="file" accept="image/*" aria-label={`${k + 1}번 작품 파일 고르기`} onChange={(e) => pickFile(e, k)} />
+                      </label>
+                      <TextField label={`${k + 1}번 작품 제목`} hint={k ? undefined : "예: 방학천의 불빛"} value={p.title} onChange={(e) => setPiece(k, { title: e.target.value })} />
+                    </li>
+                  ))}
+                </ol>
+                <Button mode="tonal" onClick={() => setPieces((ps) => ps.map((p, k) => ({ ...p, image: p.image || sampleArt(k) })))}>예시 그림 쓰기</Button>
+              </>
+            )}
             <div className={s.fieldset}>
               <label className={s.label} htmlFor="apply-desc">설명<span className={s.hint}>예: 귀갓길 가로등 아래 고양이를 그렸습니다</span></label>
               <textarea id="apply-desc" className={s.textarea} value={desc} onChange={(e) => setDesc(e.target.value)} />
             </div>
-            <TextField label="판매가(원)" hint={goodsMode ? "예: 9000" : "예: 120000, 팔지 않으면 0"} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} />
+            <TextField label={goodsMode ? "판매가(원)" : "작품 1점 판매가(원)"} hint={goodsMode ? "예: 9000" : "예: 120000, 팔지 않으면 0"} inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} />
             {goodsMode && (
               <TextField label="만들 수 있는 수량(개)" hint="예: 50" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/\D/g, ""))} />
             )}
@@ -314,12 +347,12 @@ function ApplyFlow({ artist, live }: { artist: Artist | null; live: LiveState | 
           <Section title={fee ? "참가비를 냅니다" : "참가비를 확인합니다"}>
             <div className={`${s.card} ${s.accent}`}>
               <dl className={s.rows}>
-                <Row k={`${nextQuarter.label} · 1점`} v={won(fee)} />
+                <Row k={`${nextQuarter.label} · ${feeUnit[goodsMode ? "goods" : "exhibit"]}`} v={won(fee)} />
               </dl>
               <p className={s.body}>
                 {fee === 0
-                  ? "예비작가는 첫 참여 분기 참가비가 면제입니다. 다음 분기부터 1점에 5만 원을 냅니다."
-                  : "작품·상품 1점에 분기마다 5만 원입니다. 신청하고 오지 않는 일을 막기 위한 참여 약속입니다."}
+                  ? `예비작가는 첫 참여 분기 참가비가 면제입니다. 다음 분기부터 ${feeUnit.exhibit}에 5만 원을 냅니다.`
+                  : `${feeUnit[goodsMode ? "goods" : "exhibit"]}에 분기마다 5만 원입니다. 신청하고 오지 않는 일을 막기 위한 참여 약속입니다.`}
               </p>
             </div>
             {fee > 0 && <Notice icon="정산">{payNote}</Notice>}
@@ -356,7 +389,7 @@ function Done({ app, artist }: { app: LiveApplication; artist: Artist | null }) 
           <dl className={s.rows}>
             {alley && <Row k="골목" v={alley.name} />}
             {app.claimedTrack && <Row k="갈래" v={trackLabel[app.claimedTrack]} />}
-            <Row k={app.kind === "goods" ? "상품" : "작품"} v={app.title} />
+            <Row k={app.kind === "goods" ? "상품" : "작품"} v={app.works?.length ? app.works.map((w) => `「${w.title}」`).join(", ") : app.title} />
             <Row k="낸 참가비" v={won(app.fee)} />
             <Row k={app.kind === "goods" ? "판매 시작" : "전시 시작"} v={nextQuarter.start} />
           </dl>

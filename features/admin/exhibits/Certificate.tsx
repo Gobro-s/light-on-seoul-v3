@@ -1,6 +1,6 @@
 "use client";
 
-import { alleyById, artistById, devices, district, quarter, trackLabel, works } from "@/entities/bonseon/data";
+import { alleyById, artistById, artistWorks, devices, district, quarter, trackLabel } from "@/entities/bonseon/data";
 import { themeOf, useLive } from "@/shared/demo/live";
 import { Button } from "@/shared/ui";
 import s from "@/features/admin/common/admin.module.css";
@@ -9,10 +9,10 @@ import s from "@/features/admin/common/admin.module.css";
 export function Certificate({ artistId }: { artistId: string }) {
   const live = useLive();
   const artist = artistById(artistId)!;
-  const work = works.find((w) => w.artistId === artistId)!;
-  const alley = alleyById(work.alleyId)!;
-  const device = devices.find((d) => d.id === work.deviceId)!;
-  const solo = live?.soloPicks.includes(work.id);
+  const mine = artistWorks(artistId);
+  const alley = alleyById(artist.alleyId!)!;
+  const device = devices.find((d) => d.id === mine[0].deviceId)!;
+  const solo = live?.soloPicks.includes(artistId);
   const prep = artist.track === "prep";
 
   return (
@@ -36,9 +36,9 @@ export function Certificate({ artistId }: { artistId: string }) {
         <div>
           <dt>작품</dt>
           <dd>
-            「{work.title}」
+            {mine.map((w) => `「${w.title}」`).join(" ")}
             <small>
-              {work.medium} · {work.edition}
+              {mine[0].medium} · {mine.length}점
             </small>
           </dd>
         </div>
@@ -47,7 +47,7 @@ export function Certificate({ artistId }: { artistId: string }) {
           <dd>
             {district} {alley.name}
             <small>
-              {alley.route} 구간 바닥 · 장비 {device.no}번 {work.slot}번 칸 · 테마 「{themeOf(alley, live)}」
+              {alley.route} 구간 바닥 · 장비 {device.no}번 · 테마 「{themeOf(alley, live)}」
             </small>
           </dd>
         </div>

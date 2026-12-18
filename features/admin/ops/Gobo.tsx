@@ -22,6 +22,9 @@ function stepText(step: number, plates: number, devices: number) {
   ][step];
 }
 
+/** 장비를 맡은 작가 이름(장비 1대 = 작가 1명) */
+const crewOf = (deviceId: string) => artistById(works.find((w) => w.deviceId === deviceId)!.artistId)?.name;
+
 export function Gobo() {
   const { live } = useOpsLive();
   const [alleyId, setAlleyId] = useState(alleys[0].id);
@@ -79,14 +82,14 @@ export function Gobo() {
       <section className={s.card}>
         <div className={s.cardHead}>
           <h2>장비별 배치표</h2>
-          <p>장비 {list.length}대 × {SLOTS_PER_DEVICE}칸</p>
+          <p>장비 {list.length}대 × {SLOTS_PER_DEVICE}칸, 장비마다 작가 1명</p>
         </div>
         <ol className={s.devices}>
           {list.map((d) => (
             <li key={d.id} className={s.device}>
               <div className={s.deviceHead}>
                 <b>장비 {String(d.no).padStart(2, "0")}</b>
-                <span className={s.sub}>{d.positionM}m 지점</span>
+                <span className={s.sub}>{crewOf(d.id)} · {d.positionM}m 지점</span>
               </div>
               <ol className={s.slots}>
                 {Array.from({ length: SLOTS_PER_DEVICE }, (_, i) => i + 1).map((slot) => {
@@ -102,7 +105,7 @@ export function Gobo() {
                       )}
                       <span className={s.grow}>
                         <span className={s.ellipsis}>{work?.title ?? guide?.title ?? "빈 칸"}</span>
-                        <span className={`${s.sub} ${s.ellipsis}`}>{work ? artistById(work.artistId)?.name : guide && slideText(guide, live)}</span>
+                        {!work && guide && <span className={`${s.sub} ${s.ellipsis}`}>{slideText(guide, live)}</span>}
                       </span>
                     </li>
                   );

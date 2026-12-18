@@ -38,14 +38,16 @@ export function Home() {
 }
 
 function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null }) {
-  const work = myWorks(artist)[0];
-  const alley = alleyById(work.alleyId)!;
-  const device = devices.find((d) => d.id === work.deviceId)!;
+  const mine = myWorks(artist);
+  const alley = alleyById(artist.alleyId!)!;
+  const device = devices.find((d) => d.id === mine[0].deviceId)!;
   const line = devicesOf(alley.id);
   const scans = live?.scans ?? {};
-  const rank = live ? rankOf(work, scans) : null;
-  const picked = live?.soloPicks.includes(work.id);
-  const sales = salesOf(work.id, live);
+  const myScans = mine.reduce((sum, w) => sum + (scans[w.id] ?? 0), 0);
+  const rank = live ? rankOf(artist, scans) : null;
+  const picked = live?.soloPicks.includes(artist.id);
+  const sales = mine.map((w) => salesOf(w.id, live)).reduce((a, b) => ({ qty: a.qty + b.qty, amount: a.amount + b.amount }), { qty: 0, amount: 0 });
+  const onSale = mine.filter((w) => w.price).length;
 
   return (
     <div className={s.cols}>
@@ -63,11 +65,14 @@ function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null 
           </div>
           <div className={s.lineEnds}><span>0m</span><span>{alley.lengthM}m</span></div>
           <dl className={s.rows}>
-            <Row k="내 자리" v={`장비 ${device.no}번 · ${work.slot}번 칸`} />
+            <Row k="내 자리" v={`장비 ${device.no}번`} />
             <Row k="골목 시작에서" v={`${device.positionM}m`} />
-            <Row k="작품" v={`「${work.title}」`} />
+            <Row k="작품" v={`${mine.length}점`} />
           </dl>
-          <p className={s.muted}>장비 1대에 고보판 {SLOTS_PER_DEVICE}장이 {ROTATE_MIN}분마다 바뀌며 비춥니다.</p>
+          <p className={s.muted}>
+            장비 1대를 혼자 씁니다. 내 작품 {mine.length}점이 {ROTATE_MIN}분마다 바뀌며 비춥니다.
+            {mine.length < SLOTS_PER_DEVICE && " 남은 칸은 골목 테마와 QR 안내입니다."}
+          </p>
         </section>
 
         <section className={s.card} aria-label="QR 스캔">
@@ -76,12 +81,10 @@ function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null 
             <Link className={s.link} href="/artist/works">작품 보기</Link>
           </div>
           <div className={s.stats}>
-            <Stat k="이번 분기" v={live ? `${scans[work.id].toLocaleString("ko-KR")}회` : "…"} />
-            <Stat k="장비 안 순위" v={rank ? `${rank.deviceRank}위 / ${rank.deviceSize}점` : "…"} />
-            <Stat k="골목 안 순위" v={rank ? `${rank.alleyRank}위 / ${rank.alleySize}점` : "…"} />
-            <Stat k="장비 평균 대비" v={rank ? `${rank.index.toFixed(2)}배` : "…"} />
+            <Stat k="이번 분기" v={live ? `${myScans.toLocaleString("ko-KR")}회` : "…"} />
+            <Stat k="골목 안 순위" v={rank ? `${rank.alleyRank}위 / ${rank.alleySize}명` : "…"} />
           </div>
-          <p className={s.muted}>같은 폰은 작품당 하루 1회만 셉니다. 자리마다 지나는 사람이 달라 장비 평균 대비 비율로 순위를 매깁니다.</p>
+          <p className={s.muted}>같은 폰은 작품당 하루 1회만 셉니다.</p>
         </section>
       </div>
 
@@ -104,7 +107,7 @@ function ExhibitHome({ artist, live }: { artist: Artist; live: LiveState | null 
             <Link className={s.link} href="/artist/settle">정산 보기</Link>
           </div>
           <dl className={s.rows}>
-            <Row k="판매가" v={work.price ? won(work.price) : "판매하지 않음"} />
+            <Row k="판매 중" v={onSale ? `${onSale}점` : "판매하지 않음"} />
             <Row k="팔린 수" v={`${sales.qty}점`} />
             <Row k="판매액" v={won(sales.amount)} />
           </dl>

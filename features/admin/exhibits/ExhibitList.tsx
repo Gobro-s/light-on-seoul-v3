@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { alleys, artists, devices, quarter, trackLabel, works, type Track } from "@/entities/bonseon/data";
+import { alleys, artists, artistWorks, devices, quarter, trackLabel, type Track } from "@/entities/bonseon/data";
 import { useLive } from "@/shared/demo/live";
 import { Button, Chip, Icon, Tag, TextField } from "@/shared/ui";
 import s from "@/features/admin/common/admin.module.css";
@@ -11,8 +11,8 @@ const PAGE = 48;
 const rows = artists
   .filter((a) => a.kind === "exhibit")
   .map((a) => {
-    const work = works.find((w) => w.artistId === a.id)!;
-    return { artist: a, work, alley: alleys.find((x) => x.id === a.alleyId)!, device: devices.find((d) => d.id === work.deviceId)! };
+    const mine = artistWorks(a.id);
+    return { artist: a, mine, alley: alleys.find((x) => x.id === a.alleyId)!, device: devices.find((d) => d.id === mine[0].deviceId)! };
   });
 
 /** 1-5 전시 확인서: 이번 분기 전시 작가 목록(골목·갈래 거르기, 이름 검색) */
@@ -78,15 +78,15 @@ export function ExhibitList() {
           <p className={`${s.card} ${s.note}`}>조건에 맞는 작가가 없습니다.</p>
         ) : (
           <ul className={s.people}>
-            {list.slice(0, shown).map(({ artist, work, alley: al, device }) => (
+            {list.slice(0, shown).map(({ artist, mine, alley: al, device }) => (
               <li key={artist.id}>
                 <Link href={`/admin/exhibits/${artist.id}`} className={s.person}>
                   <span className={s.personHead}>
                     <b>{artist.name}</b>
                     <Tag tone={artist.track === "prep" ? "accent" : "muted"}>{trackLabel[artist.track!]}</Tag>
-                    {solo.has(work.id) && <Tag tone="inverse">골목 개인전</Tag>}
+                    {solo.has(artist.id) && <Tag tone="inverse">골목 개인전</Tag>}
                   </span>
-                  <span className={s.personWork}>「{work.title}」 {artist.field}</span>
+                  <span className={s.personWork}>작품 {mine.length}점 · {artist.field}</span>
                   <small>
                     {al.name} · 장비 {device.no}번
                   </small>
