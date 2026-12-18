@@ -46,3 +46,17 @@ export async function signOut() {
   await db.auth.signOut();
   redirect("/login");
 }
+
+// 시연: 심사위원이 비밀번호 없이 버튼 하나로 각 역할 화면에 들어간다. 비밀번호(DEMO_PASSWORD)는 서버에만 있다.
+// shortcut: 배포 주소를 아는 누구나 시연 관리자로 들어온다(시연 DB 전용). 실제 운영이면 이 함수와 버튼을 뺀다.
+const DEMO_ACCOUNT = { admin: "admin", shop: "shop1", artist: "artist1", maker: "maker1" } as const;
+
+export async function demoSignIn(form: FormData) {
+  const role = asRole(form.get("role"));
+  const password = process.env.DEMO_PASSWORD;
+  if (!role || !password) redirect("/login");
+  const db = await createClient();
+  const { error } = await db.auth.signInWithPassword({ email: `${DEMO_ACCOUNT[role]}@lightonseoul.test`, password });
+  if (error) redirect("/login");
+  redirect(landingFor(role, text(form, "to") || null));
+}

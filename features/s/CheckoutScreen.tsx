@@ -80,6 +80,14 @@ export function CheckoutScreen() {
   const lines = cartLines(cart ?? []);
   const total = lines.reduce((n, l) => n + l.price * l.qty, 0);
 
+  // 심사위원이 칸을 직접 채우지 않고 바로 결제해 보게 하는 시연 값
+  function fillDemo() {
+    setName("홍길동");
+    setPhone("010-1234-5678");
+    setAddress("서울 도봉구 도봉로150다길 12, 101호");
+    setErrors({});
+  }
+
   async function pay(e: FormEvent) {
     e.preventDefault();
     setErrors({});
@@ -122,7 +130,9 @@ export function CheckoutScreen() {
                 </h2>
                 <Tag tone="accent">비회원</Tag>
               </div>
-                  <p className={`${s.caption} ${s.lines}`}>{"가입 없이 주문합니다.\n이름·연락처·주소는 배송과 주문 조회에만 씁니다."}</p>
+                  <Button type="button" mode="outlined" size="small" onClick={fillDemo}>
+                    시연용 비회원 정보 넣기
+                  </Button>
                   <TextField label="받는 분" hint="예: 홍길동" autoComplete="name" maxLength={20} value={name} error={errors.name} onChange={(e) => setName(e.target.value)} />
                   <TextField
                     label="연락처"
@@ -193,7 +203,6 @@ function OrderDone({ order }: { order: GuestOrder }) {
           <h2 id="done" className={s.h2}>
             주문을 받았습니다
           </h2>
-          <p className={s.sub}>마이에서 주문 번호와 연락처로 배송 현황을 볼 수 있습니다.</p>
         </div>
         <dl className={s.facts}>
           <div>
