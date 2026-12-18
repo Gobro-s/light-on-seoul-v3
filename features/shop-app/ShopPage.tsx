@@ -1,0 +1,65 @@
+"use client";
+
+import { useState, type ReactNode } from "react";
+import { alleyById, shops, type Alley, type Shop } from "@/entities/bonseon/data";
+import { useLogin } from "@/shared/demo/login";
+import { themeOf, thresholdOf, useLive, type LiveState } from "@/shared/demo/live";
+import { BottomNav, Header, Page, type NavTab } from "@/shared/ui";
+import s from "./shop.module.css";
+
+export const shopTabs = [
+  ["홈", "/shop"],
+  ["뽑기", "/shop/gacha"],
+  ["전시", "/shop/exhibit"],
+  ["리포트", "/shop/report"],
+  ["마이", "/shop/my"],
+] as const satisfies readonly NavTab[];
+type Tab = (typeof shopTabs)[number][0];
+
+export type ShopCtx = {
+  shop: Shop;
+  alley: Alley;
+  /** 시연 상태. 처음 읽기 전에는 null */
+  live: LiveState | null;
+  /** 지급 직후 받은 상태를 다음 읽기 전까지 먼저 보여 준다 */
+  setLive: (state: LiveState) => void;
+  /** 뽑기 기준 금액(마이에서 바꾼 공유 상태 값, 읽기 전이면 처음 값) */
+  threshold: number;
+  /** 이번 분기 지급 수 */
+  given: number | null;
+  /** 남은 재고 = 처음 재고 - 시연 중 지급분 */
+  stock: number | null;
+};
+
+/** 상인 화면 틀. 로그인한 가게 계정(shopN@)이 시연 가게 sN이다(없는 번호면 첫 가게) */
+export function ShopPage({ title, tab, back, children }: { title: string; tab: Tab; back?: boolean; children: (ctx: ShopCtx) => ReactNode }) {
+  const login = useLogin();
+  const shop = login === undefined ? undefined : (shops[(login?.no ?? 1) - 1] ?? shops[0]);
+  const polled = useLive();
+  const [pushed, setPushed] = useState<{ state: LiveState; before: number } | null>(null);
+
+  // 2초 읽기가 따라잡기 전(revision이 작음)에는 방금 받은 상태를 쓴다. 운영사가 reset 하면 revision이 처음보다 작아져 읽은 값을 쓴다
+  const showPushed = pushed && (!polled || (polled.revision < pushed.state.revision && polled.revision >= pushed.before));
+  const live = showPushed ? pushed.state : polled;
+
+  let body: ReactNode = <p className={s.muted}>가게 정보를 불러오는 중입니다.</p>;
+  if (shop) {
+    const given = live ? (live.gachaGiven[shop.id] ?? shop.givenThisQuarter) : null;
+    const alley = alleyById(shop.alleyId)!;
+    body = children({
+      shop,
+      alley: { ...alley, theme: themeOf(alley, live) },
+      live,
+      setLive: (state) => setPushed({ state, before: live?.revision ?? 0 }),
+      threshold: thresholdOf(shop, live),
+      given,
+      stock: given === null ? null : shop.gachaStock - (given - shop.givenThisQuarter),
+    });
+  }
+
+  return (
+    <Page header={<Header title={title} back={back} />} nav={<BottomNav tabs={shopTabs} active={tab} />}>
+      <div className={s.screen}>{body}</div>
+    </Page>
+  );
+}

@@ -7,11 +7,11 @@ insert into alleys (name, district, crowd, quiet, dark, source) values
 
 -- 골목마다 가게 2곳. 모두 문을 연 상태로 시작한다.
 insert into shops (id, name, alley, discount, minutes, stay, voucher, open) values
-  (1, '국숫집 가', '창동 골목 1', '칼국수 1,000원 할인', 2, 20, true,  true),
+  (1, '국숫집 가', '창동 골목 1', '칼국수 10% 할인',    2, 20, true,  true),
   (2, '카페 나',   '창동 골목 1', '음료 10% 할인',       3, 30, false, true),
-  (3, '분식집 다', '창동 골목 2', '떡볶이 1,000원 할인', 2, 15, true,  true),
+  (3, '분식집 다', '창동 골목 2', '떡볶이 15% 할인',    2, 15, true,  true),
   (4, '호프 라',   '창동 골목 2', '안주 10% 할인',       4, 40, false, true),
-  (5, '만둣집 마', '창동 골목 3', '만두 1판 500원 할인', 1, 15, true,  true),
+  (5, '만둣집 마', '창동 골목 3', '만두 20% 할인',      1, 15, true,  true),
   (6, '꽃집 바',   '창동 골목 3', '꽃 한 송이 10% 할인', 3, 10, false, true);
 
 -- 시연 작품 3점: 그림 2점, 영상 1점.

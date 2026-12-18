@@ -1,4 +1,4 @@
-import { Button, Tag } from "@/shared/ui";
+import { Icon, Tag } from "@/shared/ui";
 import type { Surface } from "../model/types";
 import s from "./coupon.module.css";
 
@@ -29,13 +29,24 @@ export function ArtworkCard({ surface }: { surface: Surface }) {
           <Tag tone="muted">{MEDIUM_LABEL[art.medium]}</Tag>
         </p>
         <h2 id="artwork-title" className={s.artTitle}>{art.title}</h2>
-        <p className={s.muted}>{art.artist_name}</p>
       </div>
-      {art.description.ko && <p>{art.description.ko}</p>}
-      {art.portfolio_url && (
-        <Button href={art.portfolio_url} mode="outlined" full target="_blank" rel="noopener">
-          {art.artist_name} 포트폴리오 보기
-        </Button>
+      {art.description.ko && <p className={s.body}>{art.description.ko}</p>}
+      {art.portfolio_url ? (
+        // 작가 한 줄을 눌러 한 단계 들어가면 포트폴리오
+        <a className={s.artistRow} href={art.portfolio_url} target="_blank" rel="noopener">
+          <span className={s.artistInfo}>
+            <span className={s.muted}>작가</span>
+            <span className={s.shopName}>{art.artist_name}</span>
+          </span>
+          <span className={s.artistMore}>포트폴리오 <Icon name="다음" size={18} /></span>
+        </a>
+      ) : (
+        <p className={s.artistRow}>
+          <span className={s.artistInfo}>
+            <span className={s.muted}>작가</span>
+            <span className={s.shopName}>{art.artist_name}</span>
+          </span>
+        </p>
       )}
     </section>
   );
