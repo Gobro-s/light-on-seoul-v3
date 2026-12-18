@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { alleyById, shopById, type Alley, type Shop } from "@/entities/bonseon/data";
-import { useLive, type LiveState } from "@/shared/demo/live";
+import { themeOf, thresholdOf, useLive, type LiveState } from "@/shared/demo/live";
 import { BottomNav, Header, Page, type NavTab } from "@/shared/ui";
 import { keys, useHydrated, useStored } from "./store";
 import s from "./shop.module.css";
@@ -24,7 +24,7 @@ export type ShopCtx = {
   live: LiveState | null;
   /** 지급 직후 받은 상태를 다음 읽기 전까지 먼저 보여 준다 */
   setLive: (state: LiveState) => void;
-  /** 뽑기 기준 금액(마이에서 바꾼 값, 없으면 처음 값) */
+  /** 뽑기 기준 금액(마이에서 바꾼 공유 상태 값, 읽기 전이면 처음 값) */
   threshold: number;
   /** 이번 분기 지급 수 */
   given: number | null;
@@ -38,7 +38,6 @@ export function ShopPage({ title, tab, back, children }: { title: string; tab: T
   const hydrated = useHydrated();
   const shopId = useStored(keys.shop);
   const shop = shopId ? shopById(shopId) : undefined;
-  const thresholdRaw = useStored(keys.threshold(shop?.id ?? "none"));
   const polled = useLive();
   const [pushed, setPushed] = useState<{ state: LiveState; before: number } | null>(null);
 
@@ -53,13 +52,13 @@ export function ShopPage({ title, tab, back, children }: { title: string; tab: T
   let body: ReactNode = <p className={s.muted}>가게 정보를 불러오는 중입니다.</p>;
   if (shop) {
     const given = live ? (live.gachaGiven[shop.id] ?? shop.givenThisQuarter) : null;
-    const saved = Number(thresholdRaw);
+    const alley = alleyById(shop.alleyId)!;
     body = children({
       shop,
-      alley: alleyById(shop.alleyId)!,
+      alley: { ...alley, theme: themeOf(alley, live) },
       live,
       setLive: (state) => setPushed({ state, before: live?.revision ?? 0 }),
-      threshold: saved > 0 ? saved : shop.gachaThreshold,
+      threshold: thresholdOf(shop, live),
       given,
       stock: given === null ? null : shop.gachaStock - (given - shop.givenThisQuarter),
     });

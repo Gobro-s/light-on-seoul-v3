@@ -3,14 +3,12 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { COMMISSION, won, type Order } from "@/entities/bonseon/data";
-import { sendLive, useLive } from "@/shared/demo/live";
+import { maskName, maskPhone, sendLive, useLive } from "@/shared/demo/live";
 import { Button, Stepper, Tag, TextField } from "@/shared/ui";
 import { CitizenPage, Qty, Thumb } from "./parts";
 import {
   cartLines,
   clearCart,
-  maskName,
-  maskPhone,
   maxQty,
   rememberOrder,
   setCartQty,
@@ -18,7 +16,6 @@ import {
   useCart,
   useSession,
 } from "./store";
-import { itemImage } from "./images";
 import s from "./citizen.module.css";
 
 const STEPS = ["장바구니", "주문 정보", "주문 완료"] as const;
@@ -47,7 +44,7 @@ export function CartScreen() {
           <ul className={s.cartList}>
             {lines.map((l) => (
               <li key={l.id} className={s.cartLine}>
-                <Thumb src={itemImage(l.id)} size={72} />
+                <Thumb src={l.image} size={72} />
                 <div className={s.rowText}>
                   <span>{kindLabel[l.kind]}</span>
                   <b>{l.name}</b>

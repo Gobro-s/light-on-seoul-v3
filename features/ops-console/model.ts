@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { sendLive, useLive, type LiveEvent, type LiveState } from "@/shared/demo/live";
 import {
-  artists, catalogItem, feeDue, seedOrders, shareIndex, shops, split, works,
+  alleys, artists, catalogItem, feeDue, seedOrders, shareIndex, shops, split, works,
   type Application, type Order,
 } from "@/entities/bonseon/data";
 
@@ -14,6 +14,13 @@ const seed: LiveState = {
   gachaGiven: Object.fromEntries(shops.map((s) => [s.id, s.givenThisQuarter])),
   decisions: {},
   soloPicks: [],
+  applications: [],
+  workEdits: {},
+  gachaLog: [],
+  thresholds: Object.fromEntries(shops.map((s) => [s.id, s.gachaThreshold])),
+  restocks: [],
+  themes: Object.fromEntries(alleys.map((a) => [a.id, a.theme])),
+  callOpen: false,
 };
 
 /** useLive + 보낸 직후 결과를 바로 보이기(다음 2초 읽기를 기다리지 않음) */

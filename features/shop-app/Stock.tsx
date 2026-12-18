@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
 import { artistById, goods, quarter, won } from "@/entities/bonseon/data";
+import { sendLive } from "@/shared/demo/live";
 import { Button, Icon } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
-import { keys, setStored, useStored } from "./store";
 import s from "./shop.module.css";
 
 export function Stock() {
@@ -16,11 +17,22 @@ export function Stock() {
   );
 }
 
-function StockBody({ shop, given, stock }: ShopCtx) {
-  const requested = useStored(keys.restock(shop.id));
+function StockBody({ shop, live, setLive, given, stock }: ShopCtx) {
+  const [error, setError] = useState("");
+  const requested = live?.restocks.find((r) => r.shopId === shop.id)?.at;
   // 이번 분기 들어온 수 = 시연 시작 때 남은 재고 + 그때까지 지급한 수
   const inbound = shop.gachaStock + shop.givenThisQuarter;
-  const when = requested && new Date(requested).toLocaleString("ko-KR", { month: "long", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
+  // 서버가 찍은 서울 시각 "YYYY-MM-DD HH:MM" → "12월 18일 21:05"
+  const when = requested && `${Number(requested.slice(5, 7))}월 ${Number(requested.slice(8, 10))}일 ${requested.slice(11)}`;
+
+  async function request() {
+    setError("");
+    try {
+      setLive(await sendLive({ type: "restock", shopId: shop.id }));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "요청하지 못했습니다.");
+    }
+  }
 
   return (
     <>
@@ -54,10 +66,11 @@ function StockBody({ shop, given, stock }: ShopCtx) {
       </section>
 
       <section className={s.section}>
-        <Button size="large" full disabled={!!requested} onClick={() => setStored(keys.restock(shop.id), new Date().toISOString())}>
+        <Button size="large" full disabled={!live || !!requested} onClick={request}>
           {requested ? "재고를 요청했습니다" : "재고 요청"}
         </Button>
-        {requested && <p className={s.source}>시연에서는 요청을 이 기기에만 기록합니다.</p>}
+        {error && <p className={s.error} role="status">{error}</p>}
+        {requested && <p className={s.source}>요청은 운영사 뽑기 화면에 바로 뜹니다.</p>}
       </section>
 
       <section className={s.section}>

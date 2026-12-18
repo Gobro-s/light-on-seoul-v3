@@ -93,20 +93,6 @@ export function soldCount(orders: Order[], id: string) {
   return orders.reduce((n, o) => n + o.items.reduce((m, i) => m + (i.id === id ? i.qty : 0), 0), 0);
 }
 
-/** 운영사·작가 화면과 함께 보는 시연 메모리에는 가린 값만 보낸다. 예: 홍길동 → 홍*동 */
-export function maskName(name: string) {
-  const n = [...name.trim()];
-  if (n.length <= 1) return "*";
-  if (n.length === 2) return `${n[0]}*`;
-  return `${n[0]}${"*".repeat(n.length - 2)}${n.at(-1)}`;
-}
-
-/** 010-1234-5678 → 010-****-5678 */
-export function maskPhone(phone: string) {
-  const d = phone.replace(/\D/g, "");
-  return `${d.slice(0, 3)}-****-${d.slice(-4)}`;
-}
-
 /** 주소 # 뒤 값(골목 ID 등). 서버에서는 빈 값 */
 export function useHash() {
   return useSyncExternalStore(

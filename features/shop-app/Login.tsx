@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { alleys, shopById, shopsOf } from "@/entities/bonseon/data";
+import { themeOf, useLive } from "@/shared/demo/live";
 import { Button, Header, Icon, Page } from "@/shared/ui";
 import { keys, setStored, useStored } from "./store";
 import s from "./shop.module.css";
@@ -12,6 +13,7 @@ import s from "./shop.module.css";
 export function Login() {
   const router = useRouter();
   const stored = useStored(keys.shop);
+  const live = useLive();
   const [picked, setPicked] = useState<string | null>(null);
   const current = picked ?? stored;
   const shop = current ? shopById(current) : undefined;
@@ -29,7 +31,7 @@ export function Login() {
             <div>
               <h2>{a.name}</h2>
               <p className={s.muted}>
-                {a.dong} · {a.route} · 「{a.theme}」
+                {a.dong} · {a.route} · 「{themeOf(a, live)}」
               </p>
             </div>
             <div className={s.picks}>

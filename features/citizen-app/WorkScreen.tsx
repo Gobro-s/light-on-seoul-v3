@@ -14,11 +14,10 @@ import {
   workById,
   worksOf,
 } from "@/entities/bonseon/data";
-import { deviceKey, sendLive, useLive } from "@/shared/demo/live";
+import { deviceKey, sendLive, themeOf, useLive } from "@/shared/demo/live";
 import { Button, Tag } from "@/shared/ui";
 import { CitizenPage, Thumb } from "./parts";
 import { addToCart, editionSize, maxQty } from "./store";
-import { goodsImage, workImage } from "./images";
 import s from "./citizen.module.css";
 
 const artistShare = `${Math.round((1 - COMMISSION) * 100)}%`;
@@ -49,7 +48,7 @@ export function WorkScreen({ workId }: { workId: string }) {
           <figure className={s.gobo}>
             <span className={s.goboStage}>
               <span className={s.goboLight}>
-                <Thumb src={workImage(work.id)} alt={`${work.title}, ${artist.name}`} round />
+                <Thumb src={work.image} alt={`${work.title}, ${artist.name}`} round />
               </span>
             </span>
             <figcaption>
@@ -104,7 +103,7 @@ export function WorkScreen({ workId }: { workId: string }) {
             <h3 id="about" className={s.h3}>
               작품 설명
             </h3>
-            <p className={`${s.body} ${s.lines}`}>{work.description.replaceAll(". ", ".\n")}</p>
+            <p className={`${s.body} ${s.lines}`}>{(live?.workEdits[work.id] ?? work.description).replaceAll(". ", ".\n")}</p>
             <p className={s.caption}>
               {work.medium} · {work.edition}
             </p>
@@ -144,7 +143,7 @@ export function WorkScreen({ workId }: { workId: string }) {
                 지도에서 보기
               </Link>
             </div>
-            <p className={s.body}>테마 「{alley.theme}」</p>
+            <p className={s.body}>테마 「{themeOf(alley, live)}」</p>
             <dl className={s.facts}>
               <div>
                 <dt>{alley.dong}</dt>
@@ -171,7 +170,7 @@ export function WorkScreen({ workId }: { workId: string }) {
         <div className={s.strip}>
           {[...neighbors, ...more].map((w) => (
             <Link key={w.id} href={`/citizen/q/${w.id}?from=app`} className={s.tile}>
-              <Thumb src={workImage(w.id)} />
+              <Thumb src={w.image} />
               <b>{w.title}</b>
               <span>{artistById(w.artistId)?.name}</span>
             </Link>
@@ -191,7 +190,7 @@ export function WorkScreen({ workId }: { workId: string }) {
         <div className={s.strip}>
           {goods.slice(0, 6).map((g) => (
             <Link key={g.id} href={`/citizen/market/${g.id}`} className={s.tile}>
-              <Thumb src={goodsImage(g.id)} />
+              <Thumb src={g.image} />
               <b>{g.name}</b>
               <span>{won(g.price)}</span>
             </Link>

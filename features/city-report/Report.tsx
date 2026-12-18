@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import {
-  alleys, artistById, catalogItem, devices, devicesOf, quarter, scanHours, shareIndex, shops, split, trackLabel,
+  alleys, artistById, catalogItem, devices, devicesOf, quarter, scanHours, shareIndex, shopById, shops, split, trackLabel,
   won, workById, works,
 } from "@/entities/bonseon/data";
 import { useLive } from "@/shared/demo/live";
@@ -37,6 +37,9 @@ export function Report() {
 
   const pickedShops = shops.filter((sh) => inPick(sh.alleyId));
   const gacha = sum(pickedShops.map((sh) => live.gachaGiven[sh.id] ?? 0));
+  // 상인 화면 지급 기록(가게·결제 금액·시각), 시연 중 들어온 것만
+  const draws = live.gachaLog.filter((l) => inPick(shopById(l.shopId)?.alleyId ?? ""));
+  const lastDraw = draws.at(-1);
   const solo = live.soloPicks.filter((id) => pickedWorks.some((w) => w.id === id));
   const where = pick === "all" ? "골목 5곳" : alleyName(pick);
 
@@ -213,6 +216,11 @@ export function Report() {
             bars={pickedShops.map((sh) => ({ key: sh.id, label: sh.name, sub: alleyName(sh.alleyId), value: live.gachaGiven[sh.id] ?? 0 }))}
             source={`상인 화면 뽑기 지급 기록, ${quarter.label}, 시연 데이터`}
           />
+          <p className={s.note}>
+            {lastDraw
+              ? `시연 중 지급 ${draws.length}건, 뽑기 손님 결제 합계 ${won(sum(draws.map((l) => l.amount)))}입니다. 마지막 지급은 ${lastDraw.at.slice(11)} ${shopById(lastDraw.shopId)?.name}, 결제 ${won(lastDraw.amount)}입니다.`
+              : "시연 중 지급한 뽑기가 아직 없습니다."}
+          </p>
         </section>
       </div>
     </div>

@@ -6,7 +6,6 @@ import { won } from "@/entities/bonseon/data";
 import { sendLive } from "@/shared/demo/live";
 import { Button, TextField } from "@/shared/ui";
 import { ShopPage, type ShopCtx } from "./ShopPage";
-import { keys, readLog, setStored, useStored } from "./store";
 import s from "./shop.module.css";
 
 export function Gacha() {
@@ -21,9 +20,9 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
   const [raw, setRaw] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
-  const log = readLog(useStored(keys.log(shop.id)));
-  const today = new Date().toDateString();
-  const todayLog = log.filter((l) => new Date(l.at).toDateString() === today).reverse();
+  // 공유 상태의 지급 기록(서버가 서울 시각 "YYYY-MM-DD HH:MM"으로 찍음) 중 이 가게 오늘 것
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" }); // YYYY-MM-DD
+  const todayLog = (live?.gachaLog ?? []).filter((l) => l.shopId === shop.id && l.at.startsWith(today)).reverse();
 
   const amount = Number(raw);
   const empty = stock !== null && stock <= 0;
@@ -36,9 +35,8 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
     setBusy(true);
     setMessage(null);
     try {
-      const next = await sendLive({ type: "gacha", shopId: shop.id });
+      const next = await sendLive({ type: "gacha", shopId: shop.id, amount });
       setLive(next);
-      setStored(keys.log(shop.id), JSON.stringify([...log, { at: new Date().toISOString(), amount }].slice(-200)));
       const left = shop.gachaStock - (next.gachaGiven[shop.id] - shop.givenThisQuarter);
       setMessage({ ok: true, text: `${won(amount)} 결제에 뽑기 1회를 지급했습니다. 남은 재고는 ${left}개입니다.` });
       setRaw("");
@@ -111,9 +109,9 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
         </div>
         {todayLog.length ? (
           <ul className={s.rows}>
-            {todayLog.map((l) => (
-              <li key={l.at}>
-                <span>{new Date(l.at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit", hour12: false })}</span>
+            {todayLog.map((l, i) => (
+              <li key={`${l.at}-${i}`}>
+                <span>{l.at.slice(11)}</span>
                 <span>결제 {won(l.amount)}</span>
                 <b>뽑기 1회</b>
               </li>
@@ -122,7 +120,7 @@ function GachaBody({ shop, live, setLive, threshold, given, stock }: ShopCtx) {
         ) : (
           <p className={s.empty}>오늘 지급한 뽑기가 아직 없습니다.</p>
         )}
-        <p className={s.source}>지급 기록은 이 기기에 남깁니다(시연용).</p>
+        <p className={s.source}>지급 기록은 운영사·서울시 화면에도 바로 보입니다.</p>
       </section>
     </div>
   );

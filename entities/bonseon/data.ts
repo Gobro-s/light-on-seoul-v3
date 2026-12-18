@@ -243,11 +243,6 @@ export function feeDue(artist: Artist) {
 // ───────── 작품
 const titleHead = ["방학천", "귀갓길", "골목 끝", "정류장", "가로등", "창문", "담벼락", "계단", "편의점", "세탁소", "놀이터", "막차", "우체통", "빵집", "꽃집", "시장 골목", "학교 담장", "옥상"];
 const titleTail = ["불빛", "그림자", "산책", "저녁", "달", "고양이", "노래", "기억", "온기", "별", "바람", "약속", "인사", "발자국", "등불", "꿈", "숨", "오후"];
-const workImages = [
-  "/demo/art-1.jpg", "/demo/art-2.jpg", "/demo/scene.jpg", "/demo/flowers.jpg", "/demo/tiger.jpg", "/demo/path.jpg",
-  "/demo/market.jpg", "/demo/wall.jpg", "/demo/thumb-1.jpg", "/demo/thumb-2.jpg", "/demo/thumb-3.jpg", "/demo/thumb-4.jpg",
-  "/demo/thumb-5.jpg", "/demo/thumb-6.jpg", "/demo/thumb-7.jpg",
-];
 
 export type Work = {
   id: string;
@@ -278,7 +273,8 @@ export const works: Work[] = exhibitArtists.map((artist, i) => {
     alleyId: alley.id,
     deviceId: device.id,
     slot: (k % SLOTS_PER_DEVICE) + 1,
-    image: workImages[i % workImages.length],
+    // 작품 그림은 제목 앞말 18종에 하나씩(public/citizen/art)
+    image: `/citizen/art/${String((i % titleHead.length) + 1).padStart(2, "0")}.jpg`,
     medium: `${artist.field}, 유리 고보 바닥 투사`,
     description: `「${alley.theme}」 테마 작품. ${alley.name}에서 본 밤 장면을 ${artist.field}로 옮겼습니다.`,
     price: i % 5 === 4 ? 0 : 90_000 + (i % 7) * 55_000,
@@ -358,7 +354,7 @@ export const goods: Goods[] = goodsSeed.map(([name, type, price], i) => ({
   name,
   artistId: `b${String(i + 1).padStart(2, "0")}`,
   type,
-  image: workImages[(i * 2 + 3) % workImages.length],
+  image: `/citizen/goods/g${String(i + 1).padStart(2, "0")}.jpg`,
   price,
   cityBought: 25,
   onlineStock: 40 - (i % 4) * 6,

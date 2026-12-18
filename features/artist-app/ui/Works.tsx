@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { useState } from "react";
 import { Button, Tag } from "@/shared/ui";
-import type { LiveState } from "@/shared/demo/live";
+import { sendLive, type LiveState } from "@/shared/demo/live";
 import { alleyById, devices, won, type Artist, type Work } from "@/entities/bonseon/data";
-import { EDITS_KEY, myGoods, myWorks, readJson, salesOf, store, useStored } from "../model";
+import { myGoods, myWorks, salesOf } from "../model";
 import { ArtistShell } from "./Shell";
 import { Row, Stat } from "./parts";
 import { Qr } from "./Qr";
@@ -29,13 +29,24 @@ function WorkItem({ work, live }: { work: Work; live: LiveState | null }) {
   const alley = alleyById(work.alleyId)!;
   const device = devices.find((d) => d.id === work.deviceId)!;
   const sales = salesOf(work.id, live);
-  const edits = readJson<Record<string, string>>(useStored(EDITS_KEY), {});
-  const saved = edits[work.id] ?? work.description;
+  const edited = live?.workEdits[work.id];
+  const saved = edited ?? work.description;
   const [draft, setDraft] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-  function save() {
-    store(EDITS_KEY, JSON.stringify({ ...edits, [work.id]: draft }));
-    setDraft(null);
+  async function save() {
+    if (draft === null) return;
+    setBusy(true);
+    setError("");
+    try {
+      await sendLive({ type: "editWork", workId: work.id, description: draft });
+      setDraft(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "저장하지 못했습니다.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -79,11 +90,12 @@ function WorkItem({ work, live }: { work: Work; live: LiveState | null }) {
               <textarea id={`desc-${work.id}`} className={s.textarea} value={draft} onChange={(e) => setDraft(e.target.value)} />
               <div className={s.pair}>
                 <Button mode="tonal" onClick={() => setDraft(null)}>그만두기</Button>
-                <Button disabled={!draft.trim()} onClick={save}>저장하기</Button>
+                <Button disabled={!draft.trim() || busy} onClick={save}>저장하기</Button>
               </div>
+              {error && <p className={s.small} role="alert">{error}</p>}
             </>
           )}
-          {edits[work.id] && draft === null && <p className={s.small}>시연에서는 이 기기에만 저장합니다.</p>}
+          {edited && draft === null && <p className={s.small}>고친 설명은 시민이 QR로 여는 작품 페이지에 바로 보입니다.</p>}
         </section>
       </div>
       <div className={s.col}>

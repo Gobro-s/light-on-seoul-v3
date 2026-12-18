@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { alleyById, applications, nextQuarter, trackLabel, type Application } from "@/entities/bonseon/data";
+import { alleyById, applications, nextQuarter, trackLabel, won, type Application } from "@/entities/bonseon/data";
+import { themeOf, type LiveApplication } from "@/shared/demo/live";
 import { Button, Chip, Dialog, Tag } from "@/shared/ui";
 import { decisionLabel, suggestTrack, useOpsLive } from "./model";
 import s from "./ops.module.css";
@@ -26,11 +27,13 @@ export function Applications() {
   const [error, setError] = useState("");
   const detailRef = useRef<HTMLElement>(null);
 
+  // 작가 화면에서 새로 낸 접수(최근 것 먼저)를 data.ts 접수 위에
+  const all: (Application & Partial<LiveApplication>)[] = [...[...live.applications].reverse(), ...applications];
   const status = (a: Application) => (live.decisions[a.id] ? decisionLabel[live.decisions[a.id]] : "대기");
-  const shown = applications.filter((a) => filter === "전체" || status(a) === filter);
-  const app = applications.find((a) => a.id === selectedId)!;
+  const shown = all.filter((a) => filter === "전체" || status(a) === filter);
+  const app = all.find((a) => a.id === selectedId) ?? all[0];
   const verdict = suggestTrack(app);
-  const alley = alleyById(app.alleyId)!;
+  const alley = alleyById(app.alleyId);
   const decided = live.decisions[app.id];
 
   function pick(id: string) {
@@ -61,7 +64,7 @@ export function Applications() {
         <div className={s.chips}>
           {filters.map((f) => (
             <Chip key={f} selected={filter === f} onClick={() => setFilter(f)}>
-              {f} <span className={s.count}>{applications.filter((a) => f === "전체" || status(a) === f).length}</span>
+              {f} <span className={s.count}>{all.filter((a) => f === "전체" || status(a) === f).length}</span>
             </Chip>
           ))}
         </div>
@@ -86,9 +89,10 @@ export function Applications() {
                         <span className={s.tags}>
                           <b className={s.strong}>{a.name}</b>
                           <Tag tone="muted">{a.kind === "goods" ? "굿즈" : "전시"}</Tag>
+                          {a.at && <Tag tone="accent">새 접수</Tag>}
                         </span>
                         <span className={s.sub}>
-                          {alleyById(a.alleyId)?.name} · {a.claimedTrack ? `${trackLabel[a.claimedTrack]} 신청` : "굿즈 신청"} · {`제안 ${v.label}`.replaceAll(" ", "\u00a0")}
+                          {a.alleyId && `${alleyById(a.alleyId)?.name} · `}{a.claimedTrack ? `${trackLabel[a.claimedTrack]} 신청` : "굿즈 신청"} · {`제안 ${v.label}`.replaceAll(" ", "\u00a0")}
                         </span>
                       </span>
                       <Tag tone={live.decisions[a.id] ? "inverse" : "default"}>{status(a)}</Tag>
@@ -107,13 +111,24 @@ export function Applications() {
           </div>
           <dl className={s.facts}>
             <dt>지원</dt><dd>{app.kind === "goods" ? "굿즈 작가" : "전시 작가"}</dd>
-            <dt>골목</dt><dd>{alley.name} · 「{alley.theme}」</dd>
+            {alley && (<><dt>골목</dt><dd>{alley.name} · 「{themeOf(alley, live)}」</dd></>)}
             {app.claimedTrack && (<><dt>신청 갈래</dt><dd>{trackLabel[app.claimedTrack]}</dd></>)}
             <dt>나이</dt><dd>만 {app.age}세</dd>
             {app.kind === "exhibit" && (
               <>
                 <dt>첫 발표</dt><dd>{app.firstShow ?? "없음"}</dd>
                 <dt>개인전</dt><dd>{app.soloShows}회</dd>
+              </>
+            )}
+            {app.title !== undefined && (
+              <>
+                <dt>{app.kind === "goods" ? "상품" : "작품"}</dt>
+                <dd>{app.title}{app.description && <span className={s.sub}>{app.description}</span>}</dd>
+                <dt>판매가</dt><dd>{app.price ? won(app.price) : "판매하지 않음"}</dd>
+                {app.kind === "goods" && (<><dt>수량</dt><dd>{app.qty}개</dd></>)}
+                <dt>참가비</dt><dd>{won(app.fee ?? 0)}</dd>
+                {app.phone && (<><dt>연락처</dt><dd>{app.phone}</dd></>)}
+                <dt>접수</dt><dd>{app.at}</dd>
               </>
             )}
             <dt>증빙</dt><dd>{app.proof}</dd>

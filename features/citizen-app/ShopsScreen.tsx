@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { alleyById, devices, shops, won, works } from "@/entities/bonseon/data";
+import { thresholdOf, useLive } from "@/shared/demo/live";
 import { Tag } from "@/shared/ui";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
-import { workImage } from "./images";
 import s from "./citizen.module.css";
 
 /** 골목별 참여 가게 15곳: 업종, 뽑기 기준 금액, 가게 앞 장비의 작품 */
 export function ShopsScreen() {
+  const live = useLive();
   const [alley, setAlley] = useState("all");
   const list = shops.filter((sh) => alley === "all" || sh.alleyId === alley);
 
@@ -35,14 +36,14 @@ export function ShopsScreen() {
                   </span>
                 </div>
               </div>
-              <p className={s.gachaLine}>{won(sh.gachaThreshold)} 이상 사면 뽑기 1회</p>
+              <p className={s.gachaLine}>{won(thresholdOf(sh, live))} 이상 사면 뽑기 1회</p>
               <div>
                 <p className={s.caption}>가게 앞 작품</p>
                 <ul className={s.frontWorks}>
                   {front.map((w) => (
                     <li key={w.id}>
                       <Link href={`/citizen/q/${w.id}?from=app`} aria-label={w.title}>
-                        <Thumb src={workImage(w.id)} round />
+                        <Thumb src={w.image} round />
                       </Link>
                     </li>
                   ))}

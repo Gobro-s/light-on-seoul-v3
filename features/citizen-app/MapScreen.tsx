@@ -15,16 +15,17 @@ import {
   won,
   worksOf,
 } from "@/entities/bonseon/data";
+import { slideText, themeOf, thresholdOf, useLive } from "@/shared/demo/live";
 import { AlleyMap } from "./AlleyMap";
 import { AlleyChips, CitizenPage, Thumb } from "./parts";
 import { useHash, useSeconds, useSession } from "./store";
-import { workImage } from "./images";
 import s from "./citizen.module.css";
 
 /** 테마길 5곳 지도와 고른 골목의 테마·지금 비추는 작품·참여 가게 */
 export function MapScreen() {
   const router = useRouter();
   const session = useSession();
+  const live = useLive();
   useEffect(() => {
     if (session === null) router.replace("/citizen/login");
   }, [session, router]);
@@ -62,7 +63,7 @@ export function MapScreen() {
               <h2 id="alley" className={s.h2}>
                 {alley.name}
               </h2>
-              <p className={s.sub}>테마 「{alley.theme}」</p>
+              <p className={s.sub}>테마 「{themeOf(alley, live)}」</p>
             </div>
             <dl className={s.stats}>
               <div>
@@ -103,7 +104,7 @@ export function MapScreen() {
                   const slide = themeSlides.find((t) => t.deviceId === d.id && t.slot === slot);
                   return (
                     <div key={d.id} className={s.tile}>
-                      <span className={s.slide}>{slide?.text}</span>
+                      <span className={s.slide}>{slide && slideText(slide, live)}</span>
                       <b>{slide?.title}</b>
                       <span>{d.no}번 장비</span>
                     </div>
@@ -111,7 +112,7 @@ export function MapScreen() {
                 }
                 return (
                   <Link key={d.id} href={`/citizen/q/${work.id}?from=app`} className={s.tile}>
-                    <Thumb src={workImage(work.id)} round />
+                    <Thumb src={work.image} round />
                     <b>{work.title}</b>
                     <span>
                       {d.no}번 장비 · {artistById(work.artistId)?.name}
@@ -139,7 +140,7 @@ export function MapScreen() {
                     <span className={s.rowText}>
                       <b>{sh.name}</b>
                       <span>
-                        {sh.category} · {won(sh.gachaThreshold)} 이상 사면 뽑기 1회
+                        {sh.category} · {won(thresholdOf(sh, live))} 이상 사면 뽑기 1회
                       </span>
                     </span>
                   </Link>
